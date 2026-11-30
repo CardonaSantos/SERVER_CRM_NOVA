@@ -39,6 +39,11 @@ export type DespacharComunicacionesInput = {
    * la ventana de 10:00 a 18:00 o se perdió el candado de la etapa).
    */
   continuar: () => boolean;
+  /**
+   * Solo esa comunicación, aunque esté programada para más tarde: lo que
+   * hace una persona a mano sale en el momento (C19). No revisa abandonadas.
+   */
+  comunicacionId?: number;
 };
 
 export type DespacharComunicacionesResult = {
@@ -102,6 +107,18 @@ export class DespacharComunicacionesUseCase {
       errores: [],
     };
     if (resultado.apagado) return resultado;
+
+    if (input.comunicacionId !== undefined) {
+      const comunicacion = await this.comunicaciones.tomarPorId(
+        input.comunicacionId,
+        this.reloj.ahora(),
+      );
+      if (comunicacion) {
+        resultado.proveedorNoDisponible = await this.procesar(comunicacion);
+        this.contar(comunicacion, resultado);
+      }
+      return resultado;
+    }
 
     const ahora = this.reloj.ahora();
     const abandonadas = await this.comunicaciones.marcarAbandonadas(

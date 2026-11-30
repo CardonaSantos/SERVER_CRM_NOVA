@@ -1,3 +1,4 @@
+import { CicloFacturacionZona } from '../../domain/policies/reactivacion.policy';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { inicioDiaNegocio } from 'src/common/reloj/fecha-negocio';
@@ -112,6 +113,37 @@ export class CarteraMoraPrismaQuery implements CarteraMoraQueryPort {
           excluidoDelCorte: r.excluirCorteAutomatico,
         },
       ]),
+    );
+  }
+
+  async ciclosFacturacion(
+    zonaIds: readonly number[],
+  ): Promise<Map<number, CicloFacturacionZona>> {
+    if (zonaIds.length === 0) return new Map();
+    const zonas = await this.prisma.facturacionZona.findMany({
+      where: { id: { in: [...zonaIds] }, eliminadoEn: null },
+      select: { id: true, diaGeneracionFactura: true, diaPago: true },
+    });
+    return new Map(
+      zonas.map((z) => [
+        z.id,
+        { diaGeneracion: z.diaGeneracionFactura, diaPago: z.diaPago },
+      ]),
+    );
+  }
+
+  async clientesConFactura(
+    pares: ReadonlyArray<{ clienteId: number; periodo: string }>,
+  ): Promise<Set<number>> {
+    if (pares.length === 0) return new Set();
+    const facturas = await this.prisma.facturaInternet.findMany({
+      where: {
+        OR: pares.map((p) => ({ clienteId: p.clienteId, periodo: p.periodo })),
+      },
+      select: { clienteId: true },
+    });
+    return new Set(
+      facturas.flatMap((f) => (f.clienteId === null ? [] : [f.clienteId])),
     );
   }
 

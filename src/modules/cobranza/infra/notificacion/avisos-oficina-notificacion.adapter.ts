@@ -41,4 +41,24 @@ export class AvisosOficinaNotificacionAdapter implements AvisosOficinaPort {
       this.logger.warn(`Sin aviso del lote ${datos.loteId} a la oficina`);
     }
   }
+
+  async reactivadoSinFactura(datos: {
+    clienteId: number;
+    periodo: string;
+  }): Promise<void> {
+    try {
+      await this.notificaciones.notificar({
+        titulo: 'Reconexión sin factura',
+        mensaje: `Un cliente reconectado después de la generación no tiene la factura del periodo ${datos.periodo}. Decida si generarla a mano.`,
+        categoria: CategoriaNotificacion.COBRANZA,
+        severidad: SeveridadNotificacion.ALERTA,
+        referencia: { tipo: 'ClienteInternet', id: datos.clienteId },
+        destino: { roles: ROLES_SIN_TECNICO },
+      });
+    } catch {
+      this.logger.warn(
+        `Sin aviso de reconexión sin factura del cliente ${datos.clienteId}`,
+      );
+    }
+  }
 }

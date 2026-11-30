@@ -8,6 +8,8 @@ export type CobranzaConfig = {
   plantillaAvisoMora: string | null;
   /** `SUSPENSION_SERVICIO_PLANTILLA`; sin ella el aviso queda fallido. */
   plantillaSuspension: string | null;
+  /** `REACTIVACION_SERVICIO_PLANTILLA`; sin ella la reactivación no avisa. */
+  plantillaReactivacion: string | null;
   /** `COBRANZA_CORTE_ACTIVO`: sin él ningún router se toca. */
   corteActivo: boolean;
 };

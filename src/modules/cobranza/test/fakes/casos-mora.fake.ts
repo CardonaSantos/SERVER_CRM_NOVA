@@ -58,6 +58,12 @@ export class CasosMoraFake implements CasoMoraRepositoryPort {
       .map((f) => CasoMoraEntity.hydrate({ ...f }));
   }
 
+  async suspendidos(): Promise<CasoMoraEntity[]> {
+    return this.filas
+      .filter((f) => f.estado === EstadoCasoMora.SUSPENDIDO)
+      .map((f) => CasoMoraEntity.hydrate({ ...f }));
+  }
+
   async clientesConCasoAbierto(
     clienteIds: readonly number[],
   ): Promise<Set<number>> {

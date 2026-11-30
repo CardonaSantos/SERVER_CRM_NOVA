@@ -58,6 +58,13 @@ export interface MensajeriaClienteFacadePort {
     input: EncolarComunicacionInput,
   ): Promise<EncolarComunicacionResult>;
 
+  /**
+   * Envía ya una comunicación encolada (fuera de la unidad de trabajo que la
+   * encoló). Con el envío automático apagado o si ya se tomó, no hace nada.
+   * Si falla, queda en la cola como cualquier otra. No lanza por WhatsApp.
+   */
+  enviarAhora(comunicacionId: number): Promise<void>;
+
   /** En qué quedó una comunicación; null si la clave no existe. */
   obtenerEstadoComunicacion(
     claveIdempotencia: string,

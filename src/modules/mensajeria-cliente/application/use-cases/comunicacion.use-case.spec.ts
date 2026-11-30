@@ -114,6 +114,40 @@ describe('Cola de comunicaciones', () => {
     expect(cola.filas[0].estado).toBe(EstadoComunicacion.PENDIENTE);
   });
 
+  it('una sola comunicación sale en el momento aunque esté programada para después', async () => {
+    const { cliente, aviso, despachar, proveedor, cola } = preparar();
+    cliente(1);
+    cliente(2);
+    await aviso(1);
+    const { comunicacionId } = await aviso(2, TipoComunicacion.REACTIVACION, {
+      programadaPara: new Date('2027-03-07T16:00:00Z'),
+    });
+
+    const r = await despachar.execute({
+      continuar: () => false,
+      comunicacionId,
+    });
+
+    expect(r).toMatchObject({ enviadas: 1 });
+    expect(proveedor.enviados).toHaveLength(1);
+    expect(cola.filas[0].estado).toBe(EstadoComunicacion.PENDIENTE);
+    expect(cola.filas[1].estado).toBe(EstadoComunicacion.ENVIADA);
+    // Ya tomada: no vuelve a salir.
+    expect(
+      await despachar.execute({ continuar: () => true, comunicacionId }),
+    ).toMatchObject({ enviadas: 0 });
+  });
+
+  it('con el envío automático apagado tampoco sale en el momento', async () => {
+    const { cliente, aviso, despachar, proveedor } = preparar(false);
+    cliente(1);
+    const { comunicacionId } = await aviso(1, TipoComunicacion.REACTIVACION);
+
+    await despachar.execute({ continuar: () => true, comunicacionId });
+
+    expect(proveedor.enviados).toEqual([]);
+  });
+
   it('envía lo vencido con la plantilla y variables guardadas; lo futuro espera', async () => {
     const { reloj, cliente, aviso, todo, hay, proveedor, estado } = preparar();
     cliente(1);

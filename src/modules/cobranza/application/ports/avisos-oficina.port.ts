@@ -8,4 +8,10 @@ export interface AvisosOficinaPort {
     /** Quedaron fallidos o con el router sin respuesta. */
     conProblema: number;
   }): Promise<void>;
+
+  /** Reconectado después de la generación del mes y sin su factura (C8). */
+  reactivadoSinFactura(datos: {
+    clienteId: number;
+    periodo: string;
+  }): Promise<void>;
 }

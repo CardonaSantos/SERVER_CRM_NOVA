@@ -27,6 +27,12 @@ export interface ComunicacionRepositoryPort {
   tomarSiguiente(ahora: Date): Promise<ComunicacionEntity | null>;
 
   /**
+   * Toma esa comunicación si sigue `PENDIENTE` (sin mirar `programadaPara`) y
+   * la marca `ENVIANDO`. Null si otro ya la tomó o ya terminó.
+   */
+  tomarPorId(id: number, ahora: Date): Promise<ComunicacionEntity | null>;
+
+  /**
    * Guarda cómo terminó una comunicación que estaba `ENVIANDO`. false si ya
    * no lo estaba (se dio por abandonada).
    */

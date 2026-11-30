@@ -46,6 +46,7 @@ import { EjecutorActivarSecretPppoeService } from '../services/ejecutor-activar-
 import { EjecutorCrearSecretPppoeService } from '../services/ejecutor-crear-secret-pppoe.service';
 import { EjecutorEliminarSecretPppoeService } from '../services/ejecutor-eliminar-secret-pppoe.service';
 import { EjecutorSuspenderServicioPppoeService } from '../services/ejecutor-suspender-servicio-pppoe.service';
+import { ReactivacionesPppoeService } from '../services/reactivaciones-pppoe.service';
 import { PppoeOperacionStepRunnerService } from '../services/pppoe-operacion-step-runner.service';
 import {
   ContextoEjecucionPppoe,
@@ -102,6 +103,7 @@ export class EjecutarPppoeOperacionUseCase {
     @Inject(PPPOE_ACCESO_INTERNET)
     private readonly accesosInternet: PppoeAccesoInternetFacadePort,
     private readonly sincronizacion: SincronizacionLocalPppoeService,
+    private readonly reactivaciones: ReactivacionesPppoeService,
   ) {}
 
   async execute(
@@ -184,6 +186,17 @@ export class EjecutarPppoeOperacionUseCase {
         estadoCuentaAnterior: estadoCuentaInicial,
         estadoCuentaNuevo: cuenta.estado,
       });
+      if (
+        operacion.tipo === TipoOperacionPppoe.ACTIVAR_SECRET &&
+        estadoCuentaInicial === EstadoCuentaPppoe.SUSPENDIDA
+      ) {
+        this.reactivaciones.publicar({
+          operacionId: input.operacionId,
+          empresaId: final.operacion.empresaId,
+          clienteId: acceso.clienteId,
+          cuentaPppoeId: final.operacion.cuentaPppoeId,
+        });
+      }
       return this.resultado(final.operacion, cuenta, null);
     } catch (error: unknown) {
       if (avance.remotoConfirmado) {

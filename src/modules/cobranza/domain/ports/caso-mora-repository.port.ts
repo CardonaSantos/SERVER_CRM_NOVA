@@ -21,6 +21,9 @@ export interface CasoMoraRepositoryPort {
   /** Casos ABIERTO y EN_COLA de la zona, del más antiguo al más nuevo. */
   abiertosDeZona(zonaId: number): Promise<CasoMoraEntity[]>;
 
+  /** Todos los casos SUSPENDIDO, de cualquier zona, por id. */
+  suspendidos(): Promise<CasoMoraEntity[]>;
+
   /** De esos clientes, los que ya tienen un caso abierto (en cualquier zona). */
   clientesConCasoAbierto(clienteIds: readonly number[]): Promise<Set<number>>;
 }

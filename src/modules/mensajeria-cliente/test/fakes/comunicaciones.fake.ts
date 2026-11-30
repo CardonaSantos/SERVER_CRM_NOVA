@@ -60,6 +60,17 @@ export class ComunicacionesFake
     return ComunicacionEntity.hydrate({ ...siguiente });
   }
 
+  async tomarPorId(
+    id: number,
+    ahora: Date,
+  ): Promise<ComunicacionEntity | null> {
+    const fila = this.filas.find((f) => f.id === id);
+    if (!fila || fila.estado !== EstadoComunicacion.PENDIENTE) return null;
+    fila.estado = EstadoComunicacion.ENVIANDO;
+    fila.actualizadoEn = ahora;
+    return ComunicacionEntity.hydrate({ ...fila });
+  }
+
   async guardarResultado(comunicacion: ComunicacionEntity): Promise<boolean> {
     const fila = this.fila(comunicacion.id!);
     if (fila.estado !== EstadoComunicacion.ENVIANDO) return false;

@@ -41,6 +41,12 @@ export class MensajeriaClienteFake implements MensajeriaClienteFacadePort {
     return { comunicacionId: this.encoladas.length, creada: true };
   }
 
+  enviadasAhora: number[] = [];
+
+  async enviarAhora(comunicacionId: number): Promise<void> {
+    this.enviadasAhora.push(comunicacionId);
+  }
+
   async obtenerEstadoComunicacion(
     clave: string,
   ): Promise<EstadoComunicacionReadModel | null> {

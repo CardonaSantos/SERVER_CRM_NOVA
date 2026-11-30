@@ -18,6 +18,9 @@ import { ListarZonasConLotesAbiertosUseCase } from './application/use-cases/list
 import { ReintentarRenglonCorteUseCase } from './application/use-cases/reintentar-renglon-corte.use-case';
 import { AvisosOficinaNotificacionAdapter } from './infra/notificacion/avisos-oficina-notificacion.adapter';
 import { CorteCron } from './presentation/cron/corte.cron';
+import { ReactivacionConfirmadaListener } from './presentation/eventos/reactivacion-confirmada.listener';
+import { EncolarReactivacionUseCase } from './application/use-cases/encolar-reactivacion.use-case';
+import { ReconciliarSuspendidosUseCase } from './application/use-cases/reconciliar-suspendidos.use-case';
 import { COBRANZA_EVENTOS } from './application/ports/cobranza-eventos.port';
 import { ActualizarAvisosMoraService } from './application/services/actualizar-avisos-mora.service';
 import { ArmarLoteCorteUseCase } from './application/use-cases/armar-lote-corte.use-case';
@@ -75,13 +78,16 @@ import { LoteCorteController } from './presentation/http/lote-corte.controller';
     LiberarLotesCorteUseCase,
     ListarLotesPorEjecutarUseCase,
     ListarZonasConLotesAbiertosUseCase,
+    ReconciliarSuspendidosUseCase,
+    EncolarReactivacionUseCase,
     // Services
     ActualizarAvisosMoraService,
     CancelarLoteService,
     CortarRenglonService,
-    // Etapas de la jornada
+    // Etapas de la jornada y eventos
     CobranzaCron,
     CorteCron,
+    ReactivacionConfirmadaListener,
     // Adaptadores
     { provide: CASO_MORA_REPOSITORY, useClass: CasoMoraPrismaRepository },
     { provide: LOTE_CORTE_REPOSITORY, useClass: LoteCortePrismaRepository },

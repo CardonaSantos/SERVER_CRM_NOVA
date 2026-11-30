@@ -1,3 +1,5 @@
+import { PPPOE_REACTIVACIONES } from './public/pppoe-reactivaciones.port';
+import { ReactivacionesPppoeService } from './application/services/reactivaciones-pppoe.service';
 import { Module } from '@nestjs/common';
 import { ClienteModule } from '../cliente/cliente.module';
 
@@ -116,6 +118,11 @@ import { PppoeCuentaAdopcionController } from './presentation/http/pppoe-cuenta-
       provide: PPPOE_PREALTA,
       useExisting: PrepararPrealtaPppoeUseCase,
     },
+    ReactivacionesPppoeService,
+    {
+      provide: PPPOE_REACTIVACIONES,
+      useExisting: ReactivacionesPppoeService,
+    },
     {
       provide: PPPOE_PROVISIONAMIENTO,
       useExisting: PppoeProvisionamientoService,
@@ -125,6 +132,6 @@ import { PppoeCuentaAdopcionController } from './presentation/http/pppoe-cuenta-
       useExisting: PppoeOperacionAuditoriaService,
     },
   ],
-  exports: [PPPOE_PREALTA, PPPOE_PROVISIONAMIENTO],
+  exports: [PPPOE_PREALTA, PPPOE_PROVISIONAMIENTO, PPPOE_REACTIVACIONES],
 })
 export class PppoeAutomatizacionModule {}

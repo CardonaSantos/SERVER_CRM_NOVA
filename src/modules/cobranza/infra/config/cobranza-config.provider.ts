@@ -14,6 +14,8 @@ export const cobranzaConfigProvider: Provider = {
       config.get<string>('AVISO_MORA_PLANTILLA')?.trim() || null,
     plantillaSuspension:
       config.get<string>('SUSPENSION_SERVICIO_PLANTILLA')?.trim() || null,
+    plantillaReactivacion:
+      config.get<string>('REACTIVACION_SERVICIO_PLANTILLA')?.trim() || null,
     corteActivo:
       config.get<string>('COBRANZA_CORTE_ACTIVO')?.trim().toLowerCase() ===
       'true',

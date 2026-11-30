@@ -80,24 +80,12 @@ export class EjecutorSuspenderServicioPppoeService {
   ): Promise<PppoeOperacionResultado> {
     const { contexto, pasos } = params;
 
+    // Solo ids y estados: ni usuario PPPoE ni datos del router (§5.8).
     this.logger.log(
-      [
-        '[SUSPENSION] Inicio executor',
-        `operacionId=${contexto.operacion.id ?? 'null'}`,
-        `cuentaId=${contexto.cuenta.id ?? 'null'}`,
-        `usuario=${contexto.cuenta.usuario}`,
-        `estado=${contexto.cuenta.estado}`,
-        `activadoEn=${contexto.cuenta.activadoEn?.toISOString() ?? 'null'}`,
-        `adoptadoEn=${contexto.cuenta.adoptadoEn?.toISOString() ?? 'null'}`,
-        `esAdoptada=${contexto.cuenta.esAdoptada}`,
-        `tieneSecret=${contexto.cuenta.tieneSecretCreado}`,
-      ].join(' | '),
+      `[SUSPENSION] Inicio operacionId=${contexto.operacion.id ?? 'null'} cuentaId=${contexto.cuenta.id ?? 'null'} estado=${contexto.cuenta.estado}`,
     );
 
     this.validateContext(contexto);
-    this.logger.log(
-      `[SUSPENSION] Contexto válido. Se continuará hacia SSH. usuario=${contexto.cuenta.usuario}`,
-    );
 
     const operacionId = contexto.operacion.id;
 
@@ -147,7 +135,7 @@ export class EjecutorSuspenderServicioPppoeService {
 
     try {
       this.logger.log(
-        `[SUSPENSION] Abriendo SSH router=${contexto.router.host}:${contexto.router.port} usuarioPppoe=${usuarioPppoe}`,
+        `[SUSPENSION] Conectando al router operacionId=${operacionId}`,
       );
 
       await this.stepRunner.ejecutar({

@@ -25,7 +25,9 @@ import {
   paso,
 } from '../../test/fakes/pppoe-read-models.fake';
 import { PppoeOperacionStepRunnerService } from '../services/pppoe-operacion-step-runner.service';
+import { ReactivacionesPppoeService } from '../services/reactivaciones-pppoe.service';
 import { SincronizacionLocalPppoeService } from '../services/sincronizacion-local-pppoe.service';
+import { ReactivacionPppoeConfirmada } from '../../public/pppoe-reactivaciones.port';
 import { EjecutarPppoeOperacionUseCase } from './ejecutar-pppoe-operacion.use-case';
 
 type Puertos = ConstructorParameters<typeof EjecutarPppoeOperacionUseCase>;
@@ -44,6 +46,8 @@ describe('EjecutarPppoeOperacionUseCase', () => {
   /** Lo que hace el ejecutor técnico (el "router"). */
   let router: jest.Mock;
   let motor: EjecutarPppoeOperacionUseCase;
+  let reactivaciones: ReactivacionesPppoeService;
+  let reactivadas: ReactivacionPppoeConfirmada[];
 
   const ejecutar = () => motor.execute({ empresaId: 1, operacionId: 10 });
 
@@ -103,6 +107,9 @@ describe('EjecutarPppoeOperacionUseCase', () => {
     falloAcceso = false;
     contextoFalla = false;
     router = jest.fn().mockResolvedValue({ confirmado: true });
+    reactivaciones = new ReactivacionesPppoeService();
+    reactivadas = [];
+    reactivaciones.suscribir((e) => reactivadas.push(e));
 
     const accesos = {
       buscarPorId: () =>
@@ -146,6 +153,7 @@ describe('EjecutarPppoeOperacionUseCase', () => {
           typeof SincronizacionLocalPppoeService
         >[2],
       ),
+      reactivaciones,
     );
   });
 
@@ -167,6 +175,35 @@ describe('EjecutarPppoeOperacionUseCase', () => {
       resultado: { confirmado: true },
     });
     expect(auditoria.nombres).toEqual(['INICIADA', 'FINALIZADA']);
+  });
+
+  it('reactivar una cuenta suspendida avisa la reactivación confirmada', async () => {
+    preparar(TipoOperacionPppoe.ACTIVAR_SECRET, EstadoCuentaPppoe.SUSPENDIDA);
+    reactivaciones.suscribir(() => {
+      throw new Error('oyente roto');
+    });
+
+    const r = await ejecutar();
+
+    expect(r.estadoOperacion).toBe(EstadoOperacionPppoe.EXITOSA);
+    expect(reactivadas).toEqual([
+      {
+        operacionId: 10,
+        empresaId: 1,
+        clienteId: 50,
+        cuentaPppoeId: r.cuentaPppoeId,
+      },
+    ]);
+  });
+
+  it('una suspensión o una reactivación fallida no avisan reactivación', async () => {
+    preparar(TipoOperacionPppoe.SUSPENDER_SERVICIO, EstadoCuentaPppoe.ACTIVA);
+    await ejecutar();
+    preparar(TipoOperacionPppoe.ACTIVAR_SECRET, EstadoCuentaPppoe.SUSPENDIDA);
+    falloEnPaso2(EfectoRemotoMikrotik.NO_INICIADO);
+    await ejecutar();
+
+    expect(reactivadas).toEqual([]);
   });
 
   it('creación: el acceso pasa a CONFIGURANDO antes del router y el cliente no cambia', async () => {

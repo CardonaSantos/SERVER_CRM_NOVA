@@ -188,6 +188,19 @@ export class CasoMoraEntity {
     this.props.actualizadoEn = new Date(fecha);
   }
 
+  /** Revisión diaria: la oficina lo reconectó o ya no es cliente (§5.4). */
+  cerrarSuspendido(motivo: MotivoCierreCasoMora, fecha: Date): void {
+    if (this.props.estado !== EstadoCasoMora.SUSPENDIDO) {
+      throw new CobranzaCasoEstadoInvalidoError('El caso no está suspendido.');
+    }
+    this.props.estado = MOTIVOS_RESUELTO.includes(motivo)
+      ? EstadoCasoMora.RESUELTO
+      : EstadoCasoMora.CANCELADO;
+    this.props.motivoCierre = motivo;
+    this.props.cerradoEn = new Date(fecha);
+    this.props.actualizadoEn = new Date(fecha);
+  }
+
   get avisoEnviadoEn(): Date | null {
     return this.props.avisoEnviadoEn && new Date(this.props.avisoEnviadoEn);
   }

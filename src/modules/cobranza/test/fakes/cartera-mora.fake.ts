@@ -1,3 +1,4 @@
+import { CicloFacturacionZona } from '../../domain/policies/reactivacion.policy';
 import {
   CarteraMoraQueryPort,
   ClienteElegibleMora,
@@ -104,6 +105,26 @@ export class CarteraMoraFake implements CarteraMoraQueryPort {
             excluidoDelCorte: c.excluidoDelCorte,
           },
         ]),
+    );
+  }
+
+  ciclos = new Map<number, CicloFacturacionZona>();
+  /** `clienteId:periodo` de las facturas que existen. */
+  facturas = new Set<string>();
+
+  async ciclosFacturacion(
+    zonaIds: readonly number[],
+  ): Promise<Map<number, CicloFacturacionZona>> {
+    return new Map([...this.ciclos].filter(([id]) => zonaIds.includes(id)));
+  }
+
+  async clientesConFactura(
+    pares: ReadonlyArray<{ clienteId: number; periodo: string }>,
+  ): Promise<Set<number>> {
+    return new Set(
+      pares
+        .filter((p) => this.facturas.has(`${p.clienteId}:${p.periodo}`))
+        .map((p) => p.clienteId),
     );
   }
 

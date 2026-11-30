@@ -82,6 +82,7 @@ describe('corte por mora', () => {
   const config = () => ({
     plantillaAvisoMora: 'aviso_mora',
     plantillaSuspension: 'suspension',
+    plantillaReactivacion: 'reactivacion',
     corteActivo,
   });
   const unidad = new UnidadDeTrabajoEnMemoria();
@@ -113,6 +114,7 @@ describe('corte por mora', () => {
       config(),
       eventos,
       {
+        reactivadoSinFactura: async () => {},
         loteEjecutado: async (d) => {
           avisosOficina.push(d);
         },

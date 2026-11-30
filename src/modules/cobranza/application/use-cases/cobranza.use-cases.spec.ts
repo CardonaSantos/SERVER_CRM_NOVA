@@ -76,6 +76,7 @@ describe('casos de uso de cobranza', () => {
       {
         plantillaAvisoMora: plantilla,
         plantillaSuspension: null,
+        plantillaReactivacion: 'reactivacion',
         corteActivo: false,
       },
       reloj,

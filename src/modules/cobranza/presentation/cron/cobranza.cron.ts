@@ -10,15 +10,18 @@ import { ConfiguracionCorteZonaReadModel } from 'src/modules/zona-facturacion/pu
 import { ArmarLoteCorteUseCase } from '../../application/use-cases/armar-lote-corte.use-case';
 import { EvaluarMoraZonaUseCase } from '../../application/use-cases/evaluar-mora-zona.use-case';
 import { ListarZonasCobranzaUseCase } from '../../application/use-cases/listar-zonas-cobranza.use-case';
+import { ReconciliarSuspendidosUseCase } from '../../application/use-cases/reconciliar-suspendidos.use-case';
 
+const RECONCILIAR_SUSPENDIDOS = 'RECONCILIAR_SUSPENDIDOS';
 const EVALUAR_MORA = 'EVALUAR_MORA';
 const ARMAR_LOTE_CORTE = 'ARMAR_LOTE_CORTE';
 
 /**
- * Etapas de cobranza de la jornada (guía de cobranza §4.2), un paso por zona
- * con su candado: primero la evaluación de la mora y después el lote del día.
- * La liberación y ejecución de lotes están en `corte.cron.ts`; la
- * reconciliación llega aparte.
+ * Etapas de cobranza de la jornada (guía de cobranza §4.2): primero la
+ * revisión de los suspendidos (un paso para todas las zonas, así un cliente
+ * reconectado que sigue en mora abre caso ese mismo día), luego la evaluación
+ * de la mora y el lote del día, un paso por zona con su candado. La
+ * liberación y ejecución de lotes están en `corte.cron.ts`.
  */
 @Injectable()
 export class CobranzaCron implements OnModuleInit {
@@ -26,11 +29,24 @@ export class CobranzaCron implements OnModuleInit {
     private readonly zonas: ListarZonasCobranzaUseCase,
     private readonly evaluar: EvaluarMoraZonaUseCase,
     private readonly armar: ArmarLoteCorteUseCase,
+    private readonly reconciliar: ReconciliarSuspendidosUseCase,
     @Inject(TAREAS_PROGRAMADAS)
     private readonly tareas: TareasProgramadasPort,
   ) {}
 
   onModuleInit(): void {
+    this.tareas.registrarEtapa({
+      tarea: RECONCILIAR_SUSPENDIDOS,
+      fase: FaseJornada.COBRANZA,
+      orden: 5,
+      ejecutar: async (etapa) => {
+        await etapa.ejecutarPaso({
+          clave: `${RECONCILIAR_SUSPENDIDOS}:${etapa.fechaOperativa}`,
+          tarea: RECONCILIAR_SUSPENDIDOS,
+          trabajo: (contexto) => this.reconciliarSuspendidos(etapa, contexto),
+        });
+      },
+    });
     this.tareas.registrarEtapa({
       tarea: EVALUAR_MORA,
       fase: FaseJornada.COBRANZA,
@@ -63,6 +79,23 @@ export class CobranzaCron implements OnModuleInit {
         trabajo: (contexto) => trabajo(zona, etapa, contexto),
       });
     }
+  }
+
+  private async reconciliarSuspendidos(
+    etapa: ContextoEtapaJornada,
+    contexto: ContextoTareaProgramada,
+  ): Promise<void> {
+    const r = await this.reconciliar.execute({
+      fechaOperativa: etapa.fechaOperativa,
+      continuar: () => contexto.sigueVigente() && etapa.dentroDeVentana(),
+    });
+    contexto.contarProcesados(r.revisados);
+    for (const [motivo, cantidad] of Object.entries(r.cerrados)) {
+      contexto.anotar(`cerrados${motivo}`, cantidad);
+    }
+    contexto.anotar('sinFactura', r.sinFactura);
+    contexto.anotar('interrumpida', r.interrumpida);
+    for (const e of r.errores) contexto.registrarError(e.referencia, e.codigo);
   }
 
   private readonly evaluarZona = async (

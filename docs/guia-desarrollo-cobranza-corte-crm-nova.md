@@ -72,6 +72,7 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C31** | (30-nov-2026) En `SOLO_LISTA` **no se encola** el aviso de mora (la pestaña de comunicaciones del cliente no muestra avisos que no salieron): el caso queda `OMITIDO_SIMULACION` con las fechas que tendría en real. Un caso simulado que entra a su lote pasa a `EN_COLA` y no vuelve a listarse; si paga, se resuelve. Los renglones `SIN_CUENTA_PPPOE` u `OMITIDO_NO_APLICA` dejan el caso abierto y se reportan en cada lote |
 | **C32** | (30-nov-2026) `cliente`, `zona-facturacion` y `mensajeria-cliente` no dependen de `cobranza`: la exclusión de un cliente y el cambio de modo de la zona **no** cancelan casos en su transacción; lo hace la evaluación siguiente (`EXCLUIDO_MANUAL`, `CAMBIO_MODO_ZONA`), que corre antes de armar el lote, y la revalidación de cada renglón (§3.6) protege el intervalo. Un caso simulado no avanza en modo real ni al revés. Variables del aviso de mora, en orden: nombre del cliente, facturas vencidas, monto vencido (`Q0.00`) y días de gracia. Un aviso `SIN_CONFIRMAR` cuenta como no entregado (gracia desde el primer intento); uno `FALLIDA` (p. ej. sin plantilla) deja el caso sin fecha de corte y se informa en el resumen. Los totales del lote se cuentan desde sus renglones al leer (no se guardan) |
 | **C33** | (30-nov-2026, `cobranza #2`) Aprobar un lote y reintentar un cliente: administración con contraseña (C10). Cancelar un lote y excluir un cliente (evitan cortes): todos menos el técnico, con motivo. Un lote que nadie aprobó vence al día siguiente (`CANCELADO`, motivo del sistema) antes de armar el nuevo, y los de una zona que dejó de cortar se cancelan igual: nunca se corta con una lista vieja. Si un router no responde (error de conexión del motor PPPoE), sus demás clientes quedan `BLOQUEADO_ROUTER` sin intentarse y cuentan un intento. Un fallo deja la cuenta PPPoE en `ERROR`: el siguiente intento usa el reintento de esa operación. El mensaje de suspensión se encola con `SUSPENSION_SERVICIO_PLANTILLA` (sale solo con `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO`). Al terminar un lote con cortes o problemas se avisa a la bandeja de todos menos el técnico |
+| **C34** | (30-nov-2026, `cobranza #3`) La revisión de suspendidos (`RECONCILIAR_SUSPENDIDOS`, fase de cobranza, orden 5) corre **antes** de evaluar la mora y revisa los casos `SUSPENDIDO` de todas las zonas en un solo paso: así un cliente reconectado que sigue en mora abre su caso nuevo ese mismo día. El mensaje de reactivación sale con **toda** reactivación que confirme el router sobre una cuenta suspendida, venga o no de un corte por mora; sin `REACTIVACION_SERVICIO_PLANTILLA` no se registra (solo un aviso en el log). Los logs del ejecutor de suspensión solo llevan ids y estados; el texto de los pasos que se guarda en la base (con el router y el usuario PPPoE) no cambia |
 
 ---
 
@@ -311,7 +312,7 @@ unidad de trabajo:
 ```
 Un lote `CRON` por zona y día (índice único parcial); si ya existe, la etapa no hace nada.
 
-### 5.4 `ReconciliarSuspendidosZona`
+### 5.4 `ReconciliarSuspendidos` (✅ `cobranza #3`: un paso para todas las zonas, C34)
 
 ```
 por cada caso SUSPENDIDO de la zona:
@@ -345,7 +346,7 @@ cerrar lote: COMPLETADO o COMPLETADO_CON_PENDIENTES; totales; evento; aviso a la
 - **Con aprobación:** `POST /cobranza/lotes-corte/:id/aprobar` (contraseña) lo deja `APROBADO`; lo
   ejecuta el siguiente repaso dentro de la ventana (o la jornada siguiente).
 
-### 5.6 Reactivación y su mensaje (C2, C19)
+### 5.6 Reactivación y su mensaje (C2, C19) — ✅ `cobranza #3`
 
 `pppoe-automatizacion` publica un evento en proceso al confirmar una reactivación (mismo patrón que
 `SesionesService.eventos` con `notificacion`). `cobranza` lo escucha en `presentation/eventos`, encola
@@ -416,10 +417,10 @@ abandonado no se retoma (para lo que enviaría dos veces un aviso). Interruptor 
 
 | Módulo | Qué |
 |---|---|
-| `mensajeria-cliente` | ✅ `mensajeria-cliente #3`: tabla `ComunicacionCliente` y en `MENSAJERIA_CLIENTE`: `encolarComunicacion(...)` (dentro de la unidad de trabajo del llamador) y `obtenerEstadoComunicacion(clave)`; etapa `DESPACHAR_COMUNICACIONES`. El envío en el momento de la reactivación (§5.6) se agrega con `cobranza #3` |
+| `mensajeria-cliente` | ✅ `mensajeria-cliente #3`: tabla `ComunicacionCliente` y en `MENSAJERIA_CLIENTE`: `encolarComunicacion(...)` (dentro de la unidad de trabajo del llamador) y `obtenerEstadoComunicacion(clave)`; etapa `DESPACHAR_COMUNICACIONES`. Con `cobranza #3`, `enviarAhora(comunicacionId)` para el envío en el momento de la reactivación (§5.6) |
 | `zona-facturacion` | `modoCorte`, `maxReintentosCorte`, quién y cuándo cambió el modo; validación de requisitos (§3.5); lectura de la configuración de corte en `ZONA_FACTURACION` |
 | `cliente` | Exclusión del corte (4 columnas) y rutas de exclusión, comunicaciones e historial de estado |
-| `pppoe-automatizacion` | Evento de reactivación confirmada (§5.6); los logs del ejecutor de suspensión pasan a solo ids |
+| `pppoe-automatizacion` | ✅ `cobranza #3`: puerto público `PPPOE_REACTIVACIONES` (`suscribir`), que el motor avisa al confirmar un `ACTIVAR_SECRET` sobre una cuenta `SUSPENDIDA`; los logs del ejecutor de suspensión pasan a solo ids. Pendiente: el reintento de una reactivación fallida (la cuenta queda en `ERROR`) y la recuperación de una interrumpida no avisan |
 | `facturacion` / `cliente-cobranza` | Lo que `ciclo-facturacion` necesite para generar facturas y recalcular cobranza por fachada (hoy los crons escriben directo) |
 
 ### 6.4 `cobranza` (árbol del estándar §2)
@@ -682,7 +683,7 @@ Cada commit sigue la receta de la guía de la fase legacy (§4).
 | 7 | `zona-facturacion`, `cliente` | Modo de corte, exclusión, historial de estado y comunicaciones del cliente, migración 4 |
 | 8 | `cobranza #1` | ✅ Dominio, evaluación, avisos, lotes simulados y de solo lista, migración 5 (antes, `zona-facturacion #5`: un mes en `SOLO_LISTA`) |
 | 9 | `cobranza #2` | ✅ Ejecución del corte (etapas `LIBERAR_LOTES_CORTE` orden 20 y `EJECUTAR_CORTE` orden 50), aprobación, cancelación, exclusión, reintento y reanudación |
-| 10 | `cobranza #3` | Reconciliación, evento y mensaje de reactivación |
+| 10 | `cobranza #3` | ✅ Reconciliación (etapa `RECONCILIAR_SUSPENDIDOS` orden 5), evento y mensaje de reactivación, logs del ejecutor de suspensión |
 | 11 | `ciclo-facturacion #1…` | Reemplaza `src/zona-facturacion-cron` de una vez (C24): generación por fachadas, avisos por la cola, días 29–31, `enviarAvisoPago` leído, paridad comprobada en local sin enviar; se borra el legacy |
 
 ### 10.1 Salida a producción

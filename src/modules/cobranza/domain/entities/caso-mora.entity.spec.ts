@@ -160,6 +160,25 @@ describe('CasoMoraEntity', () => {
     });
   });
 
+  it('solo un caso suspendido se cierra en la revisión de suspendidos', () => {
+    const caso = CasoMoraEntity.hydrate({
+      ...CasoMoraEntity.abrir(ABRIR, AHORA).toPrimitives(),
+      id: 1,
+      estado: EstadoCasoMora.SUSPENDIDO,
+    });
+
+    caso.cerrarSuspendido(MotivoCierreCasoMora.REACTIVADO, AHORA);
+
+    expect(caso.estado).toBe(EstadoCasoMora.RESUELTO);
+    expect(caso.toPrimitives()).toMatchObject({
+      motivoCierre: MotivoCierreCasoMora.REACTIVADO,
+      cerradoEn: AHORA,
+    });
+    expect(() =>
+      caso.cerrarSuspendido(MotivoCierreCasoMora.REACTIVADO, AHORA),
+    ).toThrow(CobranzaCasoEstadoInvalidoError);
+  });
+
   it('en cola solo se cierra si es simulado', () => {
     const real = conId(CasoMoraEntity.abrir(ABRIR, AHORA));
     real.registrarAvisoEnviado(ENVIO, '2027-03-06', ENVIO);

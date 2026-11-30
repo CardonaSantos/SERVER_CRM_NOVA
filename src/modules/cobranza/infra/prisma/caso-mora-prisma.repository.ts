@@ -64,6 +64,14 @@ export class CasoMoraPrismaRepository implements CasoMoraRepositoryPort {
     return records.map((r) => CobranzaPrismaMapper.casoToDomain(r));
   }
 
+  async suspendidos(): Promise<CasoMoraEntity[]> {
+    const records = await this.db.casoMora.findMany({
+      where: { estado: 'SUSPENDIDO' },
+      orderBy: { id: 'asc' },
+    });
+    return records.map((r) => CobranzaPrismaMapper.casoToDomain(r));
+  }
+
   async clientesConCasoAbierto(
     clienteIds: readonly number[],
   ): Promise<Set<number>> {

@@ -1,4 +1,5 @@
 import { AccesoPppoeCorte } from '../policies/cuenta-corte.policy';
+import { CicloFacturacionZona } from '../policies/reactivacion.policy';
 import { ResumenMora } from '../policies/morosidad.policy';
 import { SituacionCobranzaCliente } from '../policies/seguimiento-caso.policy';
 
@@ -46,6 +47,16 @@ export interface CarteraMoraQueryPort {
   clientesParaCorte(
     clienteIds: readonly number[],
   ): Promise<Map<number, ClienteParaCorte>>;
+
+  /** Días de generación y de pago de cada zona; una eliminada no aparece. */
+  ciclosFacturacion(
+    zonaIds: readonly number[],
+  ): Promise<Map<number, CicloFacturacionZona>>;
+
+  /** De esos clientes, los que tienen alguna factura de su periodo. */
+  clientesConFactura(
+    pares: ReadonlyArray<{ clienteId: number; periodo: string }>,
+  ): Promise<Set<number>>;
 
   /**
    * Accesos PPPoE vigentes de cada cliente (pendiente, configurando, activo o

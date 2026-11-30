@@ -66,6 +66,21 @@ export class ComunicacionPrismaRepository
     return null;
   }
 
+  async tomarPorId(
+    id: number,
+    ahora: Date,
+  ): Promise<ComunicacionEntity | null> {
+    const { count } = await this.db.comunicacionCliente.updateMany({
+      where: { id, estado: 'PENDIENTE' },
+      data: { estado: 'ENVIANDO', actualizadoEn: ahora },
+    });
+    if (count !== 1) return null;
+    const record = await this.db.comunicacionCliente.findUniqueOrThrow({
+      where: { id },
+    });
+    return ComunicacionPrismaMapper.toDomain(record);
+  }
+
   async guardarResultado(comunicacion: ComunicacionEntity): Promise<boolean> {
     const { count } = await this.db.comunicacionCliente.updateMany({
       where: { id: comunicacion.id!, estado: 'ENVIANDO' },
