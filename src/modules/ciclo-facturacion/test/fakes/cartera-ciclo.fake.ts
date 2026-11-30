@@ -1,5 +1,8 @@
 import { CarteraCicloQueryPort } from '../../domain/ports/cartera-ciclo-query.port';
-import { ClienteDelCiclo } from '../../domain/read-models/cartera-ciclo.read-model';
+import {
+  ClienteDelCiclo,
+  FacturaPorRecordar,
+} from '../../domain/read-models/cartera-ciclo.read-model';
 
 /** Clientes por zona en memoria. */
 export class CarteraCicloFake implements CarteraCicloQueryPort {
@@ -23,6 +26,14 @@ export class CarteraCicloFake implements CarteraCicloQueryPort {
   clientesFacturables(zonaId: number): Promise<ClienteDelCiclo[]> {
     return Promise.resolve(
       (this.clientes.get(zonaId) ?? []).map((c) => ({ ...c })),
+    );
+  }
+
+  readonly porRecordar = new Map<number, FacturaPorRecordar[]>();
+
+  facturasPorRecordar(zonaId: number): Promise<FacturaPorRecordar[]> {
+    return Promise.resolve(
+      (this.porRecordar.get(zonaId) ?? []).map((f) => ({ ...f })),
     );
   }
 

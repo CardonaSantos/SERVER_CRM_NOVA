@@ -6,6 +6,8 @@ import { TareasProgramadasModule } from 'src/modules/tareas-programadas/tareas-p
 import { ZonaFacturacionModule } from 'src/modules/zona-facturacion/zona-facturacion.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { AVISOS_OFICINA } from './application/ports/avisos-oficina.port';
+import { AvisarResumenAvisosUseCase } from './application/use-cases/avisar-resumen-avisos.use-case';
+import { EncolarAvisosZonaUseCase } from './application/use-cases/encolar-avisos-zona.use-case';
 import { AvisarResumenGeneracionUseCase } from './application/use-cases/avisar-resumen-generacion.use-case';
 import { GenerarFacturasZonaUseCase } from './application/use-cases/generar-facturas-zona.use-case';
 import { ListarZonasCicloUseCase } from './application/use-cases/listar-zonas-ciclo.use-case';
@@ -17,8 +19,9 @@ import { CicloFacturacionCron } from './presentation/cron/ciclo-facturacion.cron
 
 /**
  * Ciclo mensual de facturación en la jornada (guía de cobranza §4.2):
- * genera las facturas por la fachada de facturación y deja los avisos en la
- * cola de comunicaciones. Sin rutas; nadie depende de este módulo.
+ * genera las facturas por la fachada de facturación y deja el aviso de
+ * generación, los recordatorios y el aviso de día de pago en la cola de
+ * comunicaciones. Sin rutas; nadie depende de este módulo.
  */
 @Module({
   imports: [
@@ -34,6 +37,8 @@ import { CicloFacturacionCron } from './presentation/cron/ciclo-facturacion.cron
     ListarZonasCicloUseCase,
     GenerarFacturasZonaUseCase,
     AvisarResumenGeneracionUseCase,
+    EncolarAvisosZonaUseCase,
+    AvisarResumenAvisosUseCase,
     // Etapas de la jornada
     CicloFacturacionCron,
     // Adaptadores

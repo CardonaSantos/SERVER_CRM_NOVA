@@ -19,7 +19,6 @@ import { ValidacionModule } from './common/validacion/validacion.module';
 import { ExcepcionesModule } from './common/excepciones/excepciones.module';
 import { RelojModule } from './common/reloj/reloj.module';
 import { TransaccionModule } from './common/transaccion/transaccion.module';
-import { ZonaFacturacionCronModule } from './zona-facturacion-cron/zona-facturacion-cron.module';
 import { RutaCobroModule } from './modules/ruta-cobro/ruta-cobro.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { UbicacionModule } from './modules/ubicacion/ubicacion.module';
@@ -85,7 +84,6 @@ import { CicloFacturacionModule } from './modules/ciclo-facturacion/ciclo-factur
     // Global: puerto TIEMPO_REAL (Socket.IO en /ws).
     TiempoRealModule,
     // TerminusModule,
-    ZonaFacturacionCronModule,
     RutaCobroModule,
     DashboardModule,
     UbicacionModule,

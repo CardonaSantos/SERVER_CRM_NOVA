@@ -205,10 +205,9 @@ registro; lo completado no se repite.
 
 - Las facturas y mensajes se generan **en la cola**; la fase de envío los manda uno por uno con una
   pausa corta. El corte empieza cuando termina lo anterior, sin hora fija.
-- Mientras existan los crons legacy (`tareas-programadas #2` hasta `ciclo-facturacion`): el aviso de
-  generación va dentro de `GENERAR_FACTURAS` y las cuatro etapas tienen un solo intento por zona
-  (`reintentable: false`), porque repetirlas reenviaría avisos. Sus días siguen la regla vieja (sin
-  ponerse al día ni ajuste de los días 29–31).
+- Desde `ciclo-facturacion #1–#2` (30-nov-2026): el aviso de generación se encola dentro de
+  `GENERAR_FACTURAS` (no hay etapa `ENVIAR_AVISO_GENERACION` aparte) y las cuatro etapas se
+  pueden reintentar, porque cada factura y cada aviso tienen su clave única.
 - Un error con un cliente se anota (id y código) y se sigue. Un error de una etapa completa (BD
   caída, plantilla faltante) la deja `FALLIDA` y la jornada sigue con las demás.
 - Ningún otro trabajo pesado corre mientras la jornada tiene el candado; una ejecución manual recibe
@@ -684,7 +683,7 @@ Cada commit sigue la receta de la guía de la fase legacy (§4).
 | 8 | `cobranza #1` | ✅ Dominio, evaluación, avisos, lotes simulados y de solo lista, migración 5 (antes, `zona-facturacion #5`: un mes en `SOLO_LISTA`) |
 | 9 | `cobranza #2` | ✅ Ejecución del corte (etapas `LIBERAR_LOTES_CORTE` orden 20 y `EJECUTAR_CORTE` orden 50), aprobación, cancelación, exclusión, reintento y reanudación |
 | 10 | `cobranza #3` | ✅ Reconciliación (etapa `RECONCILIAR_SUSPENDIDOS` orden 5), evento y mensaje de reactivación, logs del ejecutor de suspensión |
-| 11 | `ciclo-facturacion #1…` | 🟡 `#1`: módulo `ciclo-facturacion` con la etapa `GENERAR_FACTURAS` (fachada `FACTURACION.emitirFacturaCiclo`, ciclos por `ZONA_FACTURACION.listarCiclosFacturacion`, días 29–31, ponerse al día hasta el día de pago, aviso de generación por la cola dentro de la misma etapa, un resumen por etapa a la oficina). Falta: recordatorios y día de pago por la cola, retiro del legacy. Reemplaza `src/zona-facturacion-cron` de una vez (C24): generación por fachadas, avisos por la cola, días 29–31, `enviarAvisoPago` leído, paridad comprobada en local sin enviar; se borra el legacy |
+| 11 | `ciclo-facturacion #1–#2` | ✅ Módulo `ciclo-facturacion`: `GENERAR_FACTURAS` (orden 10) por la fachada `FACTURACION.emitirFacturaCiclo`, con el aviso de generación en la cola dentro de la misma etapa; `ENVIAR_RECORDATORIO_1` (30), `ENVIAR_RECORDATORIO_2` (40) y `ENVIAR_AVISO_DIA_PAGO` (50) por la cola sobre la factura pendiente más reciente; ciclos por `ZONA_FACTURACION.listarCiclosFacturacion`; días 29–31; ponerse al día de la generación hasta el día de pago; `enviarAvisoPago` leído; un resumen por etapa a la oficina; todas las etapas reintentables; paridad de la generación comprobada en local sin enviar; `src/zona-facturacion-cron` borrado |
 
 ### 10.1 Salida a producción
 
