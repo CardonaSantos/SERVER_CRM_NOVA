@@ -49,6 +49,10 @@ export function clienteProps(extra: Partial<ClienteProps> = {}): ClienteProps {
     eliminadoPorId: null,
     motivoEliminacion: null,
     comentarioEliminacion: null,
+    excluirCorteAutomatico: false,
+    motivoExclusionCorte: null,
+    excluidoCortePorId: null,
+    excluidoCorteEn: null,
     ...extra,
   };
 }

@@ -41,6 +41,11 @@ export type ClienteProps = {
   eliminadoPorId: number | null;
   motivoEliminacion: string | null;
   comentarioEliminacion: string | null;
+  /** La cobranza no lo evalúa ni le corta mientras esté marcado. */
+  excluirCorteAutomatico: boolean;
+  motivoExclusionCorte: string | null;
+  excluidoCortePorId: number | null;
+  excluidoCorteEn: Date | null;
 };
 
 /** Un alta elige su estado operativo; no se deduce de la cobranza. */

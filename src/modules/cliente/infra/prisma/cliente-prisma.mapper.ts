@@ -49,6 +49,10 @@ export class ClientePrismaMapper {
       eliminadoPorId: record.eliminadoPorId,
       motivoEliminacion: record.motivoEliminacion,
       comentarioEliminacion: record.comentarioEliminacion,
+      excluirCorteAutomatico: record.excluirCorteAutomatico,
+      motivoExclusionCorte: record.motivoExclusionCorte,
+      excluidoCortePorId: record.excluidoCortePorId,
+      excluidoCorteEn: record.excluidoCorteEn,
     });
   }
 

@@ -67,7 +67,7 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C26** | El porqué de cada suspensión se ve en la ficha del cliente: ruta de solo lectura del historial de estados (oficina) |
 | **C27** | El servidor manda en el contrato (no hay compatibilidad con el React). Errores, listados y roles según el estándar |
 | **C28** | (30-nov-2026) El corte de una zona (modo, facturas vencidas, gracia, reintentos) se cambia en su propia ruta, solo `ROLES_ADMINISTRACION` y con contraseña. El modo sube un escalón a la vez y baja directo a cualquiera |
-| **C29** | (30-nov-2026) El historial de estados y las comunicaciones del cliente los ven todos los roles menos el técnico (`ROLES_SIN_TECNICO`) |
+| **C29** | (30-nov-2026) El historial de estados y las comunicaciones del cliente los ven, y la exclusión del corte la ponen y la quitan, todos los roles menos el técnico (`ROLES_SIN_TECNICO`): hay cargos distintos que operan en la oficina |
 
 ---
 
@@ -148,7 +148,7 @@ El renglón del lote copia `sinAviso = true` cuando el aviso quedó `NO_ENTREGAB
 |---|---|---|
 | Excluir renglón del lote (motivo) | Renglón `EXCLUIDO`; el caso vuelve a `ABIERTO` y reaparece en el lote del día siguiente | `ROLES_ADMINISTRACION` |
 | Cancelar caso (motivo) | Caso `CANCELADO`. Si sigue moroso, la evaluación siguiente abre uno nuevo con aviso y gracia completa | `ROLES_ADMINISTRACION` |
-| Excluir al cliente del corte automático (motivo) | No se evalúa hasta quitar la marca; sus casos abiertos se cancelan (`EXCLUIDO_MANUAL`) | `ROLES_ADMINISTRACION` |
+| Excluir al cliente del corte automático (motivo de 5 a 500 caracteres) | No se evalúa hasta quitar la marca; sus casos abiertos se cancelan (`EXCLUIDO_MANUAL`, desde `cobranza #1`). Facturas y recordatorios siguen igual. Poner y quitar la marca queda en su historial (`EXCLUSION_CORTE`, `FIN_EXCLUSION_CORTE`) | `ROLES_SIN_TECNICO` (C29) |
 
 ### 3.8 Cuenta PPPoE vigente
 
@@ -625,9 +625,9 @@ Listados con `{ data, meta }` (`page`, `limit`, filtros con nombre de negocio).
 | POST | `/cobranza/lotes-corte/:id/cancelar` | `ROLES_ADMINISTRACION` | — |
 | POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/excluir` | `ROLES_ADMINISTRACION` | — |
 | POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/reintentar` | `ROLES_ADMINISTRACION` | Sí |
-| POST · DELETE | `/internet-customer/:id/exclusion-corte` | `ROLES_ADMINISTRACION` | — |
+| POST · DELETE | `/internet-customer/:id/exclusion-corte` (✅ `cliente #6`) | `ROLES_SIN_TECNICO` (C29) | — |
 | GET | `/internet-customer/:id/comunicaciones` | `ROLES_SIN_TECNICO` (C29) | — |
-| GET | `/internet-customer/:id/historial-estado` | `ROLES_SIN_TECNICO` (C29) | — |
+| GET | `/internet-customer/:id/historial-estado` (✅ `cliente #6`) | `ROLES_SIN_TECNICO` (C29) | — |
 | PATCH | `/facturacion-zona/:id/corte` (C28; ✅ `zona-facturacion #4`) | `ROLES_ADMINISTRACION` | Sí |
 
 La edición general de la zona ya no recibe el umbral ni el día de corte. Cada ruta y cada campo nuevo se anota en `cambios-contrato-ui.md`.

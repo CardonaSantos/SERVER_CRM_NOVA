@@ -22,6 +22,12 @@ const detalle: ClienteDetalleReadModel = {
   creadoEn: FECHA,
   actualizadoEn: FECHA,
   eliminadoEn: null,
+  exclusionCorte: {
+    excluido: true,
+    motivo: 'Arreglo de pago',
+    excluidoPorId: 4,
+    excluidoEn: FECHA,
+  },
   imagenes: [],
   asesor: null,
   servicio: null,
@@ -69,6 +75,12 @@ describe('ClienteFichaPresenter.detalle', () => {
       fechaEmision: '2026-11-01T06:00:00.000Z',
     });
     expect(r.servicioEstado).toBe(true);
+    expect(r.exclusionCorte).toEqual({
+      excluido: true,
+      motivo: 'Arreglo de pago',
+      excluidoPorId: 4,
+      excluidoEn: FECHA.toISOString(),
+    });
   });
 
   it('no deja pasar campos que no declaró', () => {

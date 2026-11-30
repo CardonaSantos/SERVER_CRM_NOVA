@@ -13,6 +13,11 @@ import { ActualizarClienteUseCase } from './application/use-cases/actualizar-cli
 import { ActualizarIpClienteUseCase } from './application/use-cases/actualizar-ip-cliente.use-case';
 import { CrearClienteUseCase } from './application/use-cases/crear-cliente.use-case';
 import { EliminarClienteUseCase } from './application/use-cases/eliminar-cliente.use-case';
+import { ExcluirClienteCorteUseCase } from './application/use-cases/excluir-cliente-corte.use-case';
+import { ListarHistorialEstadoClienteUseCase } from './application/use-cases/listar-historial-estado-cliente.use-case';
+import { QuitarExclusionCorteClienteUseCase } from './application/use-cases/quitar-exclusion-corte-cliente.use-case';
+import { CLIENTE_HISTORIAL_QUERY } from './domain/ports/cliente-historial-query.port';
+import { ClienteHistorialPrismaQuery } from './infra/prisma/cliente-historial-prisma.query';
 import { MarcarClienteDesinstaladoUseCase } from './application/use-cases/marcar-cliente-desinstalado.use-case';
 import { SincronizarEstadoOperativoClienteUseCase } from './application/use-cases/sincronizar-estado-operativo-cliente.use-case';
 import { CLIENTE_FICHA_QUERY } from './domain/ports/cliente-ficha-query.port';
@@ -55,6 +60,9 @@ import { CLIENTE } from './public/cliente.facade.port';
     ActualizarClienteUseCase,
     ActualizarIpClienteUseCase,
     EliminarClienteUseCase,
+    ExcluirClienteCorteUseCase,
+    QuitarExclusionCorteClienteUseCase,
+    ListarHistorialEstadoClienteUseCase,
     ListarClientesUseCase,
     ListarClientesRutaUseCase,
     ListarClientesCampaniaUseCase,
@@ -70,6 +78,7 @@ import { CLIENTE } from './public/cliente.facade.port';
     { provide: CLIENTE_REPOSITORY, useClass: ClientePrismaRepository },
     { provide: CLIENTE_LISTADO_QUERY, useClass: ClienteListadoPrismaQuery },
     { provide: CLIENTE_FICHA_QUERY, useClass: ClienteFichaPrismaQuery },
+    { provide: CLIENTE_HISTORIAL_QUERY, useClass: ClienteHistorialPrismaQuery },
     {
       provide: CLASIFICACION_CREDITO,
       useClass: ClasificacionCreditoVerificacionAdapter,

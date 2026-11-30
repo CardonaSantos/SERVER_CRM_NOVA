@@ -91,6 +91,12 @@ export type ClienteDetalleReadModel = {
   creadoEn: Date;
   actualizadoEn: Date;
   eliminadoEn: Date | null;
+  exclusionCorte: {
+    excluido: boolean;
+    motivo: string | null;
+    excluidoPorId: number | null;
+    excluidoEn: Date | null;
+  };
   imagenes: ImagenClienteReadModel[];
   asesor: NombradoReadModel | null;
   servicio: {
@@ -123,7 +129,11 @@ export type ClienteDetalleReadModel = {
     enviarRecordatorio: boolean;
     diaPago: number | null;
     diaGeneracionFactura: number | null;
+    /** Dato anterior (día del mes); el corte usa `diasGraciaCorte`. */
     diaCorte: number | null;
+    modoCorte: string;
+    suspenderTrasFacturas: number | null;
+    diasGraciaCorte: number | null;
   } | null;
   contratoServicioInternet: {
     id: number;

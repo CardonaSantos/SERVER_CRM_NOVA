@@ -87,6 +87,10 @@ const SELECT_DETALLE = {
   actualizadoEn: true,
   isEliminado: true,
   eliminadoEn: true,
+  excluirCorteAutomatico: true,
+  motivoExclusionCorte: true,
+  excluidoCortePorId: true,
+  excluidoCorteEn: true,
   medias: {
     where: { categoria: { notIn: ['SOPORTE_TICKET'] } },
     select: IMAGEN,
@@ -114,6 +118,9 @@ const SELECT_DETALLE = {
       diaPago: true,
       diaGeneracionFactura: true,
       diaCorte: true,
+      modoCorte: true,
+      suspenderTrasFacturas: true,
+      diasGraciaCorte: true,
     },
   },
   ContratoServicioInternet: {
@@ -212,6 +219,12 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
       creadoEn: r.creadoEn,
       actualizadoEn: r.actualizadoEn,
       eliminadoEn: r.isEliminado ? r.eliminadoEn : null,
+      exclusionCorte: {
+        excluido: r.excluirCorteAutomatico,
+        motivo: r.motivoExclusionCorte,
+        excluidoPorId: r.excluidoCortePorId,
+        excluidoEn: r.excluidoCorteEn,
+      },
       imagenes: r.medias,
       asesor: r.asesor,
       servicio: r.servicioInternet,

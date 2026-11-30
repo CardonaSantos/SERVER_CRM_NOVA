@@ -8,6 +8,7 @@ import { EstadoServicioMikrotik } from '../enums/estado-servicio-mikrotik.enum';
 import {
   ClienteDatosInvalidosError,
   ClienteEliminadoError,
+  ClienteExclusionCorteError,
 } from '../errors/cliente.errors';
 import { resolverEstadoServicioMikrotik } from '../policies/estado-servicio-mikrotik.policy';
 import { construirNombreBusqueda } from '../policies/nombre-busqueda.policy';
@@ -17,6 +18,9 @@ import {
   ClienteProps,
   CrearClienteProps,
 } from '../props/cliente.props';
+
+const MOTIVO_EXCLUSION_MINIMO = 5;
+const MOTIVO_EXCLUSION_MAXIMO = 500;
 
 const ESTADOS_DE_ALTA: EstadoOperativoCliente[] = [
   EstadoOperativoCliente.ACTIVO,
@@ -104,6 +108,10 @@ export class ClienteEntity {
       eliminadoPorId: null,
       motivoEliminacion: null,
       comentarioEliminacion: null,
+      excluirCorteAutomatico: false,
+      motivoExclusionCorte: null,
+      excluidoCortePorId: null,
+      excluidoCorteEn: null,
     });
 
     entity.actualizarPerfil(input);
@@ -131,6 +139,7 @@ export class ClienteEntity {
       fechaInstalacion: copia(props.fechaInstalacion),
       eliminadoEn: copia(props.eliminadoEn),
       desinstaladoEn: copia(props.desinstaladoEn),
+      excluidoCorteEn: copia(props.excluidoCorteEn),
     });
   }
 
@@ -147,6 +156,10 @@ export class ClienteEntity {
   get estadoOriginal(): EstadoClientePersistido {
     return this.estadoAlCargar;
   }
+  get motivoExclusionCorte(): string | null {
+    return this.props.motivoExclusionCorte;
+  }
+
   get isEliminado(): boolean {
     return this.props.isEliminado;
   }
@@ -163,6 +176,7 @@ export class ClienteEntity {
       fechaInstalacion: copia(this.props.fechaInstalacion),
       eliminadoEn: copia(this.props.eliminadoEn),
       desinstaladoEn: copia(this.props.desinstaladoEn),
+      excluidoCorteEn: copia(this.props.excluidoCorteEn),
     };
   }
 
@@ -301,6 +315,48 @@ export class ClienteEntity {
     this.set('eliminadoPorId', params.actorId);
     this.set('motivoEliminacion', params.motivo?.trim() || null);
     this.set('comentarioEliminacion', params.comentario?.trim() || null);
+  }
+
+  /**
+   * La cobranza deja de evaluarlo hasta quitar la marca: no recibe aviso de
+   * mora ni entra en lotes de corte. Facturas y recordatorios siguen igual.
+   */
+  excluirDelCorte(params: {
+    actorId: number;
+    motivo: string;
+    fecha: Date;
+  }): void {
+    this.assertEditable();
+    if (this.props.excluirCorteAutomatico) {
+      throw new ClienteExclusionCorteError(true);
+    }
+    const motivo = params.motivo?.trim() ?? '';
+    if (
+      motivo.length < MOTIVO_EXCLUSION_MINIMO ||
+      motivo.length > MOTIVO_EXCLUSION_MAXIMO
+    ) {
+      throw new ClienteDatosInvalidosError(
+        `El motivo debe tener entre ${MOTIVO_EXCLUSION_MINIMO} y ${MOTIVO_EXCLUSION_MAXIMO} caracteres.`,
+      );
+    }
+
+    this.set('excluirCorteAutomatico', true);
+    this.set('motivoExclusionCorte', motivo);
+    this.set('excluidoCortePorId', params.actorId);
+    this.set('excluidoCorteEn', new Date(params.fecha));
+  }
+
+  /** Vuelve a la cobranza normal; el porqué anterior queda en el historial. */
+  quitarExclusionCorte(): void {
+    this.assertEditable();
+    if (!this.props.excluirCorteAutomatico) {
+      throw new ClienteExclusionCorteError(false);
+    }
+
+    this.set('excluirCorteAutomatico', false);
+    this.set('motivoExclusionCorte', null);
+    this.set('excluidoCortePorId', null);
+    this.set('excluidoCorteEn', null);
   }
 
   /** La fecha de baja se fija una sola vez y se limpia al salir de DESINSTALADO. */

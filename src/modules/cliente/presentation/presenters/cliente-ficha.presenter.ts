@@ -36,6 +36,12 @@ export class ClienteFichaPresenter {
       creadoEn: c.creadoEn.toISOString(),
       actualizadoEn: c.actualizadoEn.toISOString(),
       eliminadoEn: fecha(c.eliminadoEn),
+      exclusionCorte: {
+        excluido: c.exclusionCorte.excluido,
+        motivo: c.exclusionCorte.motivo,
+        excluidoPorId: c.exclusionCorte.excluidoPorId,
+        excluidoEn: fecha(c.exclusionCorte.excluidoEn),
+      },
       imagenes: c.imagenes.map((i) => ClienteFichaPresenter.imagen(i, c.id)),
       asesor: nombrado(c.asesor),
       servicio: c.servicio && {
@@ -69,6 +75,11 @@ export class ClienteFichaPresenter {
         diaPago: zona.diaPago,
         diaGeneracionFactura: zona.diaGeneracionFactura,
         diaCorte: zona.diaCorte,
+        corte: {
+          modo: zona.modoCorte,
+          facturasVencidas: zona.suspenderTrasFacturas,
+          diasGracia: zona.diasGraciaCorte,
+        },
       },
       contratoServicioInternet: contrato && {
         id: contrato.id,

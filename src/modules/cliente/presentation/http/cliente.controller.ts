@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseIntPipe,
   Patch,
@@ -11,9 +12,14 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ActualizarClienteUseCase } from '../../application/use-cases/actualizar-cliente.use-case';
 import { CrearClienteUseCase } from '../../application/use-cases/crear-cliente.use-case';
 import { EliminarClienteUseCase } from '../../application/use-cases/eliminar-cliente.use-case';
+import { ExcluirClienteCorteUseCase } from '../../application/use-cases/excluir-cliente-corte.use-case';
+import { ListarHistorialEstadoClienteUseCase } from '../../application/use-cases/listar-historial-estado-cliente.use-case';
+import { QuitarExclusionCorteClienteUseCase } from '../../application/use-cases/quitar-exclusion-corte-cliente.use-case';
 import { ListarClientesCampaniaUseCase } from '../../application/use-cases/listar-clientes-campania.use-case';
 import { ListarClientesRutaUseCase } from '../../application/use-cases/listar-clientes-ruta.use-case';
 import { ListarClientesUseCase } from '../../application/use-cases/listar-clientes.use-case';
@@ -24,10 +30,13 @@ import { EstadoOperativoCliente } from '../../domain/enums/estado-operativo-clie
 import { ActualizarClienteDto } from '../dto/actualizar-cliente.dto';
 import { CrearClienteDto } from '../dto/crear-cliente.dto';
 import { EliminarClienteDto } from '../dto/eliminar-cliente.dto';
+import { ExcluirClienteCorteDto } from '../dto/excluir-cliente-corte.dto';
+import { ListarHistorialEstadoClienteQueryDto } from '../dto/listar-historial-estado-cliente-query.dto';
 import { ListarClientesCampaniaQueryDto } from '../dto/listar-clientes-campania-query.dto';
 import { ListarClientesQueryDto } from '../dto/listar-clientes-query.dto';
 import { ListarClientesRutaQueryDto } from '../dto/listar-clientes-ruta-query.dto';
 import { ClienteFichaPresenter } from '../presenters/cliente-ficha.presenter';
+import { ClienteHistorialPresenter } from '../presenters/cliente-historial.presenter';
 import { ClienteListadoPresenter } from '../presenters/cliente-listado.presenter';
 import { ClientePresenter } from '../presenters/cliente.presenter';
 
@@ -56,6 +65,9 @@ export class ClienteController {
     private readonly listarOpciones: ListarOpcionesClienteUseCase,
     private readonly obtenerDetalle: ObtenerDetalleClienteUseCase,
     private readonly obtenerEdicion: ObtenerClienteEdicionUseCase,
+    private readonly excluirCorte: ExcluirClienteCorteUseCase,
+    private readonly quitarExclusionCorte: QuitarExclusionCorteClienteUseCase,
+    private readonly listarHistorial: ListarHistorialEstadoClienteUseCase,
   ) {}
 
   /** Tabla de clientes con su clasificación de crédito y la cartera. */
@@ -232,6 +244,60 @@ export class ClienteController {
         empresaId: actor.empresaId,
         motivo: dto?.motivo,
         comentario: dto?.comentario,
+      }),
+    );
+  }
+
+  /** Por qué cambió su estado, quién y cuándo. Todos menos el técnico. */
+  @Get(':id/historial-estado')
+  @Roles(...ROLES_SIN_TECNICO)
+  async historialEstado(
+    @Param('id', ParseIntPipe) clienteId: number,
+    @Query() query: ListarHistorialEstadoClienteQueryDto,
+  ) {
+    return ClienteHistorialPresenter.listado(
+      await this.listarHistorial.execute({
+        clienteId,
+        page: query.page,
+        limit: query.limit,
+        search: query.search,
+        sortDir: query.sortDir,
+        tipos: query.tipos,
+      }),
+    );
+  }
+
+  /** Lo saca del corte automático por mora. Todos menos el técnico. */
+  @Post(':id/exclusion-corte')
+  @HttpCode(200)
+  @Roles(...ROLES_SIN_TECNICO)
+  async excluirDelCorte(
+    @Param('id', ParseIntPipe) clienteId: number,
+    @Body() dto: ExcluirClienteCorteDto,
+    @Actor() actor: ActorHttp,
+  ) {
+    return ClienteHistorialPresenter.exclusion(
+      await this.excluirCorte.execute({
+        clienteId,
+        usuarioId: actor.usuarioId,
+        empresaId: actor.empresaId,
+        motivo: dto.motivo,
+      }),
+    );
+  }
+
+  /** Lo devuelve al corte automático. Todos menos el técnico. */
+  @Delete(':id/exclusion-corte')
+  @Roles(...ROLES_SIN_TECNICO)
+  async quitarExclusionDelCorte(
+    @Param('id', ParseIntPipe) clienteId: number,
+    @Actor() actor: ActorHttp,
+  ) {
+    return ClienteHistorialPresenter.exclusion(
+      await this.quitarExclusionCorte.execute({
+        clienteId,
+        usuarioId: actor.usuarioId,
+        empresaId: actor.empresaId,
       }),
     );
   }

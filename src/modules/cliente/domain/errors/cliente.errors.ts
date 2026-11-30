@@ -60,3 +60,16 @@ export class ClienteModificadoError extends DomainError {
     super('El cliente cambió mientras se guardaba. Vuelve a intentarlo.');
   }
 }
+
+export class ClienteExclusionCorteError extends DomainError {
+  readonly codigo = 'CLIENTE_EXCLUSION_CORTE_INVALIDA';
+  readonly tipo: TipoErrorDominio = 'CONFLICTO';
+
+  constructor(excluido: boolean) {
+    super(
+      excluido
+        ? 'El cliente ya está excluido del corte automático.'
+        : 'El cliente no está excluido del corte automático.',
+    );
+  }
+}
