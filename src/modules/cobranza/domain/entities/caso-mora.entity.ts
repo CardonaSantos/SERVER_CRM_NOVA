@@ -162,6 +162,36 @@ export class CasoMoraEntity {
     this.props.actualizadoEn = new Date(input.fecha);
   }
 
+  /** El router confirmó el corte. */
+  marcarSuspendido(fecha: Date): void {
+    this.asegurarEnLoteReal();
+    this.props.estado = EstadoCasoMora.SUSPENDIDO;
+    this.props.suspendidoEn = new Date(fecha);
+    this.props.actualizadoEn = new Date(fecha);
+  }
+
+  /** Salió del lote sin cortarse: puede entrar al de otro día. */
+  volverAAbierto(fecha: Date): void {
+    this.asegurarEnLoteReal();
+    this.props.estado = EstadoCasoMora.ABIERTO;
+    this.props.actualizadoEn = new Date(fecha);
+  }
+
+  /** Al revalidar su renglón ya no corresponde cortar (pagó, excluido…). */
+  cerrarDesdeLote(motivo: MotivoCierreCasoMora, fecha: Date): void {
+    this.asegurarEnLoteReal();
+    this.props.estado = MOTIVOS_RESUELTO.includes(motivo)
+      ? EstadoCasoMora.RESUELTO
+      : EstadoCasoMora.CANCELADO;
+    this.props.motivoCierre = motivo;
+    this.props.cerradoEn = new Date(fecha);
+    this.props.actualizadoEn = new Date(fecha);
+  }
+
+  get avisoEnviadoEn(): Date | null {
+    return this.props.avisoEnviadoEn && new Date(this.props.avisoEnviadoEn);
+  }
+
   get admiteCierre(): boolean {
     return (
       this.props.estado === EstadoCasoMora.ABIERTO ||
@@ -229,6 +259,14 @@ export class CasoMoraEntity {
       creadoEn: new Date(this.props.creadoEn),
       actualizadoEn: new Date(this.props.actualizadoEn),
     };
+  }
+
+  private asegurarEnLoteReal(): void {
+    if (this.props.estado !== EstadoCasoMora.EN_COLA || this.simulado) {
+      throw new CobranzaCasoEstadoInvalidoError(
+        'El caso no está en un lote de corte.',
+      );
+    }
   }
 
   private asegurarAvisoPendiente(): void {

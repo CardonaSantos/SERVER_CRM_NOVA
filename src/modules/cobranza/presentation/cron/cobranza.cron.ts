@@ -17,7 +17,8 @@ const ARMAR_LOTE_CORTE = 'ARMAR_LOTE_CORTE';
 /**
  * Etapas de cobranza de la jornada (guía de cobranza §4.2), un paso por zona
  * con su candado: primero la evaluación de la mora y después el lote del día.
- * La ejecución del corte y la reconciliación llegan aparte.
+ * La liberación y ejecución de lotes están en `corte.cron.ts`; la
+ * reconciliación llega aparte.
  */
 @Injectable()
 export class CobranzaCron implements OnModuleInit {

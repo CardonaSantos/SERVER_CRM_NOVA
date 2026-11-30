@@ -10,6 +10,12 @@ export type ClienteElegibleMora = {
   nombre: string;
 };
 
+export type ClienteParaCorte = {
+  empresaId: number;
+  /** Para el aviso de suspensión. */
+  nombre: string;
+};
+
 /** Lecturas de clientes, facturas y cuentas PPPoE que la cobranza necesita. */
 export interface CarteraMoraQueryPort {
   /**
@@ -35,6 +41,11 @@ export interface CarteraMoraQueryPort {
   situaciones(
     clienteIds: readonly number[],
   ): Promise<Map<number, SituacionCobranzaCliente>>;
+
+  /** Un cliente que no existe no aparece. */
+  clientesParaCorte(
+    clienteIds: readonly number[],
+  ): Promise<Map<number, ClienteParaCorte>>;
 
   /**
    * Accesos PPPoE vigentes de cada cliente (pendiente, configurando, activo o

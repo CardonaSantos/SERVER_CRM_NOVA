@@ -6,4 +6,8 @@ export type CobranzaConfig = {
    * no está configurada. Sin ella una zona en modo real no avisa (C14).
    */
   plantillaAvisoMora: string | null;
+  /** `SUSPENSION_SERVICIO_PLANTILLA`; sin ella el aviso queda fallido. */
+  plantillaSuspension: string | null;
+  /** `COBRANZA_CORTE_ACTIVO`: sin él ningún router se toca. */
+  corteActivo: boolean;
 };

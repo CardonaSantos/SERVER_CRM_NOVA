@@ -3,12 +3,28 @@ import { Prisma } from '@prisma/client';
 import { PrismaTransaccional } from 'src/common/transaccion/prisma-transaccional.service';
 import { LoteCorteEntity } from '../../domain/entities/lote-corte.entity';
 import { RenglonCorteEntity } from '../../domain/entities/renglon-corte.entity';
-import { CobranzaLoteYaArmadoError } from '../../domain/errors/cobranza.errors';
 import {
+  EstadoLoteCorte,
+  EstadoRenglonCorte,
+} from '../../domain/enums/lote-corte.enum';
+import {
+  CobranzaLoteEstadoInvalidoError,
+  CobranzaLoteYaArmadoError,
+  CobranzaRenglonEstadoInvalidoError,
+} from '../../domain/errors/cobranza.errors';
+import {
+  EventoLoteCorteNuevo,
   LoteCorteCreado,
   LoteCorteRepositoryPort,
 } from '../../domain/ports/lote-corte-repository.port';
 import { CobranzaPrismaMapper } from './cobranza-prisma.mapper';
+
+const ABIERTOS = [
+  'PENDIENTE_APROBACION',
+  'APROBADO',
+  'EN_EJECUCION',
+  'COMPLETADO_CON_PENDIENTES',
+] as const;
 
 @Injectable()
 export class LoteCortePrismaRepository implements LoteCorteRepositoryPort {
@@ -16,6 +32,71 @@ export class LoteCortePrismaRepository implements LoteCorteRepositoryPort {
 
   private get db() {
     return this.transaccional.cliente;
+  }
+
+  async findById(loteId: number): Promise<LoteCorteEntity | null> {
+    const r = await this.db.loteCorte.findUnique({ where: { id: loteId } });
+    return r && CobranzaPrismaMapper.loteToDomain(r);
+  }
+
+  async renglones(loteId: number): Promise<RenglonCorteEntity[]> {
+    const records = await this.db.renglonCorte.findMany({
+      where: { loteCorteId: loteId },
+      orderBy: { id: 'asc' },
+    });
+    return records.map((r) => CobranzaPrismaMapper.renglonToDomain(r));
+  }
+
+  async guardar(
+    lote: LoteCorteEntity,
+    estadoEsperado: EstadoLoteCorte,
+  ): Promise<void> {
+    const { count } = await this.db.loteCorte.updateMany({
+      where: { id: lote.id!, estado: estadoEsperado },
+      data: CobranzaPrismaMapper.loteToUpdate(lote),
+    });
+    if (count === 0) throw new CobranzaLoteEstadoInvalidoError();
+  }
+
+  async guardarRenglon(
+    renglon: RenglonCorteEntity,
+    estadoEsperado: EstadoRenglonCorte,
+  ): Promise<void> {
+    const { count } = await this.db.renglonCorte.updateMany({
+      where: { id: renglon.id!, estado: estadoEsperado },
+      data: CobranzaPrismaMapper.renglonToUpdate(renglon),
+    });
+    if (count === 0) throw new CobranzaRenglonEstadoInvalidoError();
+  }
+
+  async registrarEvento(evento: EventoLoteCorteNuevo): Promise<void> {
+    await this.db.loteCorteEvento.create({
+      data: {
+        loteCorteId: evento.loteId,
+        tipo: evento.tipo,
+        usuarioId: evento.usuarioId,
+        renglonCorteId: evento.renglonCorteId ?? null,
+        detalle: evento.detalle ?? undefined,
+        creadoEn: evento.fecha,
+      },
+    });
+  }
+
+  async abiertosDeZona(zonaId: number): Promise<LoteCorteEntity[]> {
+    const records = await this.db.loteCorte.findMany({
+      where: { facturacionZonaId: zonaId, estado: { in: [...ABIERTOS] } },
+      orderBy: { id: 'asc' },
+    });
+    return records.map((r) => CobranzaPrismaMapper.loteToDomain(r));
+  }
+
+  async zonasConLotesAbiertos(): Promise<number[]> {
+    const records = await this.db.loteCorte.findMany({
+      where: { estado: { in: [...ABIERTOS] } },
+      select: { facturacionZonaId: true },
+      distinct: ['facturacionZonaId'],
+    });
+    return records.map((r) => r.facturacionZonaId);
   }
 
   async existeLoteDeJornada(

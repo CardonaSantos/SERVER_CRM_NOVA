@@ -3,7 +3,10 @@ import {
   ModoLoteCorte,
   OrigenLoteCorte,
 } from '../enums/lote-corte.enum';
-import { CobranzaLoteInvalidoError } from '../errors/cobranza.errors';
+import {
+  CobranzaLoteEstadoInvalidoError,
+  CobranzaLoteInvalidoError,
+} from '../errors/cobranza.errors';
 import { ArmarLoteCorteProps, LoteCorteProps } from '../props/lote-corte.props';
 import { RenglonCorteEntity } from './renglon-corte.entity';
 
@@ -74,6 +77,92 @@ export class LoteCorteEntity {
       throw new CobranzaLoteInvalidoError();
     }
     return new LoteCorteEntity({ ...props });
+  }
+
+  /** Autoriza el corte; lo ejecuta la jornada o el siguiente repaso. */
+  aprobar(usuarioId: number, fecha: Date): void {
+    this.asegurar(
+      [EstadoLoteCorte.PENDIENTE_APROBACION],
+      'El lote no está pendiente de aprobación.',
+    );
+    this.props.estado = EstadoLoteCorte.APROBADO;
+    this.props.aprobadoPorId = usuarioId;
+    this.props.aprobadoEn = new Date(fecha);
+    this.props.actualizadoEn = new Date(fecha);
+  }
+
+  /** `usuarioId` null: lo canceló el sistema. */
+  cancelar(input: {
+    usuarioId: number | null;
+    motivo: string;
+    fecha: Date;
+  }): void {
+    this.asegurar(
+      [
+        EstadoLoteCorte.PENDIENTE_APROBACION,
+        EstadoLoteCorte.APROBADO,
+        EstadoLoteCorte.COMPLETADO_CON_PENDIENTES,
+      ],
+      this.props.estado === EstadoLoteCorte.EN_EJECUCION
+        ? 'El lote se está ejecutando; espere a que termine.'
+        : 'El lote ya no se puede cancelar.',
+    );
+    const motivo = input.motivo.trim();
+    if (motivo.length < 5 || motivo.length > 500) {
+      throw new CobranzaLoteInvalidoError(
+        'El motivo debe tener entre 5 y 500 caracteres.',
+      );
+    }
+    this.props.estado = EstadoLoteCorte.CANCELADO;
+    this.props.canceladoPorId = input.usuarioId;
+    this.props.canceladoEn = new Date(input.fecha);
+    this.props.motivoCancelacion = motivo;
+    this.props.actualizadoEn = new Date(input.fecha);
+  }
+
+  /** Reclama el lote. `EN_EJECUCION` solo se retoma si quedó abandonado. */
+  iniciarEjecucion(fecha: Date): void {
+    this.asegurar(
+      [
+        EstadoLoteCorte.APROBADO,
+        EstadoLoteCorte.COMPLETADO_CON_PENDIENTES,
+        EstadoLoteCorte.EN_EJECUCION,
+      ],
+      'El lote no está aprobado.',
+    );
+    this.props.estado = EstadoLoteCorte.EN_EJECUCION;
+    this.props.ejecucionIniciadaEn ??= new Date(fecha);
+    this.props.actualizadoEn = new Date(fecha);
+  }
+
+  terminarEjecucion(hayPendientes: boolean, fecha: Date): void {
+    this.asegurar(
+      [EstadoLoteCorte.EN_EJECUCION, EstadoLoteCorte.COMPLETADO_CON_PENDIENTES],
+      'El lote no se está ejecutando.',
+    );
+    this.props.estado = hayPendientes
+      ? EstadoLoteCorte.COMPLETADO_CON_PENDIENTES
+      : EstadoLoteCorte.COMPLETADO;
+    this.props.ejecucionTerminadaEn = new Date(fecha);
+    this.props.actualizadoEn = new Date(fecha);
+  }
+
+  get facturacionZonaId(): number {
+    return this.props.facturacionZonaId;
+  }
+
+  get fechaOperativa(): string {
+    return this.props.fechaOperativa;
+  }
+
+  get actualizadoEn(): Date {
+    return new Date(this.props.actualizadoEn);
+  }
+
+  private asegurar(estados: EstadoLoteCorte[], mensaje: string): void {
+    if (!estados.includes(this.props.estado)) {
+      throw new CobranzaLoteEstadoInvalidoError(mensaje);
+    }
   }
 
   get id(): number | null {

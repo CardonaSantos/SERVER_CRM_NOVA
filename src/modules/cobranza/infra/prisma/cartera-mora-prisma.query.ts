@@ -5,6 +5,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import {
   CarteraMoraQueryPort,
   ClienteElegibleMora,
+  ClienteParaCorte,
 } from '../../domain/ports/cartera-mora-query.port';
 import { AccesoPppoeCorte } from '../../domain/policies/cuenta-corte.policy';
 import { ResumenMora } from '../../domain/policies/morosidad.policy';
@@ -114,6 +115,25 @@ export class CarteraMoraPrismaQuery implements CarteraMoraQueryPort {
     );
   }
 
+  async clientesParaCorte(
+    clienteIds: readonly number[],
+  ): Promise<Map<number, ClienteParaCorte>> {
+    if (clienteIds.length === 0) return new Map();
+    const records = await this.prisma.clienteInternet.findMany({
+      where: { id: { in: [...clienteIds] } },
+      select: { id: true, nombre: true, apellidos: true, empresaId: true },
+    });
+    return new Map(
+      records.map((r) => [
+        r.id,
+        {
+          empresaId: r.empresaId,
+          nombre: [r.nombre, r.apellidos].filter(Boolean).join(' ').trim(),
+        },
+      ]),
+    );
+  }
+
   async accesosPppoe(
     clienteIds: readonly number[],
   ): Promise<Map<number, AccesoPppoeCorte[]>> {
@@ -148,6 +168,8 @@ export class CarteraMoraPrismaQuery implements CarteraMoraQueryPort {
         accesoActivo: r.estado === 'ACTIVO',
         cuentaPppoeId: r.cuentaPppoe?.id ?? null,
         cuentaActiva: r.cuentaPppoe?.estado === 'ACTIVA',
+        cuentaEnError: r.cuentaPppoe?.estado === 'ERROR',
+        cuentaSuspendida: r.cuentaPppoe?.estado === 'SUSPENDIDA',
         mikrotikRouterId:
           r.cuentaPppoe?.perfilHomologacion.mikrotikRouterId ?? null,
       });

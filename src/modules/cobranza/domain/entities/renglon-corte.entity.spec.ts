@@ -37,6 +37,8 @@ const ACCESO = {
   accesoActivo: true,
   cuentaPppoeId: 51,
   cuentaActiva: true,
+  cuentaEnError: false,
+  cuentaSuspendida: false,
   mikrotikRouterId: 7,
 };
 

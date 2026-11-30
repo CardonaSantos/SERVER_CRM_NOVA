@@ -71,6 +71,7 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C30** | (30-nov-2026, `cobranza #1`) Ver casos y lotes y **cancelar un caso** con motivo: todos menos el técnico (C29); aprobar y ejecutar lotes sigue siendo de administración con contraseña (C10). Los eventos `cobranza:*` van a todos menos el técnico |
 | **C31** | (30-nov-2026) En `SOLO_LISTA` **no se encola** el aviso de mora (la pestaña de comunicaciones del cliente no muestra avisos que no salieron): el caso queda `OMITIDO_SIMULACION` con las fechas que tendría en real. Un caso simulado que entra a su lote pasa a `EN_COLA` y no vuelve a listarse; si paga, se resuelve. Los renglones `SIN_CUENTA_PPPOE` u `OMITIDO_NO_APLICA` dejan el caso abierto y se reportan en cada lote |
 | **C32** | (30-nov-2026) `cliente`, `zona-facturacion` y `mensajeria-cliente` no dependen de `cobranza`: la exclusión de un cliente y el cambio de modo de la zona **no** cancelan casos en su transacción; lo hace la evaluación siguiente (`EXCLUIDO_MANUAL`, `CAMBIO_MODO_ZONA`), que corre antes de armar el lote, y la revalidación de cada renglón (§3.6) protege el intervalo. Un caso simulado no avanza en modo real ni al revés. Variables del aviso de mora, en orden: nombre del cliente, facturas vencidas, monto vencido (`Q0.00`) y días de gracia. Un aviso `SIN_CONFIRMAR` cuenta como no entregado (gracia desde el primer intento); uno `FALLIDA` (p. ej. sin plantilla) deja el caso sin fecha de corte y se informa en el resumen. Los totales del lote se cuentan desde sus renglones al leer (no se guardan) |
+| **C33** | (30-nov-2026, `cobranza #2`) Aprobar un lote y reintentar un cliente: administración con contraseña (C10). Cancelar un lote y excluir un cliente (evitan cortes): todos menos el técnico, con motivo. Un lote que nadie aprobó vence al día siguiente (`CANCELADO`, motivo del sistema) antes de armar el nuevo, y los de una zona que dejó de cortar se cancelan igual: nunca se corta con una lista vieja. Si un router no responde (error de conexión del motor PPPoE), sus demás clientes quedan `BLOQUEADO_ROUTER` sin intentarse y cuentan un intento. Un fallo deja la cuenta PPPoE en `ERROR`: el siguiente intento usa el reintento de esa operación. El mensaje de suspensión se encola con `SUSPENSION_SERVICIO_PLANTILLA` (sale solo con `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO`). Al terminar un lote con cortes o problemas se avisa a la bandeja de todos menos el técnico |
 
 ---
 
@@ -149,7 +150,7 @@ El renglón del lote copia `sinAviso = true` cuando el aviso quedó `NO_ENTREGAB
 
 | Acción | Efecto | Quién |
 |---|---|---|
-| Excluir renglón del lote (motivo) | Renglón `EXCLUIDO`; el caso vuelve a `ABIERTO` y reaparece en el lote del día siguiente | `ROLES_ADMINISTRACION` |
+| Excluir renglón del lote (motivo) | Renglón `EXCLUIDO`; el caso vuelve a `ABIERTO` y reaparece en el lote del día siguiente (✅ `cobranza #2`) | `ROLES_SIN_TECNICO` (C33) |
 | Cancelar caso (motivo) | Caso `CANCELADO`. Si sigue moroso, la evaluación siguiente abre uno nuevo con aviso y gracia completa | `ROLES_SIN_TECNICO` (C30) |
 | Excluir al cliente del corte automático (motivo de 5 a 500 caracteres) | No se evalúa hasta quitar la marca; la evaluación siguiente cancela sus casos abiertos (`EXCLUIDO_MANUAL`, ✅ `cobranza #1`, C32). Facturas y recordatorios siguen igual. Poner y quitar la marca queda en su historial (`EXCLUSION_CORTE`, `FIN_EXCLUSION_CORTE`) | `ROLES_SIN_TECNICO` (C29) |
 
@@ -625,10 +626,10 @@ Listados con `{ data, meta }` (`page`, `limit`, filtros con nombre de negocio).
 | GET | `/cobranza/casos-mora` · `/cobranza/casos-mora/:id` (✅ `cobranza #1`) | `ROLES_SIN_TECNICO` (C30) | — |
 | POST | `/cobranza/casos-mora/:id/cancelar` (✅ `cobranza #1`) | `ROLES_SIN_TECNICO` (C30) | — |
 | GET | `/cobranza/lotes-corte` · `/cobranza/lotes-corte/:id` (✅ `cobranza #1`) | `ROLES_SIN_TECNICO` (C30) | — |
-| POST | `/cobranza/lotes-corte/:id/aprobar` | `ROLES_ADMINISTRACION` | Sí |
-| POST | `/cobranza/lotes-corte/:id/cancelar` | `ROLES_ADMINISTRACION` | — |
-| POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/excluir` | `ROLES_ADMINISTRACION` | — |
-| POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/reintentar` | `ROLES_ADMINISTRACION` | Sí |
+| POST | `/cobranza/lotes-corte/:id/aprobar` (✅ `cobranza #2`) | `ROLES_ADMINISTRACION` | Sí |
+| POST | `/cobranza/lotes-corte/:id/cancelar` (✅ `cobranza #2`) | `ROLES_SIN_TECNICO` (C33) | — |
+| POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/excluir` (✅ `cobranza #2`) | `ROLES_SIN_TECNICO` (C33) | — |
+| POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/reintentar` (✅ `cobranza #2`) | `ROLES_ADMINISTRACION` | Sí |
 | POST · DELETE | `/internet-customer/:id/exclusion-corte` (✅ `cliente #6`) | `ROLES_SIN_TECNICO` (C29) | — |
 | GET | `/internet-customer/:id/comunicaciones` (✅ `mensajeria-cliente #4`) | `ROLES_SIN_TECNICO` (C29) | — |
 | GET | `/internet-customer/:id/historial-estado` (✅ `cliente #6`) | `ROLES_SIN_TECNICO` (C29) | — |
@@ -680,7 +681,7 @@ Cada commit sigue la receta de la guía de la fase legacy (§4).
 | 6 | `mensajeria-cliente #3` | Cola de comunicaciones, envío en la ventana, migración 3 |
 | 7 | `zona-facturacion`, `cliente` | Modo de corte, exclusión, historial de estado y comunicaciones del cliente, migración 4 |
 | 8 | `cobranza #1` | ✅ Dominio, evaluación, avisos, lotes simulados y de solo lista, migración 5 (antes, `zona-facturacion #5`: un mes en `SOLO_LISTA`) |
-| 9 | `cobranza #2` | Ejecución del corte, aprobación, exclusión, reintento y reanudación |
+| 9 | `cobranza #2` | ✅ Ejecución del corte (etapas `LIBERAR_LOTES_CORTE` orden 20 y `EJECUTAR_CORTE` orden 50), aprobación, cancelación, exclusión, reintento y reanudación |
 | 10 | `cobranza #3` | Reconciliación, evento y mensaje de reactivación |
 | 11 | `ciclo-facturacion #1…` | Reemplaza `src/zona-facturacion-cron` de una vez (C24): generación por fachadas, avisos por la cola, días 29–31, `enviarAvisoPago` leído, paridad comprobada en local sin enviar; se borra el legacy |
 

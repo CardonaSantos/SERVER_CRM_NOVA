@@ -1,6 +1,7 @@
 import {
   CarteraMoraQueryPort,
   ClienteElegibleMora,
+  ClienteParaCorte,
 } from '../../domain/ports/cartera-mora-query.port';
 import { AccesoPppoeCorte } from '../../domain/policies/cuenta-corte.policy';
 import { ResumenMora } from '../../domain/policies/morosidad.policy';
@@ -56,6 +57,8 @@ export class CarteraMoraFake implements CarteraMoraQueryPort {
         accesoActivo: true,
         cuentaPppoeId: clienteId * 10 + 1,
         cuentaActiva: true,
+        cuentaEnError: false,
+        cuentaSuspendida: false,
         mikrotikRouterId: 7,
         ...cambios,
       },
@@ -101,6 +104,16 @@ export class CarteraMoraFake implements CarteraMoraQueryPort {
             excluidoDelCorte: c.excluidoDelCorte,
           },
         ]),
+    );
+  }
+
+  async clientesParaCorte(
+    clienteIds: readonly number[],
+  ): Promise<Map<number, ClienteParaCorte>> {
+    return new Map(
+      this.clientes
+        .filter((c) => clienteIds.includes(c.clienteId))
+        .map((c) => [c.clienteId, { empresaId: 1, nombre: c.nombre }]),
     );
   }
 

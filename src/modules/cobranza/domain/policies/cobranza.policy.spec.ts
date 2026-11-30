@@ -159,6 +159,8 @@ describe('policies de cobranza', () => {
       accesoActivo: true,
       cuentaPppoeId: 11,
       cuentaActiva: true,
+      cuentaEnError: false,
+      cuentaSuspendida: false,
       mikrotikRouterId: 7,
       ...cambios,
     });

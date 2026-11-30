@@ -2,7 +2,22 @@ import { Module } from '@nestjs/common';
 import { MensajeriaClienteModule } from 'src/modules/mensajeria-cliente/mensajeria-cliente.module';
 import { TareasProgramadasModule } from 'src/modules/tareas-programadas/tareas-programadas.module';
 import { ZonaFacturacionModule } from 'src/modules/zona-facturacion/zona-facturacion.module';
+import { NotificacionModule } from 'src/modules/notificacion/notificacion.module';
+import { PppoeAutomatizacionModule } from 'src/modules/pppoe-automatizacion/pppoe-automatizacion.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
+import { AVISOS_OFICINA } from './application/ports/avisos-oficina.port';
+import { CancelarLoteService } from './application/services/cancelar-lote.service';
+import { CortarRenglonService } from './application/services/cortar-renglon.service';
+import { AprobarLoteCorteUseCase } from './application/use-cases/aprobar-lote-corte.use-case';
+import { CancelarLoteCorteUseCase } from './application/use-cases/cancelar-lote-corte.use-case';
+import { EjecutarLoteCorteUseCase } from './application/use-cases/ejecutar-lote-corte.use-case';
+import { ExcluirRenglonCorteUseCase } from './application/use-cases/excluir-renglon-corte.use-case';
+import { LiberarLotesCorteUseCase } from './application/use-cases/liberar-lotes-corte.use-case';
+import { ListarLotesPorEjecutarUseCase } from './application/use-cases/listar-lotes-por-ejecutar.use-case';
+import { ListarZonasConLotesAbiertosUseCase } from './application/use-cases/listar-zonas-con-lotes-abiertos.use-case';
+import { ReintentarRenglonCorteUseCase } from './application/use-cases/reintentar-renglon-corte.use-case';
+import { AvisosOficinaNotificacionAdapter } from './infra/notificacion/avisos-oficina-notificacion.adapter';
+import { CorteCron } from './presentation/cron/corte.cron';
 import { COBRANZA_EVENTOS } from './application/ports/cobranza-eventos.port';
 import { ActualizarAvisosMoraService } from './application/services/actualizar-avisos-mora.service';
 import { ArmarLoteCorteUseCase } from './application/use-cases/armar-lote-corte.use-case';
@@ -29,8 +44,8 @@ import { LoteCorteController } from './presentation/http/lote-corte.controller';
 
 /**
  * Cobranza y corte por mora (guía de cobranza): casos de mora con su aviso,
- * lotes de corte (simulados en solo lista) y sus etapas en la jornada. Nadie
- * depende de este módulo: no publica fachada.
+ * lotes de corte (simulados en solo lista), su ejecución por PPPoE y sus
+ * etapas en la jornada. Nadie depende de este módulo: no publica fachada.
  */
 @Module({
   imports: [
@@ -38,6 +53,8 @@ import { LoteCorteController } from './presentation/http/lote-corte.controller';
     TareasProgramadasModule,
     MensajeriaClienteModule,
     ZonaFacturacionModule,
+    PppoeAutomatizacionModule,
+    NotificacionModule,
   ],
   controllers: [CasoMoraController, LoteCorteController],
   providers: [
@@ -50,16 +67,28 @@ import { LoteCorteController } from './presentation/http/lote-corte.controller';
     ObtenerCasoMoraUseCase,
     ListarLotesCorteUseCase,
     ObtenerLoteCorteUseCase,
+    AprobarLoteCorteUseCase,
+    CancelarLoteCorteUseCase,
+    ExcluirRenglonCorteUseCase,
+    ReintentarRenglonCorteUseCase,
+    EjecutarLoteCorteUseCase,
+    LiberarLotesCorteUseCase,
+    ListarLotesPorEjecutarUseCase,
+    ListarZonasConLotesAbiertosUseCase,
     // Services
     ActualizarAvisosMoraService,
+    CancelarLoteService,
+    CortarRenglonService,
     // Etapas de la jornada
     CobranzaCron,
+    CorteCron,
     // Adaptadores
     { provide: CASO_MORA_REPOSITORY, useClass: CasoMoraPrismaRepository },
     { provide: LOTE_CORTE_REPOSITORY, useClass: LoteCortePrismaRepository },
     { provide: CARTERA_MORA_QUERY, useClass: CarteraMoraPrismaQuery },
     { provide: COBRANZA_QUERY, useClass: CobranzaPrismaQuery },
     cobranzaConfigProvider,
+    { provide: AVISOS_OFICINA, useClass: AvisosOficinaNotificacionAdapter },
     { provide: COBRANZA_EVENTOS, useClass: CobranzaEventosWebsocketAdapter },
   ],
 })

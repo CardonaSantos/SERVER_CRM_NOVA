@@ -73,7 +73,11 @@ describe('casos de uso de cobranza', () => {
       cartera,
       mensajeria,
       new UnidadDeTrabajoEnMemoria(),
-      { plantillaAvisoMora: plantilla },
+      {
+        plantillaAvisoMora: plantilla,
+        plantillaSuspension: null,
+        corteActivo: false,
+      },
       reloj,
       avisos(),
     );

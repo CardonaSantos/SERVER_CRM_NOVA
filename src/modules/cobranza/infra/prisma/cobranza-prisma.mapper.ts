@@ -1,5 +1,7 @@
 import {
   CasoMora,
+  LoteCorte,
+  RenglonCorte,
   EstadoAvisoMora as EstadoAvisoPrisma,
   EstadoCasoMora as EstadoCasoPrisma,
   EstadoLoteCorte as EstadoLotePrisma,
@@ -17,6 +19,12 @@ import {
   EstadoCasoMora,
   MotivoCierreCasoMora,
 } from '../../domain/enums/caso-mora.enum';
+import {
+  EstadoLoteCorte,
+  EstadoRenglonCorte,
+  ModoLoteCorte,
+  OrigenLoteCorte,
+} from '../../domain/enums/lote-corte.enum';
 
 /** Única conversión entre Prisma y el dominio de cobranza (enums, montos y fechas). */
 export class CobranzaPrismaMapper {
@@ -120,6 +128,88 @@ export class CobranzaPrismaMapper {
       creadoEn: p.creadoEn,
       actualizadoEn: p.actualizadoEn,
     };
+  }
+
+  static loteToDomain(r: LoteCorte): LoteCorteEntity {
+    return LoteCorteEntity.hydrate({
+      id: r.id,
+      facturacionZonaId: r.facturacionZonaId,
+      fechaOperativa: CobranzaPrismaMapper.aFecha(r.fechaOperativa)!,
+      origen: r.origen as OrigenLoteCorte,
+      modo: r.modo as ModoLoteCorte,
+      estado: r.estado as EstadoLoteCorte,
+      creadoPorId: r.creadoPorId,
+      aprobadoPorId: r.aprobadoPorId,
+      aprobadoEn: r.aprobadoEn,
+      ejecutadoPorId: r.ejecutadoPorId,
+      ejecucionIniciadaEn: r.ejecucionIniciadaEn,
+      ejecucionTerminadaEn: r.ejecucionTerminadaEn,
+      canceladoPorId: r.canceladoPorId,
+      canceladoEn: r.canceladoEn,
+      motivoCancelacion: r.motivoCancelacion,
+      creadoEn: r.creadoEn,
+      actualizadoEn: r.actualizadoEn,
+    });
+  }
+
+  /** Lo que cambia durante la vida del lote. */
+  static loteToUpdate(lote: LoteCorteEntity) {
+    const p = lote.toPrimitives();
+    return {
+      estado: p.estado as EstadoLotePrisma,
+      aprobadoPorId: p.aprobadoPorId,
+      aprobadoEn: p.aprobadoEn,
+      ejecutadoPorId: p.ejecutadoPorId,
+      ejecucionIniciadaEn: p.ejecucionIniciadaEn,
+      ejecucionTerminadaEn: p.ejecucionTerminadaEn,
+      canceladoPorId: p.canceladoPorId,
+      canceladoEn: p.canceladoEn,
+      motivoCancelacion: p.motivoCancelacion,
+      actualizadoEn: p.actualizadoEn,
+    } satisfies Prisma.LoteCorteUncheckedUpdateManyInput;
+  }
+
+  static renglonToDomain(r: RenglonCorte): RenglonCorteEntity {
+    return RenglonCorteEntity.hydrate({
+      id: r.id,
+      loteCorteId: r.loteCorteId,
+      casoMoraId: r.casoMoraId,
+      clienteId: r.clienteId,
+      accesoInternetId: r.accesoInternetId,
+      cuentaPppoeId: r.cuentaPppoeId,
+      mikrotikRouterId: r.mikrotikRouterId,
+      estado: r.estado as EstadoRenglonCorte,
+      facturasVencidas: r.facturasVencidas,
+      montoVencido: Number(r.montoVencido),
+      sinAviso: r.sinAviso,
+      intentos: r.intentos,
+      pppoeOperacionId: r.pppoeOperacionId,
+      errorCodigo: r.errorCodigo,
+      errorMensaje: r.errorMensaje,
+      excluidoPorId: r.excluidoPorId,
+      excluidoEn: r.excluidoEn,
+      motivoExclusion: r.motivoExclusion,
+      creadoEn: r.creadoEn,
+      actualizadoEn: r.actualizadoEn,
+    });
+  }
+
+  static renglonToUpdate(renglon: RenglonCorteEntity) {
+    const p = renglon.toPrimitives();
+    return {
+      accesoInternetId: p.accesoInternetId,
+      cuentaPppoeId: p.cuentaPppoeId,
+      mikrotikRouterId: p.mikrotikRouterId,
+      estado: p.estado as EstadoRenglonPrisma,
+      intentos: p.intentos,
+      pppoeOperacionId: p.pppoeOperacionId,
+      errorCodigo: p.errorCodigo,
+      errorMensaje: p.errorMensaje,
+      excluidoPorId: p.excluidoPorId,
+      excluidoEn: p.excluidoEn,
+      motivoExclusion: p.motivoExclusion,
+      actualizadoEn: p.actualizadoEn,
+    } satisfies Prisma.RenglonCorteUncheckedUpdateManyInput;
   }
 
   /** Columna `@db.Date` (medianoche UTC) → `YYYY-MM-DD`. */

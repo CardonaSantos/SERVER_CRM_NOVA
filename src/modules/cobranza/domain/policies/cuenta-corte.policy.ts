@@ -9,6 +9,9 @@ export type AccesoPppoeCorte = {
   accesoActivo: boolean;
   cuentaPppoeId: number | null;
   cuentaActiva: boolean;
+  /** Una suspensión fallida deja la cuenta así. */
+  cuentaEnError: boolean;
+  cuentaSuspendida: boolean;
   mikrotikRouterId: number | null;
 };
 
