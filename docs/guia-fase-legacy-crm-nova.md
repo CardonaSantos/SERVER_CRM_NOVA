@@ -9,7 +9,7 @@
 > | Dato | Valor |
 > |---|---|
 > | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `28df6dd`) |
-> | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #41` (27-nov-2026): última versión antes del bloque final. Solo se mueve si el dueño lo pide |
+> | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #47` (30-nov-2026): refactor de módulos terminado, antes de empezar la interfaz. Solo se mueve si el dueño lo pide |
 > | Producción (`main`) | `108c6ef`: **nada de este trabajo está desplegado**. `main` es ancestro de la rama |
 > | Para desplegar | §10 |
 > | Prioridad de documentos | 1) `estandar-hexagonal-crm-nova.md` (forma de todo módulo) · 2) esta guía (estado, orden y cómo) · 3) `cambios-contrato-ui.md` (todo cambio visible) y `eventos-tiempo-real.md` (sockets) · 4) las guías de auth (historia) |
@@ -26,14 +26,14 @@
 | Módulos en `src/modules` | 35: **33 hechos** (los últimos, `cobranza` y `ciclo-facturacion`) y 2 de `reporte` que se quedan como están (`excel-reports`, `reports`) |
 | Pasos de la fase legacy (§3.2) hechos | 0, 1, 3 a 8, 11 a 20 y el bloque final |
 | Pasos por hacer | Ningún módulo de negocio. Queda lo transversal (§3.2: `Utils`, `shared`, `CustomDecoratorAuthToken`, `migrate.*`, `app.controller/service`) y preparar el despliegue (§10) |
-| En espera | 2 (roles) |
+| En espera | 2 (roles): el dueño lo deja para después (30-nov-2026) |
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
 | Verificación | build verde · lint 59 (partió de 429) · Jest 1665/1665 en 207 suites |
 | Migraciones por aplicar en producción | **18** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
-**Siguiente paso:** el refactor de módulos está **terminado** (30-nov-2026): el bloque final cerró con `tareas-programadas #1–#4`, la cola de comunicaciones, el corte por zona, la exclusión y el historial, `cobranza #1–#3` y `ciclo-facturacion #1–#2` (`src/zona-facturacion-cron` borrado). Quedan, a elección del dueño: lo transversal de §3.2 (`Utils` lo usan módulos hexagonales y los excluidos; `shared/` y `CustomDecoratorAuthToken/` no los usa nadie; `migrate.module.ts` no está registrado), H2 (roles, en espera), la firma del cliente en tickets (§7) y preparar el despliegue (§10, con §10.5 y §10.6). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
+**Siguiente paso:** el refactor de módulos está **terminado** (30-nov-2026): el bloque final cerró con `tareas-programadas #1–#4`, la cola de comunicaciones, el corte por zona, la exclusión y el historial, `cobranza #1–#3` y `ciclo-facturacion #1–#2` (`src/zona-facturacion-cron` borrado). **Ahora toca la interfaz** (dueño, 30-nov-2026): se construye con `docs/cambios-contrato-ui.md` y `docs/eventos-tiempo-real.md`; los roles (H2) se dejan para después. Siguen pendientes, a elección del dueño: lo transversal de §3.2 (`Utils` lo usan módulos hexagonales y los excluidos; `shared/` y `CustomDecoratorAuthToken/` no los usa nadie; `migrate.module.ts` no está registrado), H2 (roles, en espera), la firma del cliente en tickets (§7) y preparar el despliegue (§10, con §10.5 y §10.6). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
 
 **Modelo acordado por paso** (27-nov-2026): `tareas-programadas`, `cobranza` y
 `ciclo-facturacion` → Opus 5.5 high o superior.
