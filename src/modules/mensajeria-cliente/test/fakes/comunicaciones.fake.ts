@@ -9,7 +9,12 @@ import {
   ComunicacionRepositoryPort,
 } from '../../domain/ports/comunicacion-repository.port';
 import { ComunicacionProps } from '../../domain/props/comunicacion.props';
-import { EstadoComunicacionReadModel } from '../../domain/read-models/comunicacion.read-model';
+import {
+  ComunicacionClienteFiltros,
+  ComunicacionClienteItem,
+  EstadoComunicacionReadModel,
+} from '../../domain/read-models/comunicacion.read-model';
+import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
 
 /** Cola de comunicaciones en memoria; cada lectura devuelve una copia. */
 export class ComunicacionesFake
@@ -101,6 +106,32 @@ export class ComunicacionesFake
       primerIntentoEn: f.primerIntentoEn,
       enviadaEn: f.enviadaEn,
     };
+  }
+
+  async findDeCliente(
+    clienteId: number,
+    _filtros: ComunicacionClienteFiltros,
+    paginacion: Paginacion,
+  ): Promise<ResultadoPaginado<ComunicacionClienteItem>> {
+    const items = this.filas
+      .filter((f) => f.clienteId === clienteId)
+      .reverse()
+      .map((f) => ({
+        id: f.id!,
+        tipo: f.tipo,
+        estado: f.estado,
+        motivo: f.motivoEstado,
+        plantilla: f.plantilla,
+        destinos: [...f.destinos],
+        intentos: f.intentos,
+        errorCodigo: f.errorCodigo,
+        programadaPara: f.programadaPara,
+        primerIntentoEn: f.primerIntentoEn,
+        enviadaEn: f.enviadaEn,
+        facturaInternetId: f.facturaInternetId,
+        creadoEn: f.creadoEn,
+      }));
+    return { items, total: items.length, ...paginacion };
   }
 
   fila(id: number): ComunicacionProps {

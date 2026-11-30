@@ -8,6 +8,7 @@ import { PROVEEDOR_MENSAJES } from './application/ports/proveedor-mensajes.port'
 import { PROVEEDOR_PLANTILLAS } from './application/ports/proveedor-plantillas.port';
 import { DespachadorCampaniasService } from './application/services/despachador-campanias.service';
 import { AvisarMensajeBotUseCase } from './application/use-cases/avisar-mensaje-bot.use-case';
+import { ListarComunicacionesClienteUseCase } from './application/use-cases/listar-comunicaciones-cliente.use-case';
 import { DespacharComunicacionesUseCase } from './application/use-cases/despachar-comunicaciones.use-case';
 import { EncolarComunicacionUseCase } from './application/use-cases/encolar-comunicacion.use-case';
 import { HayComunicacionesPorDespacharUseCase } from './application/use-cases/hay-comunicaciones-por-despachar.use-case';
@@ -40,6 +41,7 @@ import { CampaniaPrismaRepository } from './infra/prisma/campania-prisma.reposit
 import { DestinatarioPrismaQuery } from './infra/prisma/destinatario-prisma.query';
 import { MensajeriaClienteEventosWebsocketAdapter } from './infra/websocket/mensajeria-cliente-eventos-websocket.adapter';
 import { DespachoComunicacionesCron } from './presentation/cron/despacho-comunicaciones.cron';
+import { ComunicacionClienteController } from './presentation/http/comunicacion-cliente.controller';
 import { CampaniaWhatsappController } from './presentation/http/campania-whatsapp.controller';
 import { MensajeBotController } from './presentation/http/mensaje-bot.controller';
 import { PlantillaWhatsappController } from './presentation/http/plantilla-whatsapp.controller';
@@ -59,6 +61,7 @@ import { MENSAJERIA_CLIENTE } from './public/mensajeria-cliente.facade.port';
     CampaniaWhatsappController,
     WebhookMetaController,
     MensajeBotController,
+    ComunicacionClienteController,
   ],
   providers: [
     // Casos de uso
@@ -79,6 +82,7 @@ import { MENSAJERIA_CLIENTE } from './public/mensajeria-cliente.facade.port';
     ObtenerEstadoComunicacionUseCase,
     HayComunicacionesPorDespacharUseCase,
     DespacharComunicacionesUseCase,
+    ListarComunicacionesClienteUseCase,
     // Services
     DespachadorCampaniasService,
     // Etapas de la jornada

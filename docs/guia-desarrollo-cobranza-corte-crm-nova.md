@@ -626,7 +626,7 @@ Listados con `{ data, meta }` (`page`, `limit`, filtros con nombre de negocio).
 | POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/excluir` | `ROLES_ADMINISTRACION` | — |
 | POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/reintentar` | `ROLES_ADMINISTRACION` | Sí |
 | POST · DELETE | `/internet-customer/:id/exclusion-corte` (✅ `cliente #6`) | `ROLES_SIN_TECNICO` (C29) | — |
-| GET | `/internet-customer/:id/comunicaciones` | `ROLES_SIN_TECNICO` (C29) | — |
+| GET | `/internet-customer/:id/comunicaciones` (✅ `mensajeria-cliente #4`) | `ROLES_SIN_TECNICO` (C29) | — |
 | GET | `/internet-customer/:id/historial-estado` (✅ `cliente #6`) | `ROLES_SIN_TECNICO` (C29) | — |
 | PATCH | `/facturacion-zona/:id/corte` (C28; ✅ `zona-facturacion #4`) | `ROLES_ADMINISTRACION` | Sí |
 

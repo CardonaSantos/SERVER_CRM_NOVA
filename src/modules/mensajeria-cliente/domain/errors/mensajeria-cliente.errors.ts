@@ -125,3 +125,12 @@ export class ComunicacionEstadoInvalidoError extends DomainError {
     super('La comunicación no se está enviando.');
   }
 }
+
+/** Mismo código que en `cliente`: para la UI es el mismo caso. */
+export class ComunicacionClienteNoEncontradoError extends DomainError {
+  readonly codigo = 'CLIENTE_NO_ENCONTRADO';
+  readonly tipo = 'NO_ENCONTRADO';
+  constructor() {
+    super('Cliente no encontrado.');
+  }
+}
