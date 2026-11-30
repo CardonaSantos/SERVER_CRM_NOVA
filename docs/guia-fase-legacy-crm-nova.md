@@ -8,8 +8,8 @@
 >
 > | Dato | Valor |
 > |---|---|
-> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `28df6dd`) |
-> | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #47` (30-nov-2026): refactor de módulos terminado, antes de empezar la interfaz. Solo se mueve si el dueño lo pide |
+> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `7bda884`) |
+> | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #48` (30-nov-2026): las dos ramas iguales, último ajuste antes de empezar la interfaz. Solo se mueve si el dueño lo pide |
 > | Producción (`main`) | `108c6ef`: **nada de este trabajo está desplegado**. `main` es ancestro de la rama |
 > | Para desplegar | §10 |
 > | Prioridad de documentos | 1) `estandar-hexagonal-crm-nova.md` (forma de todo módulo) · 2) esta guía (estado, orden y cómo) · 3) `cambios-contrato-ui.md` (todo cambio visible) y `eventos-tiempo-real.md` (sockets) · 4) las guías de auth (historia) |
@@ -33,7 +33,7 @@
 | Migraciones por aplicar en producción | **18** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
-**Siguiente paso:** el refactor de módulos está **terminado** (30-nov-2026): el bloque final cerró con `tareas-programadas #1–#4`, la cola de comunicaciones, el corte por zona, la exclusión y el historial, `cobranza #1–#3` y `ciclo-facturacion #1–#2` (`src/zona-facturacion-cron` borrado). **Ahora toca la interfaz** (dueño, 30-nov-2026): se construye con `docs/cambios-contrato-ui.md` y `docs/eventos-tiempo-real.md`; los roles (H2) se dejan para después. Siguen pendientes, a elección del dueño: lo transversal de §3.2 (`Utils` lo usan módulos hexagonales y los excluidos; `shared/` y `CustomDecoratorAuthToken/` no los usa nadie; `migrate.module.ts` no está registrado), H2 (roles, en espera), la firma del cliente en tickets (§7) y preparar el despliegue (§10, con §10.5 y §10.6). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
+**Siguiente paso:** el refactor de módulos está **terminado** (30-nov-2026): el bloque final cerró con `tareas-programadas #1–#4`, la cola de comunicaciones, el corte por zona, la exclusión y el historial, `cobranza #1–#3` y `ciclo-facturacion #1–#2` (`src/zona-facturacion-cron` borrado). **Ahora toca la interfaz** (dueño, 30-nov-2026): se construye con `docs/cambios-contrato-ui.md` y `docs/eventos-tiempo-real.md`; los roles (H2) se dejan para después. Estado de la interfaz y orden propuesto: **§13**. Siguen pendientes, a elección del dueño: lo transversal de §3.2 (`Utils` lo usan módulos hexagonales y los excluidos; `shared/` y `CustomDecoratorAuthToken/` no los usa nadie; `migrate.module.ts` no está registrado), H2 (roles, en espera), la firma del cliente en tickets (§7) y preparar el despliegue (§10, con §10.5 y §10.6). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
 
 **Modelo acordado por paso** (27-nov-2026): `tareas-programadas`, `cobranza` y
 `ciclo-facturacion` → Opus 5.5 high o superior.
@@ -159,7 +159,7 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 | Los dispositivos push registrados antes del paso 12 no tienen sesión: no se apagan con el logout hasta que la app los vuelva a registrar (lo hace al iniciar sesión) | Solo |
 | `GET real-time-location/tracking/realtime` y `GET real-time/last-locations` siguen devolviendo el teléfono del técnico a cualquier sesión (los eventos ya no lo llevan) | H2 (roles) |
 | Los puertos `FacturacionEventosPort` y `RutaCobroEventosPort` aún reciben `empresaId`, que el adaptador ya no usa | Cuando se toquen esos casos de uso |
-| El origen web de Angular no está en `ORIGENES_PERMITIDOS` (tampoco para HTTP) | Al publicar la UI nueva |
+| El origen **publicado** de Angular no está en `ORIGENES_PERMITIDOS` (`localhost:4200` ya, desde `comun #13`) | Al publicar la UI nueva |
 | `pppoe-automatizacion` lee el router con puertos internos de `src/mikro-tik` | `mikrotik-router` |
 | `cliente` usa el servicio de `credito` (`CLASIFICACION_CREDITO`) | `credito`: pasa a su fachada |
 | `cliente` convierte `fechaFirma` del contrato en papel con `new Date(texto)`: si llega sin hora se guarda un día antes | Cuando se toque `cliente` |
@@ -887,3 +887,48 @@ El resto (WhatsApp, Meta, almacenamiento, Firebase, MikroTik, plantillas) no cam
   de archivos también son reales: sustitúyelos por dobles.
 - No dejes la aplicación corriendo: hay crons reales a las 01:00 y 10:00 de Guatemala y cada dos
   horas. Git Bash informa la hora en UTC. Al detenerla, comprueba que no queden procesos `node`.
+
+---
+
+## 13. La interfaz Angular (revisada el 30-nov-2026)
+
+Repositorio `CRM-UI-ANGULAR`, junto a este (revisado en `c5db9d1`, solo lectura y sin correr su
+build ni sus pruebas). Su fuente de decisiones es su propia guía de migración: ahí mandan la
+estructura, el kit y las fases. Este servidor manda en el contrato.
+
+### 13.1 Qué tiene
+
+- Monorepo Nx con Angular 22, Tailwind y spartan; kit propio (`@nova/app`) con catálogo en `/_design`
+  (no se comprobó que esté completo).
+- Sesión, guards, permisos y menú por rol (copiados del React), interceptores y tema.
+- Pantallas funcionales: **inicio de sesión** y catálogo de diseño. Todo lo demás es "pendiente".
+- En desarrollo corre en `localhost:4200` y llega a la API por un proxy (`/api` → `localhost:3000`),
+  así que las peticiones HTTP no dependían de CORS. El origen se agregó para llamadas directas y
+  sockets (`comun #13`).
+
+### 13.2 Qué encaja y qué le falta contra este servidor
+
+| Tema | Estado |
+|---|---|
+| `POST /auth/login-user` | Compatible: cuerpo y datos del token coinciden (leído en el código, sin probar por HTTP) |
+| Renovar la sesión (`POST /auth/refresh`) | **Falta**: solo guarda `access_token`, así que a los 20 minutos saca al usuario |
+| Cerrar sesión | Solo borra el token local: falta `POST /auth/logout` |
+| Errores | Muestra `message`; no usa `codigo` ni `campos` (contrato §7.5 del estándar) |
+| Operaciones con contraseña (`POST /auth/reautenticar`) | Falta |
+| Tiempo real | Falta (`docs/eventos-tiempo-real.md`) |
+| Menú | Incluye entradas heredadas del React sin servidor detrás (OLT) |
+| Permisos | Son del lado de la interfaz y no se compararon con los `@Roles` del servidor (H2, después) |
+| Producción | Falta decidir la URL del backend (su guía, decisiones abiertas) |
+
+### 13.3 Orden propuesto (el dueño confirma)
+
+1. **Sesión completa:** refresh, logout, errores con `codigo` y `campos`, y pedir la contraseña en las
+   operaciones sensibles. Todo lo demás depende de esto.
+2. **Catálogos** (su fase 2): sectores, planes y servicios, zonas de facturación, etiquetas de
+   tickets, empresa, usuarios y perfil.
+3. **Clientes:** lista, perfil, alta y edición. Con PPPoE el campo de estado va bloqueado (§3.1).
+4. En adelante, las fases de su guía: operación, cobranza, red y comunicación.
+
+Cada pantalla se construye con las filas de `docs/cambios-contrato-ui.md`, no copiando las llamadas
+del React. En local: base con números y routers reales; sin tareas programadas ni envío automático,
+y nada que envíe mensajes o toque routers sin sustitutos.
