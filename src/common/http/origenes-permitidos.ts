@@ -1,5 +1,7 @@
 /** Orígenes web que pueden llamar a la API y abrir sockets. */
 export const ORIGENES_PERMITIDOS: ReadonlySet<string> = new Set<string>([
+  // Angular en desarrollo.
+  'http://localhost:4200',
   'http://localhost:5173',
   'http://localhost:8081',
   'https://nova-crm-server-test-ui-production.up.railway.app',
