@@ -39,7 +39,8 @@ La etapa de auth y NestJS 12 está terminada en código (aún no desplegada). Ah
    (`common/tiempo-real`, eventos en `docs/eventos-tiempo-real.md`); H2 (roles) queda en
    espera del dueño; `credito`, `mikro-tik` y los reportes no se refactorizan (dueño,
    27-nov-2026). Bloque final: ✅ `tareas-programadas` (28-nov-2026; en producción
-   `TAREAS_PROGRAMADAS_ACTIVAS=true`), luego `cobranza` y, **de último**, los crons de facturación
+   `TAREAS_PROGRAMADAS_ACTIVAS=true`), ✅ cola de comunicaciones, corte por zona, exclusión e historial
+   (30-nov-2026, puntos 6 y 7 del plan), luego `cobranza` y, **de último**, los crons de facturación
    (`ciclo-facturacion`), según el plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10.
 
 **No empieces un paso hasta que el dueño diga que se empieza.**

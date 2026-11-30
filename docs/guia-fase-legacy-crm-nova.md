@@ -2,13 +2,13 @@
 
 > ## ★ DOCUMENTO DE TRASPASO — fuente de verdad del estado del refactor
 >
-> Actualizado el **28-nov-2026**. Léelo completo junto con `CLAUDE.md` y
+> Actualizado el **30-nov-2026**. Léelo completo junto con `CLAUDE.md` y
 > `docs/estandar-hexagonal-crm-nova.md`: con eso tienes todo lo necesario para continuar, sin
 > memoria de conversaciones anteriores. **Al cerrar cada paso se actualiza aquí.**
 >
 > | Dato | Valor |
 > |---|---|
-> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `5c26135`) |
+> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `56b962a`) |
 > | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #41` (27-nov-2026): última versión antes del bloque final. Solo se mueve si el dueño lo pide |
 > | Producción (`main`) | `108c6ef`: **nada de este trabajo está desplegado**. `main` es ancestro de la rama |
 > | Para desplegar | §10 |
@@ -29,15 +29,19 @@
 | En espera | 2 (roles) |
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
-| Verificación | build verde · lint 60 (partió de 429) · Jest 1436/1436 en 186 suites |
+| Verificación | build verde · lint 60 (partió de 429) · Jest 1506/1506 en 192 suites |
 | Migraciones por aplicar en producción | **16** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
 **Siguiente paso:** seguir el plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10 desde el
-punto 6: `mensajeria-cliente #3` (cola de comunicaciones), luego `zona-facturacion`/`cliente` (modo de
-corte, exclusión, historial de estado y comunicaciones), `cobranza #1–#3` y, de último,
-`ciclo-facturacion`. `tareas-programadas` está hecho (`#1–#4`, 28-nov-2026): el interruptor
-`TAREAS_PROGRAMADAS_ACTIVAS` debe ir en `true` en producción (§10.3). Espera a que el dueño diga que se
+punto 8: `cobranza #1` (dominio, evaluación de mora, avisos y lotes simulados o de solo lista, migración
+5), luego `cobranza #2–#3` y, de último, `ciclo-facturacion`. Hechos: `tareas-programadas` (`#1–#4`,
+28-nov-2026; `TAREAS_PROGRAMADAS_ACTIVAS=true` en producción, §10.3) y, el 30-nov-2026, la cola de
+comunicaciones (`mensajeria-cliente #3–#4`, interruptor `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO`), el corte
+por zona (`zona-facturacion #4`: ruta propia con contraseña, modo que sube de a un escalón; `diaCorte`
+quedó como dato anterior y la gracia es `diasGraciaCorte`) y la exclusión del corte y el historial de
+estados (`cliente #6`). Lectura del historial y comunicaciones y la exclusión: todos menos el técnico
+(C29 de la guía de cobranza). Espera a que el dueño diga que se
 empieza cada punto. Pendiente suelto y autorizado: comprobar el reporte de cobranza de
 `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
 
@@ -148,7 +152,7 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 
 - `npm run build`: verde.
 - `npm run lint:check`: **60** errores tras `tareas-programadas` (no subir; los archivos que toques quedan sin errores nuevos).
-- Jest: 1436/1436 en 186 suites; todas en verde.
+- Jest: 1506/1506 en 192 suites; todas en verde.
 - Correr un spec: `npm test -- src/modules/<modulo>` (1–2 min). Con la caché fría la suite completa
   puede pasar de 5 minutos: córrela en segundo plano.
 
@@ -259,6 +263,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 27 nov | `dashboard #1–#4` | Paso 20, gráficas nuevas y resumen por periodo |
 | 27 nov | `usuario #1–#2` | Paso 14 |
 | 28 nov | `docs #42`, `tareas-programadas #1–#4`, `dashboard #5` | Bloque final, parte 1: guía de cobranza; registro con candado por arriendo; jornada (10:00) y repaso con los 4 crons de facturación como etapas; crédito y recorridos con candado; limpieza nocturna; foto mensual y su gráfica; consulta del registro y ejecución manual |
+| 30 nov | `mensajeria-cliente #3–#4`, `zona-facturacion #4`, `cliente #6` | Bloque final, parte 2 (puntos 6 y 7 del plan de cobranza): cola de comunicaciones con despacho en la jornada; configuración del corte por zona; exclusión del corte; historial de estados y comunicaciones del cliente. Migraciones 15 y 16 |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
