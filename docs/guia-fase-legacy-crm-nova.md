@@ -8,7 +8,7 @@
 >
 > | Dato | Valor |
 > |---|---|
-> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `56b962a`) |
+> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `d48fce2`) |
 > | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #41` (27-nov-2026): última versión antes del bloque final. Solo se mueve si el dueño lo pide |
 > | Producción (`main`) | `108c6ef`: **nada de este trabajo está desplegado**. `main` es ancestro de la rama |
 > | Para desplegar | §10 |
@@ -25,25 +25,15 @@
 |---|---|
 | Módulos en `src/modules` | 33: **31 hechos** (el último, `tareas-programadas`) y 2 de `reporte` que se quedan como están (`excel-reports`, `reports`) |
 | Pasos de la fase legacy (§3.2) hechos | 0, 1, 3 a 8 y 11 a 20 |
-| Pasos por hacer | Lo que queda del bloque final: `cobranza` (con sus piezas en `mensajeria-cliente`, `zona-facturacion` y `cliente`) y, de último, `ciclo-facturacion` |
+| Pasos por hacer | Lo que queda del bloque final: `ciclo-facturacion` |
 | En espera | 2 (roles) |
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
-| Verificación | build verde · lint 60 (partió de 429) · Jest 1506/1506 en 192 suites |
+| Verificación | build verde · lint 60 (partió de 429) · Jest 1628/1628 en 201 suites |
 | Migraciones por aplicar en producción | **18** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
-**Siguiente paso:** seguir el plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10 desde el
-punto 8: `cobranza #1` (dominio, evaluación de mora, avisos y lotes simulados o de solo lista, migración
-5), luego `cobranza #2–#3` y, de último, `ciclo-facturacion`. Hechos: `tareas-programadas` (`#1–#4`,
-28-nov-2026; `TAREAS_PROGRAMADAS_ACTIVAS=true` en producción, §10.3) y, el 30-nov-2026, la cola de
-comunicaciones (`mensajeria-cliente #3–#4`, interruptor `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO`), el corte
-por zona (`zona-facturacion #4`: ruta propia con contraseña, modo que sube de a un escalón; `diaCorte`
-quedó como dato anterior y la gracia es `diasGraciaCorte`) y la exclusión del corte y el historial de
-estados (`cliente #6`). Lectura del historial y comunicaciones y la exclusión: todos menos el técnico
-(C29 de la guía de cobranza). Espera a que el dueño diga que se
-empieza cada punto. Pendiente suelto y autorizado: comprobar el reporte de cobranza de
-`generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
+**Siguiente paso:** `ciclo-facturacion` (punto 11 del plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10), el último del bloque final: presentar inventario y diseño y esperar a que el dueño diga que se empieza. Hechos: `tareas-programadas` (`#1–#4`, 28-nov-2026; `TAREAS_PROGRAMADAS_ACTIVAS=true` en producción, §10.3) y, el 30-nov-2026, la cola de comunicaciones (`mensajeria-cliente #3–#4`), el corte por zona (`zona-facturacion #4–#5`: un mes en solo lista antes de avisar y cortar), la exclusión y el historial (`cliente #6`) y `cobranza #1–#3`: casos de mora, avisos, lotes simulados o de solo lista, ejecución del corte con aprobación, exclusión y reintento, revisión diaria de suspendidos (orden 5, antes de evaluar la mora) y mensaje de reactivación en el momento. El corte real necesita `COBRANZA_CORTE_ACTIVO=true` y los mensajes `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO=true` (§10.3). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
 
 **Modelo acordado por paso** (27-nov-2026): `tareas-programadas`, `cobranza` y
 `ciclo-facturacion` → Opus 5.5 high o superior.
@@ -152,7 +142,7 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 
 - `npm run build`: verde.
 - `npm run lint:check`: **60** errores tras `tareas-programadas` (no subir; los archivos que toques quedan sin errores nuevos).
-- Jest: 1506/1506 en 192 suites; todas en verde.
+- Jest: 1628/1628 en 201 suites; todas en verde.
 - Correr un spec: `npm test -- src/modules/<modulo>` (1–2 min). Con la caché fría la suite completa
   puede pasar de 5 minutos: córrela en segundo plano.
 
@@ -264,6 +254,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 27 nov | `usuario #1–#2` | Paso 14 |
 | 28 nov | `docs #42`, `tareas-programadas #1–#4`, `dashboard #5` | Bloque final, parte 1: guía de cobranza; registro con candado por arriendo; jornada (10:00) y repaso con los 4 crons de facturación como etapas; crédito y recorridos con candado; limpieza nocturna; foto mensual y su gráfica; consulta del registro y ejecución manual |
 | 30 nov | `mensajeria-cliente #3–#4`, `zona-facturacion #4`, `cliente #6` | Bloque final, parte 2 (puntos 6 y 7 del plan de cobranza): cola de comunicaciones con despacho en la jornada; configuración del corte por zona; exclusión del corte; historial de estados y comunicaciones del cliente. Migraciones 15 y 16 |
+| 30 nov | `zona-facturacion #5`, `cobranza #1–#3` | Bloque final, parte 3 (puntos 8 a 10): un mes en solo lista antes de avisar y cortar; casos de mora y avisos; lotes simulados o de solo lista; ejecución del corte con aprobación, exclusión y reintento; revisión diaria de suspendidos y mensaje de reactivación (evento `PPPOE_REACTIVACIONES`). Migración 18 |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
@@ -411,7 +402,7 @@ En nombres, fusiones y alcance esta tabla manda sobre la propuesta de §15.1 del
 | 18 | `empresa` | `empresa` | ✅ Hecho | `empresa #1–#3`: datos de la empresa de la instalación (leer cualquier sesión, editar solo super administrador), sin creación ni borrado, rutas sin id, `seed` con datos de ejemplo, sin migraciones |
 | 19 | `ticket-soporte-metrica` | `metas-tickets` | ✅ Hecho | `ticket-soporte-metrica #1–#2`: avance calculado desde los tickets resueltos (principal o apoyo), sin metas encimadas, cancelar en vez de borrar, escrituras solo de oficina, métricas por mes, sin migraciones |
 | 20 | `dashboard` | `dashboard` | ✅ Hecho | `dashboard #1–#3`: cinco gráficas nuevas, solo lectura, panel general para todos menos técnicos, tickets resueltos por fecha de cierre, cobranza sin desinstalados, facturas sin anuladas, rutas sin uso retiradas, sin migraciones |
-| Final | `tareas-programadas` (H4), `cobranza` (H7–H10), `ciclo-facturacion` (H11) | `zona-facturacion-cron` y nuevos | En curso: ✅ `tareas-programadas` (`#1–#4`) | Los tres van, en ese orden: los crons de facturación de último (dueño, 27-nov-2026). `tareas-programadas` da candado, registro y reintento a todo cron (con migración aditiva); `cobranza` es el corte por mora con simulación, aprobación y conciliación. Primero, la foto mensual de clientes y morosidad. Incluye los días 29–31 y la limpieza de sesiones vencidas (G6). Diseño, horario y orden: `docs/guia-desarrollo-cobranza-corte-crm-nova.md` (jornada a las 10:00, repaso hasta las 18:00, candado por arriendo) |
+| Final | `tareas-programadas` (H4), `cobranza` (H7–H10), `ciclo-facturacion` (H11) | `zona-facturacion-cron` y nuevos | En curso: ✅ `tareas-programadas` (`#1–#4`), ✅ `cobranza` (`#1–#3`); falta `ciclo-facturacion` | Los tres van, en ese orden: los crons de facturación de último (dueño, 27-nov-2026). `tareas-programadas` da candado, registro y reintento a todo cron (con migración aditiva); `cobranza` es el corte por mora con simulación, aprobación y conciliación. Primero, la foto mensual de clientes y morosidad. Incluye los días 29–31 y la limpieza de sesiones vencidas (G6). Diseño, horario y orden: `docs/guia-desarrollo-cobranza-corte-crm-nova.md` (jornada a las 10:00, repaso hasta las 18:00, candado por arriendo) |
 | — | `reporte` | `generate-reports`, `modules/excel-reports`, `modules/reports` | No se refactoriza | Se queda como está (dueño, 27-nov-2026). Pendiente autorizado: comprobar el reporte de cobranza con el pipe estricto y, si falla, corregirlo con el cambio mínimo |
 
 Transversal: `Utils`, `shared` y `CustomDecoratorAuthToken` se absorben en `common/` o en el módulo
@@ -809,6 +800,8 @@ Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indi
 | `AUTH_GUARD_MODO`, `VALIDACION_MODO` | Opcionales; sin ellas, estricto. `observacion` es la salida de emergencia |
 | `SWAGGER_HABILITADO` | Opcional; sin ella `/docs` está apagado |
 | `EXPONER_DETALLE_ERRORES` | Nunca `true` en producción |
+| `COBRANZA_CORTE_ACTIVO` | **Nueva.** Solo `true` deja que los lotes aprobados corten en los routers; sin ella los lotes se arman pero ningún router se toca. Se enciende cuando el negocio lo decida. En local se deja sin poner |
+| `AVISO_MORA_PLANTILLA`, `SUSPENSION_SERVICIO_PLANTILLA`, `REACTIVACION_SERVICIO_PLANTILLA` | **Nuevas.** Nombres de las plantillas de Meta del aviso de mora, la suspensión y la reactivación (la de reactivación lleva una sola variable: el nombre del cliente). Sin una de ellas, esa comunicación no se registra y el log lo avisa |
 | `TWILIO_*`, `OPENAI_API_KEY`, `FIREWORKS_*`, `LISTA_INTERNET_OK`, `SUSPENDED_LIST`, `WHATSAPP_API_BASE_URL`, `TICKET_CONFORMIDAD_LINK_TTL_MINUTES` | Ya no se leen |
 
 El resto (WhatsApp, Meta, almacenamiento, Firebase, MikroTik, plantillas) no cambió.
