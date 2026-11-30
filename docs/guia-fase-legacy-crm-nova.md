@@ -29,7 +29,7 @@
 | En espera | 2 (roles): el dueño lo deja para después (30-nov-2026) |
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
-| Verificación | build verde · lint 59 (partió de 429) · Jest 1665/1665 en 207 suites |
+| Verificación | build verde · lint 59 (partió de 429) · Jest 1670/1670 en 207 suites |
 | Migraciones por aplicar en producción | **18** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
@@ -144,7 +144,7 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 
 - `npm run build`: verde.
 - `npm run lint:check`: **59** errores tras `ciclo-facturacion` (no subir; los archivos que toques quedan sin errores nuevos).
-- Jest: 1665/1665 en 207 suites; todas en verde.
+- Jest: 1670/1670 en 207 suites; todas en verde.
 - Correr un spec: `npm test -- src/modules/<modulo>` (1–2 min). Con la caché fría la suite completa
   puede pasar de 5 minutos: córrela en segundo plano.
 
@@ -175,6 +175,9 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 | El webhook de Meta descarta los estados de entrega: `ENVIADO` es "aceptado por WhatsApp" | Si el dueño pide confirmar entregas |
 | Los tickets envían uno por uno por `MENSAJERIA_CLIENTE` sin registrar el envío; la tabla `RecordatorioPago` no se escribe (los avisos de factura quedan en `ComunicacionCliente`) | Tickets: si el dueño lo pide. La tabla se queda en la base |
 | El React no envía token en plantillas y campañas, y crea plantillas contra la URL del POS | La UI nueva envía el token a la URL del CRM |
+| No hay forma de corregir a mano el estado de un cliente con PPPoE que quedó distinto al router (`cliente #7`). Propuesto: ruta aparte solo de super administrador, con contraseña | El dueño decide |
+| Revisar en producción clientes cuyo estado no coincide con el de su acceso PPPoE (ajustes manuales anteriores) | El dueño, antes del deploy |
+| Un cliente con PPPoE en el router pero sin acceso registrado (sin adoptar) todavía se cambia a mano | Al adoptarlo queda protegido |
 | Los `Input` públicos de prealta/provisionamiento PPPoE aún llevan `empresaId` | Cuando se toquen; `empresaId` no es filtro (una empresa por BD) |
 | `ClienteDesinstalacionEntity` ~950 líneas; varios use cases de C3 > 300 líneas | Opcional, cuando se toquen |
 | Enum viejo comentado en `pppoe-cliente-cuenta/domain/enums/estado-cuenta-pppoe.enum.ts` | Cualquier commit de limpieza |
@@ -285,6 +288,10 @@ Decisiones del dueño del **26-nov-2026**. Los nombres nuevos siguen §15 del es
   dominio lo pida.
 - **Estados del cliente:** `estadoCliente` depende de su PPPoE y del ajuste manual; facturas y pagos
   no lo cambian. `estadoCobranza` sale solo de las facturas.
+- **Estado a mano con PPPoE** (30-nov-2026, `cliente #7`): editar un cliente nunca toca el router. Con
+  un acceso PPPoE en el router (configurando, activo o suspendido) la edición no cambia el estado
+  (`CLIENTE_ESTADO_DEPENDE_PPPOE`): solo lo cambian las operaciones PPPoE, el corte y las
+  desinstalaciones. Sin PPPoE se ajusta a mano. La interfaz debe bloquear ese campo.
 - **Desinstalación:** completar una de cualquier tipo deja al cliente `DESINSTALADO` (salvo que
   conserve otro acceso vigente). Las completadas antes no se migran.
 - **Eliminar un cliente es borrado lógico**; no habrá eliminación definitiva. Facturas, pagos,

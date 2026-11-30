@@ -35,7 +35,10 @@ export class ActualizarClienteDto extends PartialType(
   @IsNotEmpty()
   nombre: string;
 
-  /** Estado operativo; los valores antiguos solo se aceptan si no cambian */
+  /**
+   * Estado operativo; los valores antiguos solo se aceptan si no cambian. Con
+   * PPPoE en el router no se puede cambiar: 409 CLIENTE_ESTADO_DEPENDE_PPPOE.
+   */
   @IsOptional()
   @IsIn(ESTADOS)
   estado?: EstadoClientePersistido;

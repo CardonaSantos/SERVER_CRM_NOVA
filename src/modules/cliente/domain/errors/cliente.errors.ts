@@ -73,3 +73,14 @@ export class ClienteExclusionCorteError extends DomainError {
     );
   }
 }
+
+export class ClienteEstadoDependePppoeError extends DomainError {
+  readonly codigo = 'CLIENTE_ESTADO_DEPENDE_PPPOE';
+  readonly tipo: TipoErrorDominio = 'CONFLICTO';
+
+  constructor() {
+    super(
+      'El cliente tiene internet PPPoE: su estado cambia al suspender, reactivar o desinstalar el servicio.',
+    );
+  }
+}

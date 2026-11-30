@@ -1,4 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
+import {
+  PPPOE_ACCESO_INTERNET,
+  PppoeAccesoInternetFacadePort,
+} from '../../../pppoe-acceso-internet/public/pppoe-acceso-internet.facade.port';
+import { EstadoAccesoInternet } from '../../../pppoe-acceso-internet/public/pppoe-acceso-internet.types';
 import { RELOJ, RelojPort } from 'src/common/reloj/reloj.port';
 import {
   UNIDAD_DE_TRABAJO,
@@ -24,6 +29,7 @@ import {
 import { TipoCambioCliente } from '../../domain/enums/tipo-cambio-cliente.enum';
 import {
   ClienteEliminadoError,
+  ClienteEstadoDependePppoeError,
   ClienteNoEncontradoError,
 } from '../../domain/errors/cliente.errors';
 import { leerCoordenadas } from '../../domain/policies/coordenadas.policy';
@@ -63,6 +69,11 @@ function ubicacionDe(cliente: ClienteEntity) {
 /**
  * Edición de un cliente: lo que no llega no se modifica. La cobranza no se
  * edita (sale de las facturas). Un cambio de estado queda en el historial.
+ *
+ * Con PPPoE en el router el estado no se cambia a mano (dueño, 30-nov-2026):
+ * editar no toca el router, y se cobraría a alguien sin internet o se dejaría
+ * de facturar a quien sigue navegando. Solo lo cambian las operaciones PPPoE y
+ * las desinstalaciones.
  */
 @Injectable()
 export class ActualizarClienteUseCase {
@@ -79,6 +90,8 @@ export class ActualizarClienteUseCase {
     private readonly servicios: ServicioFacadePort,
     @Inject(UBICACION)
     private readonly ubicaciones: UbicacionFacadePort,
+    @Inject(PPPOE_ACCESO_INTERNET)
+    private readonly accesos: PppoeAccesoInternetFacadePort,
     @Inject(RELOJ) private readonly reloj: RelojPort,
   ) {}
 
@@ -110,6 +123,10 @@ export class ActualizarClienteUseCase {
       }
 
       const estadoAnterior = cliente.estadoCliente;
+      // La interfaz puede reenviar el estado actual: solo se revisa un cambio.
+      if (input.estado !== undefined && input.estado !== estadoAnterior) {
+        await this.verificarEstadoEditable(input.clienteId);
+      }
       const ubicacionAnterior = ubicacionDe(cliente);
 
       cliente.actualizarPerfil(input.perfil);
@@ -165,5 +182,13 @@ export class ActualizarClienteUseCase {
 
       return guardado;
     });
+  }
+
+  private async verificarEstadoEditable(clienteId: number): Promise<void> {
+    const acceso = await this.accesos.buscarPppoeVigenteDelCliente(clienteId);
+    // PENDIENTE aún no existe en el router.
+    if (acceso && acceso.estado !== EstadoAccesoInternet.PENDIENTE) {
+      throw new ClienteEstadoDependePppoeError();
+    }
   }
 }

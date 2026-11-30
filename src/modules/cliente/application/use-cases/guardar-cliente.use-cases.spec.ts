@@ -8,8 +8,11 @@ import { EstadoCobranzaCliente } from '../../domain/enums/estado-cobranza-client
 import { EstadoOperativoCliente } from '../../domain/enums/estado-operativo-cliente.enum';
 import { EstadoServicioMikrotik } from '../../domain/enums/estado-servicio-mikrotik.enum';
 import { TipoCambioCliente } from '../../domain/enums/tipo-cambio-cliente.enum';
+import { PppoeAccesoInternetFacadePort } from '../../../pppoe-acceso-internet/public/pppoe-acceso-internet.facade.port';
+import { EstadoAccesoInternet } from '../../../pppoe-acceso-internet/public/pppoe-acceso-internet.types';
 import {
   ClienteEliminadoError,
+  ClienteEstadoDependePppoeError,
   ClienteNoEncontradoError,
 } from '../../domain/errors/cliente.errors';
 import { ClienteRepositoryFake } from '../../test/fakes/cliente-repository.fake';
@@ -238,6 +241,14 @@ describe('alta y edición de clientes', () => {
       perfil: { nombre: 'María' },
       asignaciones: {},
     };
+    let estadoAcceso: EstadoAccesoInternet | null;
+    const accesos = {
+      buscarPppoeVigenteDelCliente: () =>
+        Promise.resolve(estadoAcceso && { estado: estadoAcceso }),
+    } as unknown as PppoeAccesoInternetFacadePort;
+    beforeEach(() => {
+      estadoAcceso = null;
+    });
     const actualizar = () =>
       new ActualizarClienteUseCase(
         clientes,
@@ -246,6 +257,7 @@ describe('alta y edición de clientes', () => {
         zonas,
         servicios,
         ubicaciones,
+        accesos,
         reloj,
       );
 
@@ -368,6 +380,49 @@ describe('alta y edición de clientes', () => {
           cambiadoPorId: 4,
         }),
       ]);
+    });
+
+    it.each([
+      EstadoAccesoInternet.CONFIGURANDO,
+      EstadoAccesoInternet.ACTIVO,
+      EstadoAccesoInternet.SUSPENDIDO,
+    ])('con PPPoE %s no cambia el estado a mano', async (acceso) => {
+      estadoAcceso = acceso;
+      clientes.sembrar({ telefono: '12345678' });
+
+      for (const estado of [
+        SUSPENDIDO,
+        DESINSTALADO,
+        EstadoOperativoCliente.EN_INSTALACION,
+      ]) {
+        await expect(actualizar().execute({ ...base, estado })).rejects.toThrow(
+          ClienteEstadoDependePppoeError,
+        );
+      }
+
+      expect(clientes.filas.get(7)).toMatchObject({
+        estadoCliente: ACTIVO,
+        telefono: '12345678',
+      });
+      expect(clientes.historial).toHaveLength(0);
+    });
+
+    it('con PPPoE deja editar reenviando el mismo estado', async () => {
+      estadoAcceso = EstadoAccesoInternet.ACTIVO;
+      clientes.sembrar();
+
+      await actualizar().execute({ ...base, estado: ACTIVO });
+
+      expect(clientes.historial).toHaveLength(0);
+    });
+
+    it('con el acceso aún sin crear en el router sí lo cambia', async () => {
+      estadoAcceso = EstadoAccesoInternet.PENDIENTE;
+      clientes.sembrar();
+
+      await actualizar().execute({ ...base, estado: SUSPENDIDO });
+
+      expect(clientes.filas.get(7)?.estadoCliente).toBe(SUSPENDIDO);
     });
 
     it('inexistente o eliminado', async () => {
