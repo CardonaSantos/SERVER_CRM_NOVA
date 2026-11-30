@@ -50,6 +50,7 @@ import { ExcelReportsModule } from './modules/excel-reports/excel-reports.module
 import { RealTimeLocationModule } from './modules/real-time-location/real-time-location.module';
 import { UsuarioModule } from './modules/usuario/usuario.module';
 import { TareasProgramadasModule } from './modules/tareas-programadas/tareas-programadas.module';
+import { CobranzaModule } from './modules/cobranza/cobranza.module';
 
 @Module({
   imports: [
@@ -94,6 +95,7 @@ import { TareasProgramadasModule } from './modules/tareas-programadas/tareas-pro
     AlmacenamientoMediaModule,
     NotificacionModule,
     MensajeriaClienteModule,
+    CobranzaModule,
     CreditoModule,
     CuotasPagoModule,
     GenerateReportsModule,

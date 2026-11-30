@@ -1,0 +1,46 @@
+import { AccesoPppoeCorte } from '../policies/cuenta-corte.policy';
+import { ResumenMora } from '../policies/morosidad.policy';
+import { SituacionCobranzaCliente } from '../policies/seguimiento-caso.policy';
+
+export const CARTERA_MORA_QUERY = Symbol('CARTERA_MORA_QUERY');
+
+export type ClienteElegibleMora = {
+  clienteId: number;
+  /** Para el aviso de mora. */
+  nombre: string;
+};
+
+/** Lecturas de clientes, facturas y cuentas PPPoE que la cobranza necesita. */
+export interface CarteraMoraQueryPort {
+  /**
+   * Clientes de la zona que se evalúan (§3.2: no eliminados, no
+   * desinstalados, activos y sin exclusión), por id ascendente desde
+   * `despuesDeId`, de a `limite`.
+   */
+  clientesElegibles(
+    zonaId: number,
+    pagina: { despuesDeId: number; limite: number },
+  ): Promise<ClienteElegibleMora[]>;
+
+  /**
+   * Deuda vencida de cada cliente en todas sus zonas a la fecha (Guatemala).
+   * Un cliente sin facturas vencidas no aparece en el mapa.
+   */
+  resumenesMora(
+    clienteIds: readonly number[],
+    fechaOperativa: string,
+  ): Promise<Map<number, ResumenMora>>;
+
+  /** Situación de cada cliente; uno que no existe no aparece. */
+  situaciones(
+    clienteIds: readonly number[],
+  ): Promise<Map<number, SituacionCobranzaCliente>>;
+
+  /**
+   * Accesos PPPoE vigentes de cada cliente (pendiente, configurando, activo o
+   * suspendido) con su cuenta y el router de su homologación.
+   */
+  accesosPppoe(
+    clienteIds: readonly number[],
+  ): Promise<Map<number, AccesoPppoeCorte[]>>;
+}

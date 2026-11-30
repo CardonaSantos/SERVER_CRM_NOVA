@@ -68,6 +68,9 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C27** | El servidor manda en el contrato (no hay compatibilidad con el React). Errores, listados y roles según el estándar |
 | **C28** | (30-nov-2026) El corte de una zona (modo, facturas vencidas, gracia, reintentos) se cambia en su propia ruta, solo `ROLES_ADMINISTRACION` y con contraseña. El modo sube un escalón a la vez y baja directo a cualquiera |
 | **C29** | (30-nov-2026) El historial de estados y las comunicaciones del cliente los ven, y la exclusión del corte la ponen y la quitan, todos los roles menos el técnico (`ROLES_SIN_TECNICO`): hay cargos distintos que operan en la oficina |
+| **C30** | (30-nov-2026, `cobranza #1`) Ver casos y lotes y **cancelar un caso** con motivo: todos menos el técnico (C29); aprobar y ejecutar lotes sigue siendo de administración con contraseña (C10). Los eventos `cobranza:*` van a todos menos el técnico |
+| **C31** | (30-nov-2026) En `SOLO_LISTA` **no se encola** el aviso de mora (la pestaña de comunicaciones del cliente no muestra avisos que no salieron): el caso queda `OMITIDO_SIMULACION` con las fechas que tendría en real. Un caso simulado que entra a su lote pasa a `EN_COLA` y no vuelve a listarse; si paga, se resuelve. Los renglones `SIN_CUENTA_PPPOE` u `OMITIDO_NO_APLICA` dejan el caso abierto y se reportan en cada lote |
+| **C32** | (30-nov-2026) `cliente`, `zona-facturacion` y `mensajeria-cliente` no dependen de `cobranza`: la exclusión de un cliente y el cambio de modo de la zona **no** cancelan casos en su transacción; lo hace la evaluación siguiente (`EXCLUIDO_MANUAL`, `CAMBIO_MODO_ZONA`), que corre antes de armar el lote, y la revalidación de cada renglón (§3.6) protege el intervalo. Un caso simulado no avanza en modo real ni al revés. Variables del aviso de mora, en orden: nombre del cliente, facturas vencidas, monto vencido (`Q0.00`) y días de gracia. Un aviso `SIN_CONFIRMAR` cuenta como no entregado (gracia desde el primer intento); uno `FALLIDA` (p. ej. sin plantilla) deja el caso sin fecha de corte y se informa en el resumen. Los totales del lote se cuentan desde sus renglones al leer (no se guardan) |
 
 ---
 
@@ -147,8 +150,8 @@ El renglón del lote copia `sinAviso = true` cuando el aviso quedó `NO_ENTREGAB
 | Acción | Efecto | Quién |
 |---|---|---|
 | Excluir renglón del lote (motivo) | Renglón `EXCLUIDO`; el caso vuelve a `ABIERTO` y reaparece en el lote del día siguiente | `ROLES_ADMINISTRACION` |
-| Cancelar caso (motivo) | Caso `CANCELADO`. Si sigue moroso, la evaluación siguiente abre uno nuevo con aviso y gracia completa | `ROLES_ADMINISTRACION` |
-| Excluir al cliente del corte automático (motivo de 5 a 500 caracteres) | No se evalúa hasta quitar la marca; sus casos abiertos se cancelan (`EXCLUIDO_MANUAL`, desde `cobranza #1`). Facturas y recordatorios siguen igual. Poner y quitar la marca queda en su historial (`EXCLUSION_CORTE`, `FIN_EXCLUSION_CORTE`) | `ROLES_SIN_TECNICO` (C29) |
+| Cancelar caso (motivo) | Caso `CANCELADO`. Si sigue moroso, la evaluación siguiente abre uno nuevo con aviso y gracia completa | `ROLES_SIN_TECNICO` (C30) |
+| Excluir al cliente del corte automático (motivo de 5 a 500 caracteres) | No se evalúa hasta quitar la marca; la evaluación siguiente cancela sus casos abiertos (`EXCLUIDO_MANUAL`, ✅ `cobranza #1`, C32). Facturas y recordatorios siguen igual. Poner y quitar la marca queda en su historial (`EXCLUSION_CORTE`, `FIN_EXCLUSION_CORTE`) | `ROLES_SIN_TECNICO` (C29) |
 
 ### 3.8 Cuenta PPPoE vigente
 
@@ -280,13 +283,12 @@ por bloques de 200 clientes elegibles (§3.2):
   si no es moroso y el caso está ABIERTO: cerrar(PAGO)
   error con un cliente → al resumen (id + código) y seguir
 ```
-En `SOLO_LISTA` la comunicación se registra `OMITIDA` con motivo `SIMULACION`, el caso queda
-`OMITIDO_SIMULACION` y la gracia cuenta desde la detección: la simulación muestra las mismas fechas
-que tendría en real.
+En `SOLO_LISTA` no se encola el aviso (C31): el caso queda `OMITIDO_SIMULACION` y la gracia cuenta
+desde la detección; la simulación muestra las mismas fechas que tendría en real.
 
-**Cambio de modo de la zona:** de `SOLO_LISTA` a modo real se **cancelan** en la misma transacción
-sus casos `ABIERTO` simulados (`CAMBIO_MODO_ZONA`); la evaluación siguiente los reabre con aviso
-real y gracia completa. Nadie se corta sin aviso real. A `DESACTIVADO`: los casos se conservan sin
+**Cambio de modo de la zona:** de `SOLO_LISTA` a modo real, la evaluación siguiente **cancela** sus
+casos simulados (`CAMBIO_MODO_ZONA`, C32) y en la misma corrida los reabre con aviso real y gracia
+completa. Nadie se corta sin aviso real. A `DESACTIVADO`: los casos se conservan sin
 avanzar y los lotes pendientes de aprobación o aprobados se cancelan.
 
 ### 5.2 Resultado del aviso de mora
@@ -585,7 +587,7 @@ EstadoRenglonCorte    PENDIENTE EN_PROCESO SUSPENDIDO FALLIDO BLOQUEADO_ROUTER E
 | 3 | `mensajeria-cliente` | `ComunicacionCliente` y sus enums |
 | 4 | `zona-facturacion` / `cliente` | Modo de corte y exclusión del corte |
 | 4b | `zona-facturacion #5` | `FacturacionZona.modoCorteDesde` (C18) |
-| 5 | `cobranza #1` | Casos, lotes, renglones, eventos, índices parciales y llaves de `ComunicacionCliente` |
+| 5 | `cobranza #1` | Casos, lotes, renglones, eventos, índices parciales y llaves de `ComunicacionCliente` (✅ `20261130050000_cobranza_casos_y_lotes`) |
 
 Todas aditivas. Las relaciones inversas en modelos existentes son virtuales (no crean columnas);
 se revisa que el SQL solo tenga `CREATE` y `ADD COLUMN`. `RecordatorioPago` no se reutiliza.
@@ -620,9 +622,9 @@ Listados con `{ data, meta }` (`page`, `limit`, filtros con nombre de negocio).
 | GET | `/tareas-programadas/ejecuciones?desde=&hasta=&tarea=&estados=&facturacionZonaId=&search=&sortBy=` | `ROLES_ADMINISTRACION` | — |
 | GET | `/tareas-programadas/manuales` (las que se pueden lanzar a mano) | `ROLES_ADMINISTRACION` | — |
 | POST | `/tareas-programadas/:tarea/ejecutar` (solo las registradas con `registrarTareaManual`: crédito, limpiezas y recorridos; nunca jornada, foto ni cortes) | `ROLES_SUPER_ADMIN` | Sí |
-| GET | `/cobranza/casos-mora` · `/cobranza/casos-mora/:id` | `ROLES_OFICINA` | — |
-| POST | `/cobranza/casos-mora/:id/cancelar` | `ROLES_ADMINISTRACION` | — |
-| GET | `/cobranza/lotes-corte` · `/cobranza/lotes-corte/:id` | `ROLES_OFICINA` | — |
+| GET | `/cobranza/casos-mora` · `/cobranza/casos-mora/:id` (✅ `cobranza #1`) | `ROLES_SIN_TECNICO` (C30) | — |
+| POST | `/cobranza/casos-mora/:id/cancelar` (✅ `cobranza #1`) | `ROLES_SIN_TECNICO` (C30) | — |
+| GET | `/cobranza/lotes-corte` · `/cobranza/lotes-corte/:id` (✅ `cobranza #1`) | `ROLES_SIN_TECNICO` (C30) | — |
 | POST | `/cobranza/lotes-corte/:id/aprobar` | `ROLES_ADMINISTRACION` | Sí |
 | POST | `/cobranza/lotes-corte/:id/cancelar` | `ROLES_ADMINISTRACION` | — |
 | POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/excluir` | `ROLES_ADMINISTRACION` | — |
@@ -636,8 +638,8 @@ La edición general de la zona ya no recibe el umbral ni el día de corte. Cada 
 
 ### 8.3 Eventos en vivo
 
-`cobranza:lote-cambiado { loteId }` y `cobranza:caso-cambiado { casoId, clienteId }`, solo a
-`ROLES_OFICINA`, anotados en `eventos-tiempo-real.md`.
+`cobranza:lote-cambiado { loteId }` y `cobranza:caso-cambiado { casoId, clienteId }`, a todos menos
+el técnico (C30), anotados en `eventos-tiempo-real.md` (✅ `cobranza #1`).
 
 ---
 
@@ -677,7 +679,7 @@ Cada commit sigue la receta de la guía de la fase legacy (§4).
 | 5 | `tareas-programadas #4` | Rutas de consulta y ejecución manual |
 | 6 | `mensajeria-cliente #3` | Cola de comunicaciones, envío en la ventana, migración 3 |
 | 7 | `zona-facturacion`, `cliente` | Modo de corte, exclusión, historial de estado y comunicaciones del cliente, migración 4 |
-| 8 | `cobranza #1` | Dominio, evaluación, avisos, lotes simulados y de solo lista, migración 5 |
+| 8 | `cobranza #1` | ✅ Dominio, evaluación, avisos, lotes simulados y de solo lista, migración 5 (antes, `zona-facturacion #5`: un mes en `SOLO_LISTA`) |
 | 9 | `cobranza #2` | Ejecución del corte, aprobación, exclusión, reintento y reanudación |
 | 10 | `cobranza #3` | Reconciliación, evento y mensaje de reactivación |
 | 11 | `ciclo-facturacion #1…` | Reemplaza `src/zona-facturacion-cron` de una vez (C24): generación por fachadas, avisos por la cola, días 29–31, `enviarAvisoPago` leído, paridad comprobada en local sin enviar; se borra el legacy |

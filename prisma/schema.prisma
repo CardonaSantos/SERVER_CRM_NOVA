@@ -542,6 +542,8 @@ model FacturacionZona {
   modoCorteDesde                DateTime?
   clientes                      ClienteInternet[]
   facturas                      FacturaInternet[]
+  casosMora                     CasoMora[]
+  lotesCorte                    LoteCorte[]
   empresa                       Empresa           @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 }
 
@@ -729,6 +731,8 @@ model ClienteInternet {
   excluidoCortePorId     Int?
   excluidoCorteEn        DateTime?
   comunicaciones         ComunicacionCliente[]
+  casosMora              CasoMora[]
+  renglonesCorte         RenglonCorte[]
 
   @@index([empresaId, isEliminado])
   @@index([empresaId, estadoCliente])
@@ -4151,6 +4155,8 @@ model ComunicacionCliente {
   creadoEn            DateTime                  @default(now())
   actualizadoEn       DateTime                  @updatedAt
   cliente             ClienteInternet           @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  casoMora            CasoMora?                 @relation(fields: [casoMoraId], references: [id], onDelete: Restrict)
+  renglonCorte        RenglonCorte?             @relation(fields: [renglonCorteId], references: [id], onDelete: Restrict)
 
   @@index([estado, programadaPara])
   @@index([clienteId, creadoEn])
@@ -4258,4 +4264,193 @@ model FotoMensualCartera {
   deudaDesinstalados      Float
 
   creadoEn DateTime @default(now())
+}
+
+/// ======================================================================
+/// Cobranza: casos de mora, lotes de corte y su bitácora (guía de cobranza §7.5)
+/// ======================================================================
+
+enum EstadoCasoMora {
+  ABIERTO
+  EN_COLA
+  SUSPENDIDO
+  RESUELTO
+  CANCELADO
+}
+
+enum EstadoAvisoMora {
+  PENDIENTE
+  ENVIADO
+  NO_ENTREGABLE
+  OMITIDO_SIMULACION
+}
+
+enum MotivoCierreCasoMora {
+  PAGO
+  REACTIVADO
+  CLIENTE_NO_ELEGIBLE
+  EXCLUIDO_MANUAL
+  CANCELADO_MANUAL
+  CAMBIO_MODO_ZONA
+}
+
+enum OrigenLoteCorte {
+  CRON
+  MANUAL
+}
+
+enum ModoLoteCorte {
+  SIMULACION
+  REAL
+}
+
+enum EstadoLoteCorte {
+  PENDIENTE_APROBACION
+  APROBADO
+  EN_EJECUCION
+  COMPLETADO
+  COMPLETADO_CON_PENDIENTES
+  CANCELADO
+}
+
+enum EstadoRenglonCorte {
+  PENDIENTE
+  EN_PROCESO
+  SUSPENDIDO
+  FALLIDO
+  BLOQUEADO_ROUTER
+  EXCLUIDO
+  OMITIDO_PAGADO
+  OMITIDO_NO_APLICA
+  SIN_CUENTA_PPPOE
+  SIMULADO
+}
+
+enum TipoEventoLoteCorte {
+  CREADO
+  APROBADO
+  CANCELADO
+  EJECUCION_INICIADA
+  EJECUCION_TERMINADA
+  RENGLON_EXCLUIDO
+  RENGLON_REINTENTADO
+}
+
+/// Seguimiento de un cliente desde que cae en mora hasta que se resuelve.
+/// Un solo caso abierto (ABIERTO, EN_COLA, SUSPENDIDO) por cliente: índice
+/// único parcial en la migración.
+model CasoMora {
+  id                   Int                   @id @default(autoincrement())
+  clienteId            Int
+  facturacionZonaId    Int
+  estado               EstadoCasoMora        @default(ABIERTO)
+  /// Al abrir el caso.
+  facturasVencidas     Int
+  montoVencido         Decimal               @db.Decimal(12, 2)
+  /// Sin llave: una factura eliminada se borra de su tabla.
+  facturaMasAntiguaId  Int?
+  /// Congelados al abrir: un cambio de la zona no altera un caso en curso.
+  umbralAplicado       Int
+  diasGraciaAplicados  Int
+  estadoAviso          EstadoAvisoMora       @default(PENDIENTE)
+  avisoEnviadoEn       DateTime?
+  avisoPrimerIntentoEn DateTime?
+  /// Primer día (Guatemala) en que puede entrar a un lote de corte.
+  cortarDesde          DateTime?             @db.Date
+  suspendidoEn         DateTime?
+  cerradoEn            DateTime?
+  motivoCierre         MotivoCierreCasoMora?
+  cerradoPorId         Int?
+  comentarioCierre     String?
+  creadoEn             DateTime              @default(now())
+  actualizadoEn        DateTime              @updatedAt
+  cliente              ClienteInternet       @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  facturacionZona      FacturacionZona       @relation(fields: [facturacionZonaId], references: [id], onDelete: Restrict)
+  renglones            RenglonCorte[]
+  comunicaciones       ComunicacionCliente[]
+
+  @@index([facturacionZonaId, estado])
+  @@index([clienteId, creadoEn])
+  @@index([estado, creadoEn])
+}
+
+/// Lista de clientes a cortar en una zona y fecha. Un lote CRON por zona y
+/// fecha: índice único parcial en la migración. Los totales salen de los
+/// renglones al leer.
+model LoteCorte {
+  id                   Int               @id @default(autoincrement())
+  facturacionZonaId    Int
+  fechaOperativa       DateTime          @db.Date
+  origen               OrigenLoteCorte
+  modo                 ModoLoteCorte
+  estado               EstadoLoteCorte
+  creadoPorId          Int?
+  aprobadoPorId        Int?
+  aprobadoEn           DateTime?
+  ejecutadoPorId       Int?
+  ejecucionIniciadaEn  DateTime?
+  ejecucionTerminadaEn DateTime?
+  canceladoPorId       Int?
+  canceladoEn          DateTime?
+  motivoCancelacion    String?
+  creadoEn             DateTime          @default(now())
+  actualizadoEn        DateTime          @updatedAt
+  facturacionZona      FacturacionZona   @relation(fields: [facturacionZonaId], references: [id], onDelete: Restrict)
+  renglones            RenglonCorte[]
+  eventos              LoteCorteEvento[]
+
+  @@index([facturacionZonaId, fechaOperativa])
+  @@index([estado, fechaOperativa])
+}
+
+/// Un cliente dentro de un lote. Un solo renglón activo (PENDIENTE,
+/// EN_PROCESO, FALLIDO, BLOQUEADO_ROUTER) por caso: índice único parcial.
+model RenglonCorte {
+  id               Int                   @id @default(autoincrement())
+  loteCorteId      Int
+  casoMoraId       Int
+  clienteId        Int
+  /// Copia de la cuenta vigente al armar el lote (sin llaves: otro módulo).
+  accesoInternetId Int?
+  cuentaPppoeId    Int?
+  mikrotikRouterId Int?
+  estado           EstadoRenglonCorte
+  facturasVencidas Int
+  montoVencido     Decimal               @db.Decimal(12, 2)
+  /// El aviso de mora no se pudo entregar (C5).
+  sinAviso         Boolean               @default(false)
+  intentos         Int                   @default(0)
+  pppoeOperacionId Int?
+  errorCodigo      String?
+  /// Texto seguro para la pantalla; nunca salida del router.
+  errorMensaje     String?
+  excluidoPorId    Int?
+  excluidoEn       DateTime?
+  motivoExclusion  String?
+  creadoEn         DateTime              @default(now())
+  actualizadoEn    DateTime              @updatedAt
+  lote             LoteCorte             @relation(fields: [loteCorteId], references: [id], onDelete: Restrict)
+  caso             CasoMora              @relation(fields: [casoMoraId], references: [id], onDelete: Restrict)
+  cliente          ClienteInternet       @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  comunicaciones   ComunicacionCliente[]
+
+  @@index([loteCorteId, estado])
+  @@index([casoMoraId])
+  @@index([clienteId])
+}
+
+/// Bitácora del lote: solo se agregan filas.
+model LoteCorteEvento {
+  id             Int                 @id @default(autoincrement())
+  loteCorteId    Int
+  tipo           TipoEventoLoteCorte
+  renglonCorteId Int?
+  /// Quien lo hizo; null si fue la jornada.
+  usuarioId      Int?
+  /// Conteos o motivo; nunca datos personales.
+  detalle        Json?
+  creadoEn       DateTime            @default(now())
+  lote           LoteCorte           @relation(fields: [loteCorteId], references: [id], onDelete: Restrict)
+
+  @@index([loteCorteId, creadoEn])
 }

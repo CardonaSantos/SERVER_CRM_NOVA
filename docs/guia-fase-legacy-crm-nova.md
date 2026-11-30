@@ -30,7 +30,7 @@
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
 | Verificación | build verde · lint 60 (partió de 429) · Jest 1506/1506 en 192 suites |
-| Migraciones por aplicar en producción | **16** (§10.2) |
+| Migraciones por aplicar en producción | **18** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
 **Siguiente paso:** seguir el plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10 desde el
@@ -771,7 +771,7 @@ momento.
 
 El detalle de la etapa auth está en §6 de `guia-post-auth-refactor-hexagonal-crm-nova.md`.
 
-### 10.2 Migraciones pendientes (16)
+### 10.2 Migraciones pendientes (18)
 
 Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indicado.
 
@@ -793,6 +793,8 @@ Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indi
 | `20261130010000_foto_mensual_y_limpieza` | Tabla `FotoMensualCartera` (foto de la cartera al cerrar cada mes) e índice por fecha en `IntentoAutenticacion` para la limpieza |
 | `20261130020000_comunicacion_cliente` | Tabla `ComunicacionCliente` (cola de comunicaciones automáticas a clientes) y sus dos enums |
 | `20261130030000_modo_corte_y_exclusion` | Enum `ModoCorteZona`; cinco columnas de corte en `FacturacionZona` (todas las zonas quedan en `DESACTIVADO`); cuatro de exclusión del corte en `ClienteInternet`; dos valores nuevos en `TipoCambioEstadoCliente` (`ADD VALUE`, requiere PostgreSQL 12 o más) |
+| `20261130040000_modo_corte_desde` | Columna opcional `FacturacionZona.modoCorteDesde` (desde cuándo la zona está en su modo de corte) |
+| `20261130050000_cobranza_casos_y_lotes` | Tablas `CasoMora`, `LoteCorte`, `RenglonCorte` y `LoteCorteEvento` con sus 8 enums; tres índices únicos parciales (un caso abierto por cliente, un lote de la jornada por zona y día, un renglón activo por caso) y las llaves de `ComunicacionCliente.casoMoraId` y `renglonCorteId` (columnas vacías hasta ahora) |
 
 `prisma/departamentos-municipios.sql` es solo para instalaciones nuevas.
 
