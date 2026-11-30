@@ -92,6 +92,7 @@ describe('corte por mora', () => {
   const zonas = {
     verificarAsignable: async () => undefined,
     listarConfiguracionesCorte: async () => [zona(modoActual)],
+    listarCiclosFacturacion: async () => [],
   } as ZonaFacturacionFacadePort;
 
   const cortar = () =>

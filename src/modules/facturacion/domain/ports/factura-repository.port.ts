@@ -28,6 +28,12 @@ export interface FacturaRepositoryPort {
   /** Cuáles de esos periodos ya tiene el cliente, en cualquier zona. */
   periodosEmitidos(clienteId: number, periodos: string[]): Promise<string[]>;
 
+  /** La factura del cliente para ese periodo, en cualquier zona. */
+  delPeriodo(clienteId: number, periodo: string): Promise<FacturaEntity | null>;
+
+  /** true si el cliente tiene pagada una factura de un periodo posterior. */
+  tienePagadaPosterior(clienteId: number, periodo: string): Promise<boolean>;
+
   /** Facturas del cliente que todavía se deben. */
   contarPendientes(clienteId: number): Promise<number>;
 }

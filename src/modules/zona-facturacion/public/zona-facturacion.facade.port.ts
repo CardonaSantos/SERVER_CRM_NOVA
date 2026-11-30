@@ -1,4 +1,7 @@
-import { ConfiguracionCorteZonaReadModel } from './zona-facturacion.types';
+import {
+  CicloFacturacionZonaReadModel,
+  ConfiguracionCorteZonaReadModel,
+} from './zona-facturacion.types';
 
 export const ZONA_FACTURACION = Symbol('ZONA_FACTURACION');
 
@@ -16,4 +19,7 @@ export interface ZonaFacturacionFacadePort {
    * configuración: facturas vencidas, días de gracia y reintentos.
    */
   listarConfiguracionesCorte(): Promise<ConfiguracionCorteZonaReadModel[]>;
+
+  /** Días de generación, pago y avisos, e interruptores, de las zonas activas. */
+  listarCiclosFacturacion(): Promise<CicloFacturacionZonaReadModel[]>;
 }

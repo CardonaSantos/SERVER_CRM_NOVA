@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { ZonaFacturacionFacade } from './application/facade/zona-facturacion.facade';
 import { ConfigurarCorteZonaFacturacionUseCase } from './application/use-cases/configurar-corte-zona-facturacion.use-case';
+import { ListarCiclosFacturacionUseCase } from './application/use-cases/listar-ciclos-facturacion.use-case';
 import { ListarConfiguracionesCorteUseCase } from './application/use-cases/listar-configuraciones-corte.use-case';
 import { ActualizarZonaFacturacionUseCase } from './application/use-cases/actualizar-zona-facturacion.use-case';
 import { CrearZonaFacturacionUseCase } from './application/use-cases/crear-zona-facturacion.use-case';
@@ -36,6 +37,7 @@ import { ZONA_FACTURACION } from './public/zona-facturacion.facade.port';
     VerificarZonaFacturacionAsignableUseCase,
     ConfigurarCorteZonaFacturacionUseCase,
     ListarConfiguracionesCorteUseCase,
+    ListarCiclosFacturacionUseCase,
     // Fachada
     ZonaFacturacionFacade,
     { provide: ZONA_FACTURACION, useExisting: ZonaFacturacionFacade },

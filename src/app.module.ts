@@ -51,6 +51,7 @@ import { RealTimeLocationModule } from './modules/real-time-location/real-time-l
 import { UsuarioModule } from './modules/usuario/usuario.module';
 import { TareasProgramadasModule } from './modules/tareas-programadas/tareas-programadas.module';
 import { CobranzaModule } from './modules/cobranza/cobranza.module';
+import { CicloFacturacionModule } from './modules/ciclo-facturacion/ciclo-facturacion.module';
 
 @Module({
   imports: [
@@ -96,6 +97,7 @@ import { CobranzaModule } from './modules/cobranza/cobranza.module';
     NotificacionModule,
     MensajeriaClienteModule,
     CobranzaModule,
+    CicloFacturacionModule,
     CreditoModule,
     CuotasPagoModule,
     GenerateReportsModule,

@@ -60,6 +60,7 @@ describe('alta y edición de clientes', () => {
           : Promise.resolve();
       },
       listarConfiguracionesCorte: () => Promise.resolve([]),
+      listarCiclosFacturacion: () => Promise.resolve([]),
     };
     verificaciones = [];
     ubicacionesVerificadas = [];
@@ -115,6 +116,7 @@ describe('alta y edición de clientes', () => {
             Promise.resolve({
               estadoCobranza: EstadoCobranzaCliente.PAGO_PENDIENTE,
             }),
+          emitirFacturaCiclo: () => Promise.reject(new Error('no se usa')),
         },
         contratos,
         unidad,
@@ -220,6 +222,7 @@ describe('alta y edición de clientes', () => {
     it('si la factura falla, el alta falla', async () => {
       const factura = {
         generarPrimeraFactura: () => Promise.reject(new Error('zona caída')),
+        emitirFacturaCiclo: () => Promise.reject(new Error('no se usa')),
       };
 
       await expect(crear(factura).execute(input)).rejects.toThrow('zona caída');

@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaTransaccional } from 'src/common/transaccion/prisma-transaccional.service';
 import { FacturaEntity } from '../../domain/entities/factura.entity';
-import { ESTADOS_CON_DEUDA } from '../../domain/enums/estado-factura.enum';
+import {
+  ESTADOS_CON_DEUDA,
+  EstadoFactura,
+} from '../../domain/enums/estado-factura.enum';
 import {
   FacturaDuplicadaError,
   FacturaModificadaError,
@@ -100,6 +103,35 @@ export class FacturaPrismaRepository implements FacturaRepositoryPort {
     });
 
     return records.map((record) => record.periodo);
+  }
+
+  async delPeriodo(
+    clienteId: number,
+    periodo: string,
+  ): Promise<FacturaEntity | null> {
+    const record = await this.db.facturaInternet.findFirst({
+      where: { clienteId, periodo },
+      include: CON_PAGOS,
+      orderBy: { id: 'asc' },
+    });
+
+    return record ? FacturaPrismaMapper.toDomain(record) : null;
+  }
+
+  async tienePagadaPosterior(
+    clienteId: number,
+    periodo: string,
+  ): Promise<boolean> {
+    const record = await this.db.facturaInternet.findFirst({
+      where: {
+        clienteId,
+        periodo: { gt: periodo },
+        estadoFacturaInternet: FacturaPrismaMapper.estado(EstadoFactura.PAGADA),
+      },
+      select: { id: true },
+    });
+
+    return record !== null;
   }
 
   contarPendientes(clienteId: number): Promise<number> {

@@ -131,6 +131,23 @@ export class BaseFacturacionFake {
           )
           .map((f) => f.periodo),
       ),
+    delPeriodo: (clienteId, periodo) => {
+      const fila = [...this.facturas.values()].find(
+        (f) => f.clienteId === clienteId && f.periodo === periodo,
+      );
+      return Promise.resolve(
+        fila ? FacturaEntity.hydrate({ ...fila }, []) : null,
+      );
+    },
+    tienePagadaPosterior: (clienteId, periodo) =>
+      Promise.resolve(
+        [...this.facturas.values()].some(
+          (f) =>
+            f.clienteId === clienteId &&
+            f.periodo > periodo &&
+            f.estado === EstadoFactura.PAGADA,
+        ),
+      ),
     contarPendientes: (clienteId) =>
       Promise.resolve(
         [...this.facturas.values()].filter(

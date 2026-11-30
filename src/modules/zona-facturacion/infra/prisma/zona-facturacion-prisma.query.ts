@@ -12,6 +12,7 @@ import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
 import { OrdenZonaFacturacion } from '../../domain/enums/orden-zona-facturacion.enum';
 import { ZonaFacturacionQueryPort } from '../../domain/ports/zona-facturacion-query.port';
 import {
+  CicloFacturacionZonaReadModel,
   ConfiguracionCorteZonaReadModel,
   ZonaFacturacionFiltros,
   ZonaFacturacionListItem,
@@ -114,6 +115,40 @@ export class ZonaFacturacionPrismaQuery implements ZonaFacturacionQueryPort {
       facturasVencidasCorte: r.suspenderTrasFacturas!,
       diasGraciaCorte: r.diasGraciaCorte!,
       maxReintentosCorte: r.maxReintentosCorte,
+    }));
+  }
+
+  async findCiclosFacturacion(): Promise<CicloFacturacionZonaReadModel[]> {
+    const records = await this.prisma.facturacionZona.findMany({
+      where: { eliminadoEn: null },
+      select: {
+        id: true,
+        nombre: true,
+        diaGeneracionFactura: true,
+        diaPago: true,
+        diaRecordatorio: true,
+        diaSegundoRecordatorio: true,
+        enviarRecordatorio: true,
+        enviarRecordatorioGeneracion: true,
+        enviarRecordatorio1: true,
+        enviarRecordatorio2: true,
+        enviarAvisoPago: true,
+      },
+      orderBy: { id: 'asc' },
+    });
+
+    return records.map((r) => ({
+      zonaId: r.id,
+      nombre: r.nombre,
+      diaGeneracion: r.diaGeneracionFactura,
+      diaPago: r.diaPago,
+      diaRecordatorio1: r.diaRecordatorio,
+      diaRecordatorio2: r.diaSegundoRecordatorio,
+      enviarRecordatorio: r.enviarRecordatorio,
+      enviarAvisoGeneracion: r.enviarRecordatorioGeneracion,
+      enviarRecordatorio1: r.enviarRecordatorio1,
+      enviarRecordatorio2: r.enviarRecordatorio2,
+      enviarAvisoPago: r.enviarAvisoPago,
     }));
   }
 

@@ -1,5 +1,6 @@
 import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
 import {
+  CicloFacturacionZonaReadModel,
   ConfiguracionCorteZonaReadModel,
   ZonaFacturacionFiltros,
   ZonaFacturacionListItem,
@@ -23,4 +24,7 @@ export interface ZonaFacturacionQueryPort {
    * vencidas y gracia configuradas, por id.
    */
   findConfiguracionesCorte(): Promise<ConfiguracionCorteZonaReadModel[]>;
+
+  /** Días e interruptores de facturación de todas las zonas activas, por id. */
+  findCiclosFacturacion(): Promise<CicloFacturacionZonaReadModel[]>;
 }

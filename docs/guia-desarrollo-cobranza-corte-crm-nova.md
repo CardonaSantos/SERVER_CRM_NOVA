@@ -684,7 +684,7 @@ Cada commit sigue la receta de la guía de la fase legacy (§4).
 | 8 | `cobranza #1` | ✅ Dominio, evaluación, avisos, lotes simulados y de solo lista, migración 5 (antes, `zona-facturacion #5`: un mes en `SOLO_LISTA`) |
 | 9 | `cobranza #2` | ✅ Ejecución del corte (etapas `LIBERAR_LOTES_CORTE` orden 20 y `EJECUTAR_CORTE` orden 50), aprobación, cancelación, exclusión, reintento y reanudación |
 | 10 | `cobranza #3` | ✅ Reconciliación (etapa `RECONCILIAR_SUSPENDIDOS` orden 5), evento y mensaje de reactivación, logs del ejecutor de suspensión |
-| 11 | `ciclo-facturacion #1…` | Reemplaza `src/zona-facturacion-cron` de una vez (C24): generación por fachadas, avisos por la cola, días 29–31, `enviarAvisoPago` leído, paridad comprobada en local sin enviar; se borra el legacy |
+| 11 | `ciclo-facturacion #1…` | 🟡 `#1`: módulo `ciclo-facturacion` con la etapa `GENERAR_FACTURAS` (fachada `FACTURACION.emitirFacturaCiclo`, ciclos por `ZONA_FACTURACION.listarCiclosFacturacion`, días 29–31, ponerse al día hasta el día de pago, aviso de generación por la cola dentro de la misma etapa, un resumen por etapa a la oficina). Falta: recordatorios y día de pago por la cola, retiro del legacy. Reemplaza `src/zona-facturacion-cron` de una vez (C24): generación por fachadas, avisos por la cola, días 29–31, `enviarAvisoPago` leído, paridad comprobada en local sin enviar; se borra el legacy |
 
 ### 10.1 Salida a producción
 

@@ -36,3 +36,22 @@ export type ConfiguracionCorteZonaReadModel = {
   diasGraciaCorte: number;
   maxReintentosCorte: number;
 };
+
+/**
+ * Días e interruptores con los que la jornada factura y avisa a una zona
+ * (`ciclo-facturacion`). Un día `null` es un aviso sin configurar.
+ */
+export type CicloFacturacionZonaReadModel = {
+  zonaId: number;
+  nombre: string;
+  diaGeneracion: number;
+  diaPago: number;
+  diaRecordatorio1: number | null;
+  diaRecordatorio2: number | null;
+  /** Interruptor general de avisos de la zona. */
+  enviarRecordatorio: boolean;
+  enviarAvisoGeneracion: boolean;
+  enviarRecordatorio1: boolean;
+  enviarRecordatorio2: boolean;
+  enviarAvisoPago: boolean;
+};

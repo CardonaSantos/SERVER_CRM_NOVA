@@ -12,6 +12,7 @@ import { EliminarFacturaUseCase } from './application/use-cases/eliminar-factura
 import { EliminarPagoUseCase } from './application/use-cases/eliminar-pago.use-case';
 import { GenerarFacturaUseCase } from './application/use-cases/generar-factura.use-case';
 import { GenerarFacturasUseCase } from './application/use-cases/generar-facturas.use-case';
+import { EmitirFacturaCicloUseCase } from './application/use-cases/emitir-factura-ciclo.use-case';
 import { GenerarPrimeraFacturaUseCase } from './application/use-cases/generar-primera-factura.use-case';
 import { ListarFacturasEliminadasUseCase } from './application/use-cases/listar-facturas-eliminadas.use-case';
 import { ListarFacturasUseCase } from './application/use-cases/listar-facturas.use-case';
@@ -49,6 +50,7 @@ import { FACTURACION } from './public/facturacion.facade.port';
     GenerarFacturaUseCase,
     GenerarFacturasUseCase,
     GenerarPrimeraFacturaUseCase,
+    EmitirFacturaCicloUseCase,
     EditarFacturaUseCase,
     EliminarFacturaUseCase,
     ListarFacturasUseCase,

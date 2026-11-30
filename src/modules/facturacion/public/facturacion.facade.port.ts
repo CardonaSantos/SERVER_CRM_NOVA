@@ -1,7 +1,19 @@
 import { EstadoCobranzaCliente } from '../../cliente-cobranza/public/cliente-cobranza.facade.port';
+import {
+  EmitirFacturaCicloInput,
+  EmitirFacturaCicloResult,
+  FacturaDelCiclo,
+  ResultadoEmisionCiclo,
+} from '../application/use-cases/emitir-factura-ciclo.use-case';
 import { GenerarPrimeraFacturaInput } from '../application/use-cases/generar-primera-factura.use-case';
 
-export type { GenerarPrimeraFacturaInput };
+export type {
+  EmitirFacturaCicloInput,
+  EmitirFacturaCicloResult,
+  FacturaDelCiclo,
+  GenerarPrimeraFacturaInput,
+  ResultadoEmisionCiclo,
+};
 
 export const FACTURACION = Symbol('FACTURACION');
 
@@ -14,4 +26,14 @@ export interface FacturacionFacadePort {
   generarPrimeraFactura(
     input: GenerarPrimeraFacturaInput,
   ): Promise<{ estadoCobranza: EstadoCobranzaCliente }>;
+
+  /**
+   * Factura del periodo que genera la jornada para un cliente de la zona, con
+   * el cálculo de siempre, y su cobranza recalculada (unidad de trabajo
+   * propia). No lanza si el cliente ya no se puede facturar, ya tiene la
+   * factura o pagó por adelantado: lo dice el resultado.
+   */
+  emitirFacturaCiclo(
+    input: EmitirFacturaCicloInput,
+  ): Promise<EmitirFacturaCicloResult>;
 }
