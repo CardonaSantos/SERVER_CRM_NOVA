@@ -30,7 +30,7 @@
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
 | Verificación | build verde · lint 60 (partió de 429) · Jest 1436/1436 en 186 suites |
-| Migraciones por aplicar en producción | **15** (§10.2) |
+| Migraciones por aplicar en producción | **16** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
 **Siguiente paso:** seguir el plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10 desde el
@@ -766,7 +766,7 @@ momento.
 
 El detalle de la etapa auth está en §6 de `guia-post-auth-refactor-hexagonal-crm-nova.md`.
 
-### 10.2 Migraciones pendientes (15)
+### 10.2 Migraciones pendientes (16)
 
 Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indicado.
 
@@ -787,6 +787,7 @@ Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indi
 | `20261130000000_tareas_programadas_ejecucion` | Tabla `TareaProgramadaEjecucion` (registro y candado de tareas programadas) y sus dos enums |
 | `20261130010000_foto_mensual_y_limpieza` | Tabla `FotoMensualCartera` (foto de la cartera al cerrar cada mes) e índice por fecha en `IntentoAutenticacion` para la limpieza |
 | `20261130020000_comunicacion_cliente` | Tabla `ComunicacionCliente` (cola de comunicaciones automáticas a clientes) y sus dos enums |
+| `20261130030000_modo_corte_y_exclusion` | Enum `ModoCorteZona`; cinco columnas de corte en `FacturacionZona` (todas las zonas quedan en `DESACTIVADO`); cuatro de exclusión del corte en `ClienteInternet`; dos valores nuevos en `TipoCambioEstadoCliente` (`ADD VALUE`, requiere PostgreSQL 12 o más) |
 
 `prisma/departamentos-municipios.sql` es solo para instalaciones nuevas.
 

@@ -529,6 +529,15 @@ model FacturacionZona {
   /// Borrado lógico: la zona no se borra nunca de la base.
   eliminadoEn                   DateTime?
   eliminadoPorId                Int?
+  /// Días de gracia entre el aviso de mora y el corte. Reemplaza a diaCorte,
+  /// que se capturó como día del mes y se conserva solo como dato anterior.
+  diasGraciaCorte               Int?
+  /// Hasta dónde llega la cobranza automática en la zona.
+  modoCorte                     ModoCorteZona     @default(DESACTIVADO)
+  maxReintentosCorte            Int               @default(3)
+  /// Última vez que se cambió la configuración de corte, y quién.
+  corteConfiguradoPorId         Int?
+  corteConfiguradoEn            DateTime?
   clientes                      ClienteInternet[]
   facturas                      FacturaInternet[]
   empresa                       Empresa           @relation(fields: [empresaId], references: [id], onDelete: Cascade)
@@ -711,7 +720,13 @@ model ClienteInternet {
 
   conformidadesTicket TicketConformidad[]
   enviosCampania      EnvioCampaniaMensaje[]
-  comunicaciones      ComunicacionCliente[]
+
+  // Exclusión del corte automático por mora
+  excluirCorteAutomatico Boolean               @default(false)
+  motivoExclusionCorte   String?
+  excluidoCortePorId     Int?
+  excluidoCorteEn        DateTime?
+  comunicaciones         ComunicacionCliente[]
 
   @@index([empresaId, isEliminado])
   @@index([empresaId, estadoCliente])
@@ -3457,6 +3472,15 @@ enum TipoCambioEstadoCliente {
   WHATSAPP_ACTIVADO
   WHATSAPP_DESACTIVADO
   OTRO
+  EXCLUSION_CORTE
+  FIN_EXCLUSION_CORTE
+}
+
+enum ModoCorteZona {
+  DESACTIVADO
+  SOLO_LISTA
+  CON_APROBACION
+  AUTOMATICO
 }
 
 // ============================================================

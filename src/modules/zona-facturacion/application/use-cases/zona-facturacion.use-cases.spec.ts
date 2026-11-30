@@ -12,6 +12,9 @@ import { ActualizarZonaFacturacionUseCase } from './actualizar-zona-facturacion.
 import { CrearZonaFacturacionUseCase } from './crear-zona-facturacion.use-case';
 import { EliminarZonaFacturacionUseCase } from './eliminar-zona-facturacion.use-case';
 import { VerificarZonaFacturacionAsignableUseCase } from './verificar-zona-facturacion-asignable.use-case';
+import { ConfigurarCorteZonaFacturacionUseCase } from './configurar-corte-zona-facturacion.use-case';
+import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
+import { ZonaFacturacionModoCorteNoPermitidoError } from '../../domain/errors/zona-facturacion.errors';
 
 const AHORA = new Date('2026-11-26T18:00:00Z');
 
@@ -60,6 +63,52 @@ describe('Casos de uso de zonas de facturación', () => {
       await expect(
         caso().execute({ zonaId: id, cambios: { diaPago: 2 } }),
       ).rejects.toThrow(ZonaFacturacionEliminadaError);
+    });
+  });
+
+  describe('configurar el corte', () => {
+    const caso = (plantillasCorteConfiguradas = true) =>
+      new ConfigurarCorteZonaFacturacionUseCase(
+        zonas,
+        { plantillasCorteConfiguradas },
+        reloj,
+      );
+
+    it('guarda el modo y quién lo cambió, sin tocar el resto', async () => {
+      const id = zonas.sembrar();
+
+      const zona = await caso().execute({
+        zonaId: id,
+        usuarioId: 7,
+        cambios: { modoCorte: ModoCorteZona.SOLO_LISTA },
+      });
+
+      expect(zona.modoCorte).toBe(ModoCorteZona.SOLO_LISTA);
+      expect(zonas.filas.get(id)).toMatchObject({
+        nombre: DATOS_ZONA.nombre,
+        modoCorte: ModoCorteZona.SOLO_LISTA,
+        corteConfiguradoPorId: 7,
+        corteConfiguradoEn: AHORA,
+      });
+    });
+
+    it('sin plantillas configuradas no pasa a con aprobación', async () => {
+      const id = zonas.sembrar({ modoCorte: ModoCorteZona.SOLO_LISTA });
+
+      await expect(
+        caso(false).execute({
+          zonaId: id,
+          usuarioId: 7,
+          cambios: { modoCorte: ModoCorteZona.CON_APROBACION },
+        }),
+      ).rejects.toThrow(ZonaFacturacionModoCorteNoPermitidoError);
+      expect(zonas.filas.get(id)!.modoCorte).toBe(ModoCorteZona.SOLO_LISTA);
+    });
+
+    it('rechaza una zona inexistente', async () => {
+      await expect(
+        caso().execute({ zonaId: 99, usuarioId: 7, cambios: {} }),
+      ).rejects.toThrow(ZonaFacturacionNoEncontradaError);
     });
   });
 

@@ -22,6 +22,12 @@ export interface ZonaFacturacionRepositoryPort {
    */
   update(entity: ZonaFacturacionEntity): Promise<ZonaFacturacionEntity>;
 
+  /**
+   * Guarda solo la configuración de corte de una zona activa.
+   * @throws ZonaFacturacionModificadaError si ya no está activa.
+   */
+  guardarCorte(entity: ZonaFacturacionEntity): Promise<void>;
+
   contarUso(id: number): Promise<UsoZonaFacturacion>;
 
   /**

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from 'src/prisma/prisma.module';
 import { ZonaFacturacionFacade } from './application/facade/zona-facturacion.facade';
+import { ConfigurarCorteZonaFacturacionUseCase } from './application/use-cases/configurar-corte-zona-facturacion.use-case';
+import { ListarConfiguracionesCorteUseCase } from './application/use-cases/listar-configuraciones-corte.use-case';
 import { ActualizarZonaFacturacionUseCase } from './application/use-cases/actualizar-zona-facturacion.use-case';
 import { CrearZonaFacturacionUseCase } from './application/use-cases/crear-zona-facturacion.use-case';
 import { EliminarZonaFacturacionUseCase } from './application/use-cases/eliminar-zona-facturacion.use-case';
@@ -9,13 +11,15 @@ import { ListarZonasFacturacionUseCase } from './application/use-cases/listar-zo
 import { VerificarZonaFacturacionAsignableUseCase } from './application/use-cases/verificar-zona-facturacion-asignable.use-case';
 import { ZONA_FACTURACION_QUERY } from './domain/ports/zona-facturacion-query.port';
 import { ZONA_FACTURACION_REPOSITORY } from './domain/ports/zona-facturacion-repository.port';
+import { zonaFacturacionConfigProvider } from './infra/config/zona-facturacion-config.provider';
 import { ZonaFacturacionPrismaQuery } from './infra/prisma/zona-facturacion-prisma.query';
 import { ZonaFacturacionPrismaRepository } from './infra/prisma/zona-facturacion-prisma.repository';
 import { ZonaFacturacionController } from './presentation/http/zona-facturacion.controller';
 import { ZONA_FACTURACION } from './public/zona-facturacion.facade.port';
 
 /**
- * Zonas de facturación: días del ciclo y avisos de cada grupo de clientes.
+ * Zonas de facturación: días del ciclo, avisos y configuración del corte por
+ * mora de cada grupo de clientes.
  *
  * API pública (`public/`): la fachada `ZONA_FACTURACION`.
  */
@@ -30,6 +34,8 @@ import { ZONA_FACTURACION } from './public/zona-facturacion.facade.port';
     ListarZonasFacturacionUseCase,
     ListarOpcionesZonaFacturacionUseCase,
     VerificarZonaFacturacionAsignableUseCase,
+    ConfigurarCorteZonaFacturacionUseCase,
+    ListarConfiguracionesCorteUseCase,
     // Fachada
     ZonaFacturacionFacade,
     { provide: ZONA_FACTURACION, useExisting: ZonaFacturacionFacade },
@@ -39,6 +45,7 @@ import { ZONA_FACTURACION } from './public/zona-facturacion.facade.port';
       useClass: ZonaFacturacionPrismaRepository,
     },
     { provide: ZONA_FACTURACION_QUERY, useClass: ZonaFacturacionPrismaQuery },
+    zonaFacturacionConfigProvider,
   ],
   exports: [ZONA_FACTURACION],
 })

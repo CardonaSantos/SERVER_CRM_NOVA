@@ -49,7 +49,7 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C13** | En producción corre **una sola instancia**. Igual se diseña seguro para varias |
 | **C14** | Las **plantillas de Meta** (aviso de mora, suspensión, reactivación) las redacta el negocio. El sistema las toma de configuración y **no permite cortar** si faltan |
 | **C15** | Para la mora se cuentan **solo facturas vencidas** (`fechaPagoEsperada` anterior a hoy) |
-| **C16** | `FacturacionZona.diaCorte` significa **días de gracia**. En el dominio se llama `diasGraciaCorte`; la columna **no** se renombra |
+| **C16** | ``Los días de gracia salen de `FacturacionZona.diaCorte``` → **cambiada el 30-nov-2026**: `diaCorte` se capturó como día del mes (el React lo muestra como "Día X"), así que los días de gracia van en una columna nueva, `diasGraciaCorte` (0–30), y `diaCorte` queda solo como dato anterior (la API ya no lo recibe ni lo devuelve). Cada zona se configura antes de salir de `DESACTIVADO` |
 | **C17** | La cola de trabajo es **Postgres** (cron de Nest + candado + tablas). Sin Redis |
 | **C18** | Salida gradual por zona con `modoCorte`: `DESACTIVADO → SOLO_LISTA → CON_APROBACION → AUTOMATICO`. Cada zona pasa **al menos un ciclo** en `SOLO_LISTA` (28-nov-2026) |
 
@@ -66,6 +66,8 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C25** | Ningún mensaje real en pruebas: la copia local tiene teléfonos reales. Meta es un falso en specs y un doble en pruebas contra la base; los interruptores vienen apagados (§9) |
 | **C26** | El porqué de cada suspensión se ve en la ficha del cliente: ruta de solo lectura del historial de estados (oficina) |
 | **C27** | El servidor manda en el contrato (no hay compatibilidad con el React). Errores, listados y roles según el estándar |
+| **C28** | (30-nov-2026) El corte de una zona (modo, facturas vencidas, gracia, reintentos) se cambia en su propia ruta, solo `ROLES_ADMINISTRACION` y con contraseña. El modo sube un escalón a la vez y baja directo a cualquiera |
+| **C29** | (30-nov-2026) El historial de estados y las comunicaciones del cliente los ven todos los roles menos el técnico (`ROLES_SIN_TECNICO`) |
 
 ---
 
@@ -81,7 +83,7 @@ facturaVencida(f)   = facturaPendiente(f) ∧ f.fechaPagoEsperada < inicioHoyGT
 vencidas(cliente)   = # facturas vencidas del cliente (todas las zonas)
 montoVencido        = Σ saldoPendiente de las vencidas
 umbral(zona)        = zona.suspenderTrasFacturas                   (entero ≥ 1)
-diasGracia(zona)    = zona.diaCorte                                (entero ≥ 0, C16)
+diasGracia(zona)    = zona.diasGraciaCorte                         (entero ≥ 0, C16)
 esMoroso            = vencidas ≥ umbral
 ```
 
@@ -89,14 +91,14 @@ esMoroso            = vencidas ≥ umbral
 
 - `isEliminado = false`, `desinstaladoEn = null`, `estadoCliente = ACTIVO`.
 - Su zona tiene `modoCorte ≠ DESACTIVADO`, `eliminadoEn = null`, y `suspenderTrasFacturas` y
-  `diaCorte` no nulos.
+  `diasGraciaCorte` no nulos.
 - `excluirCorteAutomatico = false`.
 
 Los `SUSPENDIDO` no abren casos: se revisan en la **reconciliación** (§5.4).
 
 ### 3.3 Calendario de un caso (ejemplo)
 
-Zona: `diaPago = 5`, `suspenderTrasFacturas = 2`, `diaCorte = 5`.
+Zona: `diaPago = 5`, `suspenderTrasFacturas = 2`, `diasGraciaCorte = 5`.
 
 | Fecha | Qué pasa |
 |---|---|
@@ -492,10 +494,11 @@ gráfica que la lee es una ruta aparte del `dashboard`.
 enum ModoCorteZona { DESACTIVADO SOLO_LISTA CON_APROBACION AUTOMATICO }
 
 // FacturacionZona
+diasGraciaCorte           Int?                                  // C16
 modoCorte                 ModoCorteZona @default(DESACTIVADO)
 maxReintentosCorte        Int           @default(3)
-modoCorteActualizadoPorId Int?
-modoCorteActualizadoEn    DateTime?
+corteConfiguradoPorId     Int?
+corteConfiguradoEn        DateTime?
 
 // ClienteInternet
 excluirCorteAutomatico Boolean   @default(false)
@@ -623,11 +626,11 @@ Listados con `{ data, meta }` (`page`, `limit`, filtros con nombre de negocio).
 | POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/excluir` | `ROLES_ADMINISTRACION` | — |
 | POST | `/cobranza/lotes-corte/:id/renglones/:renglonId/reintentar` | `ROLES_ADMINISTRACION` | Sí |
 | POST · DELETE | `/internet-customer/:id/exclusion-corte` | `ROLES_ADMINISTRACION` | — |
-| GET | `/internet-customer/:id/comunicaciones` | `ROLES_OFICINA` | — |
-| GET | `/internet-customer/:id/historial-estado` | `ROLES_OFICINA` | — |
+| GET | `/internet-customer/:id/comunicaciones` | `ROLES_SIN_TECNICO` (C29) | — |
+| GET | `/internet-customer/:id/historial-estado` | `ROLES_SIN_TECNICO` (C29) | — |
+| PATCH | `/facturacion-zona/:id/corte` (C28; ✅ `zona-facturacion #4`) | `ROLES_ADMINISTRACION` | Sí |
 
-El modo de corte se cambia en la edición de la zona (`zona-facturacion`), solo
-`ROLES_ADMINISTRACION`. Cada ruta y cada campo nuevo se anota en `cambios-contrato-ui.md`.
+La edición general de la zona ya no recibe el umbral ni el día de corte. Cada ruta y cada campo nuevo se anota en `cambios-contrato-ui.md`.
 
 ### 8.3 Eventos en vivo
 
@@ -647,8 +650,9 @@ El modo de corte se cambia en la edición de la zona (`zona-facturacion`), solo
 | Existentes | — | `GENERACION_FACTURA_PLANTILLA`, `RECORDATORIO_FACTURA_PLANTILLA`, `RECORDATORIO_DIA_PAGO_1_PLANTILLA` y las de WhatsApp y MikroTik |
 
 Reglas:
-- Una zona no pasa a `CON_APROBACION` ni a `AUTOMATICO` sin umbral, gracia y las plantillas de mora y
-  suspensión. Se valida al guardar la zona **y** al ejecutar la etapa.
+- Una zona no sale de `DESACTIVADO` sin umbral y gracia, ni pasa a `CON_APROBACION` o `AUTOMATICO` sin
+  las plantillas de mora y suspensión. Se valida al guardar la zona (✅ `zona-facturacion #4`) **y** al
+  ejecutar la etapa.
 - Nunca se corta a un cliente sin aviso real `ENVIADO` o `NO_ENTREGABLE`.
 - Operaciones PPPoE de cobranza con `origen = COBRANZA_AUTOMATICA`.
 - Logs y resúmenes: solo ids, códigos y conteos. Nada de teléfonos, nombres, usuarios PPPoE, IPs de
@@ -716,7 +720,7 @@ ni a los avisos. Reglas por definir: límite por cliente, quién las registra y 
 |---|---|
 | **Vencida** | Factura pendiente cuya fecha de pago ya pasó (§3.1) |
 | **Umbral** | `suspenderTrasFacturas` de la zona |
-| **Gracia** | `diaCorte` de la zona, en días, desde el aviso de mora |
+| **Gracia** | `diasGraciaCorte` de la zona, en días, desde el aviso de mora |
 | **Caso de mora** | Seguimiento de un cliente desde que cae en mora hasta que se resuelve |
 | **Lote de corte** | Lista de clientes a cortar en una zona y fecha; historial auditado |
 | **Renglón** | Un cliente dentro de un lote |

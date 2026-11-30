@@ -43,3 +43,12 @@ export class ZonaFacturacionModificadaError extends DomainError {
     );
   }
 }
+
+/** El cambio de modo de corte no está permitido o faltan requisitos. */
+export class ZonaFacturacionModoCorteNoPermitidoError extends DomainError {
+  readonly codigo = 'ZONA_FACTURACION_MODO_CORTE_NO_PERMITIDO';
+  readonly tipo = 'CONFLICTO';
+  constructor(mensaje: string) {
+    super(mensaje);
+  }
+}

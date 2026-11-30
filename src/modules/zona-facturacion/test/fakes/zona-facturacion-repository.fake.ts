@@ -1,3 +1,4 @@
+import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
 import { ZonaFacturacionEntity } from '../../domain/entities/zona-facturacion.entity';
 import { ZonaFacturacionModificadaError } from '../../domain/errors/zona-facturacion.errors';
 import {
@@ -16,8 +17,6 @@ export const DATOS_ZONA: CrearZonaFacturacionProps = {
   diaPago: 10,
   diaRecordatorio: 5,
   diaSegundoRecordatorio: 8,
-  diaCorte: 15,
-  suspenderTrasFacturas: 2,
   enviarRecordatorio: true,
   enviarRecordatorioGeneracion: false,
   enviarAvisoPago: false,
@@ -37,8 +36,12 @@ export class ZonaFacturacionRepositoryFake
     const id = cambios.id ?? this.siguienteId++;
     this.filas.set(id, {
       ...DATOS_ZONA,
-      diaCorte: 15,
-      suspenderTrasFacturas: 2,
+      modoCorte: ModoCorteZona.DESACTIVADO,
+      facturasVencidasCorte: 2,
+      diasGraciaCorte: 5,
+      maxReintentosCorte: 3,
+      corteConfiguradoPorId: null,
+      corteConfiguradoEn: null,
       creadoEn: new Date('2026-01-01T00:00:00Z'),
       actualizadoEn: new Date('2026-01-01T00:00:00Z'),
       eliminadoEn: null,
@@ -71,6 +74,10 @@ export class ZonaFacturacionRepositoryFake
     this.filas.set(entity.id!, entity.toPrimitives());
 
     return Promise.resolve(entity);
+  }
+
+  guardarCorte(entity: ZonaFacturacionEntity): Promise<void> {
+    return this.update(entity).then(() => undefined);
   }
 
   contarUso(id: number): Promise<UsoZonaFacturacion> {

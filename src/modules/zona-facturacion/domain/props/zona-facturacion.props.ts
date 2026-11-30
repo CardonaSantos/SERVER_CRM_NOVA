@@ -1,3 +1,5 @@
+import { ModoCorteZona } from '../enums/modo-corte-zona.enum';
+
 /** Lo que se configura de una zona. */
 export type ZonaFacturacionConfiguracion = {
   nombre: string;
@@ -6,10 +8,6 @@ export type ZonaFacturacionConfiguracion = {
   /** `null` solo en registros anteriores; al configurar se exige un día. */
   diaRecordatorio: number | null;
   diaSegundoRecordatorio: number | null;
-  /** Aún no lo usa ningún proceso: queda para la cobranza. */
-  diaCorte: number | null;
-  /** Aún no lo usa ningún proceso: queda para la cobranza. */
-  suspenderTrasFacturas: number | null;
   /** Interruptor general de avisos de la zona. */
   enviarRecordatorio: boolean;
   enviarRecordatorioGeneracion: boolean;
@@ -18,14 +16,31 @@ export type ZonaFacturacionConfiguracion = {
   enviarRecordatorio2: boolean;
 };
 
-export type ZonaFacturacionProps = ZonaFacturacionConfiguracion & {
-  id: number | null;
-  empresaId: number;
-  creadoEn: Date;
-  actualizadoEn: Date;
-  eliminadoEn: Date | null;
-  eliminadoPorId: number | null;
+/**
+ * Cobranza de la zona. Solo la cambia la administración, con su propia
+ * operación. `diaCorte` (día del mes, capturado antes) ya no se usa.
+ */
+export type ConfiguracionCorteZona = {
+  modoCorte: ModoCorteZona;
+  /** Facturas vencidas para entrar en mora (columna `suspenderTrasFacturas`). */
+  facturasVencidasCorte: number | null;
+  /** Días entre el aviso de mora y el corte. */
+  diasGraciaCorte: number | null;
+  /** Intentos de corte por cliente antes de dejarlo para revisión. */
+  maxReintentosCorte: number;
+  corteConfiguradoPorId: number | null;
+  corteConfiguradoEn: Date | null;
 };
+
+export type ZonaFacturacionProps = ZonaFacturacionConfiguracion &
+  ConfiguracionCorteZona & {
+    id: number | null;
+    empresaId: number;
+    creadoEn: Date;
+    actualizadoEn: Date;
+    eliminadoEn: Date | null;
+    eliminadoPorId: number | null;
+  };
 
 export type CrearZonaFacturacionProps = {
   empresaId: number;
@@ -34,8 +49,6 @@ export type CrearZonaFacturacionProps = {
   diaPago: number;
   diaRecordatorio: number;
   diaSegundoRecordatorio: number;
-  diaCorte?: number | null;
-  suspenderTrasFacturas?: number | null;
   enviarRecordatorio: boolean;
   enviarRecordatorioGeneracion: boolean;
   enviarAvisoPago: boolean;
@@ -43,7 +56,18 @@ export type CrearZonaFacturacionProps = {
   enviarRecordatorio2: boolean;
 };
 
-/** Lo que no llega no cambia; `null` borra el día de corte o la suspensión. */
+/** Lo que no llega no cambia. */
 export type ConfigurarZonaFacturacionProps = Partial<
   Omit<CrearZonaFacturacionProps, 'empresaId'>
+>;
+
+/** Lo que no llega no cambia; `null` quita facturas vencidas o gracia. */
+export type CambiosCorteZona = Partial<
+  Pick<
+    ConfiguracionCorteZona,
+    | 'modoCorte'
+    | 'facturasVencidasCorte'
+    | 'diasGraciaCorte'
+    | 'maxReintentosCorte'
+  >
 >;

@@ -59,6 +59,7 @@ describe('alta y edición de clientes', () => {
           ? Promise.reject(new Error('zona eliminada'))
           : Promise.resolve();
       },
+      listarConfiguracionesCorte: () => Promise.resolve([]),
     };
     verificaciones = [];
     ubicacionesVerificadas = [];

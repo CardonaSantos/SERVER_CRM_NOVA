@@ -27,8 +27,6 @@ export class ZonaFacturacionPresenter {
       diaPago: zona.diaPago,
       diaRecordatorio: zona.diaRecordatorio,
       diaSegundoRecordatorio: zona.diaSegundoRecordatorio,
-      diaCorte: zona.diaCorte,
-      suspenderTrasFacturas: zona.suspenderTrasFacturas,
       enviarRecordatorio: zona.enviarRecordatorio,
       enviarRecordatorioGeneracion: zona.enviarRecordatorioGeneracion,
       enviarAvisoPago: zona.enviarAvisoPago,
@@ -36,6 +34,14 @@ export class ZonaFacturacionPresenter {
       enviarRecordatorio2: zona.enviarRecordatorio2,
       creadoEn: zona.creadoEn.toISOString(),
       actualizadoEn: zona.actualizadoEn.toISOString(),
+      corte: {
+        modo: zona.modoCorte,
+        facturasVencidas: zona.facturasVencidasCorte,
+        diasGracia: zona.diasGraciaCorte,
+        maxReintentos: zona.maxReintentosCorte,
+        configuradoEn: zona.corteConfiguradoEn?.toISOString() ?? null,
+        configuradoPorId: zona.corteConfiguradoPorId,
+      },
     };
   }
 

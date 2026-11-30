@@ -1,11 +1,20 @@
-import { FacturacionZona, Prisma } from '@prisma/client';
+import {
+  FacturacionZona,
+  ModoCorteZona as ModoCortePrisma,
+  Prisma,
+} from '@prisma/client';
 import { ZonaFacturacionEntity } from '../../domain/entities/zona-facturacion.entity';
-import { ZonaFacturacionConfiguracion } from '../../domain/props/zona-facturacion.props';
+import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
+import {
+  ConfiguracionCorteZona,
+  ZonaFacturacionConfiguracion,
+} from '../../domain/props/zona-facturacion.props';
 
 export class ZonaFacturacionPrismaMapper {
   static toDomain(record: FacturacionZona): ZonaFacturacionEntity {
     return ZonaFacturacionEntity.hydrate({
       ...ZonaFacturacionPrismaMapper.configuracion(record),
+      ...ZonaFacturacionPrismaMapper.corte(record),
       id: record.id,
       empresaId: record.empresaId,
       creadoEn: record.creadoEn,
@@ -22,13 +31,18 @@ export class ZonaFacturacionPrismaMapper {
 
     return {
       ...ZonaFacturacionPrismaMapper.configuracion(props),
+      ...ZonaFacturacionPrismaMapper.cortePersistencia(props),
       empresaId: props.empresaId,
       creadoEn: props.creadoEn,
       actualizadoEn: props.actualizadoEn,
     };
   }
 
-  /** No incluye las columnas que el módulo no administra: se conservan. */
+  /**
+   * Solo la configuración general: el corte se guarda aparte
+   * (`toCortePersistence`) para que una edición no pise un cambio de modo.
+   * Las columnas que el módulo no administra se conservan.
+   */
   static toUpdatePersistence(
     entity: ZonaFacturacionEntity,
   ): Prisma.FacturacionZonaUncheckedUpdateManyInput {
@@ -49,13 +63,44 @@ export class ZonaFacturacionPrismaMapper {
       diaPago: origen.diaPago,
       diaRecordatorio: origen.diaRecordatorio,
       diaSegundoRecordatorio: origen.diaSegundoRecordatorio,
-      diaCorte: origen.diaCorte,
-      suspenderTrasFacturas: origen.suspenderTrasFacturas,
       enviarRecordatorio: origen.enviarRecordatorio,
       enviarRecordatorioGeneracion: origen.enviarRecordatorioGeneracion,
       enviarAvisoPago: origen.enviarAvisoPago,
       enviarRecordatorio1: origen.enviarRecordatorio1,
       enviarRecordatorio2: origen.enviarRecordatorio2,
+    };
+  }
+
+  static toCortePersistence(
+    entity: ZonaFacturacionEntity,
+  ): Prisma.FacturacionZonaUncheckedUpdateManyInput {
+    const props = entity.toPrimitives();
+
+    return {
+      ...ZonaFacturacionPrismaMapper.cortePersistencia(props),
+      actualizadoEn: props.actualizadoEn,
+    };
+  }
+
+  static corte(record: FacturacionZona): ConfiguracionCorteZona {
+    return {
+      modoCorte: record.modoCorte as ModoCorteZona,
+      facturasVencidasCorte: record.suspenderTrasFacturas,
+      diasGraciaCorte: record.diasGraciaCorte,
+      maxReintentosCorte: record.maxReintentosCorte,
+      corteConfiguradoPorId: record.corteConfiguradoPorId,
+      corteConfiguradoEn: record.corteConfiguradoEn,
+    };
+  }
+
+  private static cortePersistencia(corte: ConfiguracionCorteZona) {
+    return {
+      modoCorte: corte.modoCorte as ModoCortePrisma,
+      suspenderTrasFacturas: corte.facturasVencidasCorte,
+      diasGraciaCorte: corte.diasGraciaCorte,
+      maxReintentosCorte: corte.maxReintentosCorte,
+      corteConfiguradoPorId: corte.corteConfiguradoPorId,
+      corteConfiguradoEn: corte.corteConfiguradoEn,
     };
   }
 }

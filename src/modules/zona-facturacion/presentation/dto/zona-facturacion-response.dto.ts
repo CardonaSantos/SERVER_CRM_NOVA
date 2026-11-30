@@ -1,3 +1,20 @@
+import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
+
+export class ZonaFacturacionCorteResponseDto {
+  /** Hasta dónde llega la cobranza automática */
+  modo: ModoCorteZona;
+  /** Facturas vencidas para entrar en mora */
+  facturasVencidas: number | null;
+  /** Días entre el aviso de mora y el corte */
+  diasGracia: number | null;
+  /** Intentos de corte por cliente */
+  maxReintentos: number;
+  /** Último cambio de esta configuración (ISO 8601) */
+  configuradoEn: string | null;
+  /** Usuario que hizo el último cambio */
+  configuradoPorId: number | null;
+}
+
 export class ZonaFacturacionResponseDto {
   /** Id de la zona */
   id: number;
@@ -11,10 +28,6 @@ export class ZonaFacturacionResponseDto {
   diaRecordatorio: number | null;
   /** Día del segundo recordatorio */
   diaSegundoRecordatorio: number | null;
-  /** Día de corte */
-  diaCorte: number | null;
-  /** Facturas vencidas para suspender */
-  suspenderTrasFacturas: number | null;
   /** Interruptor general de avisos */
   enviarRecordatorio: boolean;
   /** Aviso al generar la factura */
@@ -29,6 +42,8 @@ export class ZonaFacturacionResponseDto {
   creadoEn: string;
   /** Última actualización (ISO 8601) */
   actualizadoEn: string;
+  /** Cobranza de la zona */
+  corte: ZonaFacturacionCorteResponseDto;
 }
 
 export class ZonaFacturacionListadoResponseDto extends ZonaFacturacionResponseDto {

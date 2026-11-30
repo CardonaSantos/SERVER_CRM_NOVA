@@ -8,9 +8,11 @@ import {
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
 import { OrdenZonaFacturacion } from '../../domain/enums/orden-zona-facturacion.enum';
 import { ZonaFacturacionQueryPort } from '../../domain/ports/zona-facturacion-query.port';
 import {
+  ConfiguracionCorteZonaReadModel,
   ZonaFacturacionFiltros,
   ZonaFacturacionListItem,
   ZonaFacturacionOpcion,
@@ -62,6 +64,7 @@ export class ZonaFacturacionPrismaQuery implements ZonaFacturacionQueryPort {
 
     const items = records.map((record) => ({
       ...ZonaFacturacionPrismaMapper.configuracion(record),
+      ...ZonaFacturacionPrismaMapper.corte(record),
       id: record.id,
       creadoEn: record.creadoEn,
       actualizadoEn: record.actualizadoEn,
@@ -84,6 +87,33 @@ export class ZonaFacturacionPrismaQuery implements ZonaFacturacionQueryPort {
       nombre: record.nombre,
       clientes: record._count.clientes,
       facturas: record._count.facturas,
+    }));
+  }
+
+  async findConfiguracionesCorte(): Promise<ConfiguracionCorteZonaReadModel[]> {
+    const records = await this.prisma.facturacionZona.findMany({
+      where: {
+        eliminadoEn: null,
+        modoCorte: { not: 'DESACTIVADO' },
+        suspenderTrasFacturas: { not: null },
+        diasGraciaCorte: { not: null },
+      },
+      select: {
+        id: true,
+        modoCorte: true,
+        suspenderTrasFacturas: true,
+        diasGraciaCorte: true,
+        maxReintentosCorte: true,
+      },
+      orderBy: { id: 'asc' },
+    });
+
+    return records.map((r) => ({
+      zonaId: r.id,
+      modoCorte: r.modoCorte as ModoCorteZona,
+      facturasVencidasCorte: r.suspenderTrasFacturas!,
+      diasGraciaCorte: r.diasGraciaCorte!,
+      maxReintentosCorte: r.maxReintentosCorte,
     }));
   }
 

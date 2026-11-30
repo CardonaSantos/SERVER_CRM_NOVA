@@ -2,7 +2,6 @@ import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Max,
   MaxLength,
@@ -41,20 +40,6 @@ export class CrearZonaFacturacionDto {
   @Min(1)
   @Max(31)
   diaSegundoRecordatorio: number;
-
-  /** Día de corte; `null` lo quita */
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(31)
-  diaCorte?: number | null;
-
-  /** Facturas vencidas para suspender; `null` lo quita */
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(12)
-  suspenderTrasFacturas?: number | null;
 
   /** Interruptor general de avisos */
   @IsBoolean()

@@ -1,8 +1,14 @@
+import { ModoCorteZona } from '../enums/modo-corte-zona.enum';
 import {
   ZonaFacturacionEliminadaError,
   ZonaFacturacionInvalidaError,
 } from '../errors/zona-facturacion.errors';
 import {
+  exigirRequisitosModoCorte,
+  validarCambioModoCorte,
+} from '../policies/modo-corte.policy';
+import {
+  CambiosCorteZona,
   ConfigurarZonaFacturacionProps,
   CrearZonaFacturacionProps,
   ZonaFacturacionProps,
@@ -13,10 +19,12 @@ const DIAS = {
   diaPago: 'El día de pago',
   diaRecordatorio: 'El día del primer recordatorio',
   diaSegundoRecordatorio: 'El día del segundo recordatorio',
-  diaCorte: 'El día de corte',
 } as const;
 
-const MAXIMO_FACTURAS_PARA_SUSPENDER = 12;
+const MAXIMO_FACTURAS_VENCIDAS_CORTE = 12;
+const MAXIMO_DIAS_GRACIA_CORTE = 30;
+const MAXIMO_REINTENTOS_CORTE = 10;
+const REINTENTOS_CORTE_POR_DEFECTO = 3;
 
 export class ZonaFacturacionEntity {
   private constructor(private props: ZonaFacturacionProps) {}
@@ -31,8 +39,12 @@ export class ZonaFacturacionEntity {
     return new ZonaFacturacionEntity({
       ...input,
       ...datos,
-      diaCorte: input.diaCorte ?? null,
-      suspenderTrasFacturas: input.suspenderTrasFacturas ?? null,
+      modoCorte: ModoCorteZona.DESACTIVADO,
+      facturasVencidasCorte: null,
+      diasGraciaCorte: null,
+      maxReintentosCorte: REINTENTOS_CORTE_POR_DEFECTO,
+      corteConfiguradoPorId: null,
+      corteConfiguradoEn: null,
       id: null,
       creadoEn: new Date(ahora),
       actualizadoEn: new Date(ahora),
@@ -59,6 +71,31 @@ export class ZonaFacturacionEntity {
     this.props = {
       ...this.props,
       ...datos,
+      actualizadoEn: new Date(fecha),
+    };
+  }
+
+  /**
+   * Cambia la cobranza de la zona: modo, facturas vencidas, gracia y
+   * reintentos. El modo sube de a un escalón y cada modo exige sus requisitos.
+   */
+  configurarCorte(
+    cambios: CambiosCorteZona,
+    requisitos: { plantillasCorteConfiguradas: boolean },
+    usuarioId: number,
+    fecha: Date,
+  ): void {
+    this.asegurarActiva();
+    validarCorte(cambios);
+
+    const nuevo = { ...this.props, ...sinIndefinidos(cambios) };
+    validarCambioModoCorte(this.props.modoCorte, nuevo.modoCorte);
+    exigirRequisitosModoCorte(nuevo, requisitos.plantillasCorteConfiguradas);
+
+    this.props = {
+      ...nuevo,
+      corteConfiguradoPorId: usuarioId,
+      corteConfiguradoEn: new Date(fecha),
       actualizadoEn: new Date(fecha),
     };
   }
@@ -90,6 +127,9 @@ export class ZonaFacturacionEntity {
       creadoEn: new Date(this.props.creadoEn),
       actualizadoEn: new Date(this.props.actualizadoEn),
       eliminadoEn: this.props.eliminadoEn && new Date(this.props.eliminadoEn),
+      corteConfiguradoEn:
+        this.props.corteConfiguradoEn &&
+        new Date(this.props.corteConfiguradoEn),
     };
   }
 }
@@ -115,7 +155,7 @@ function validar(datos: ConfigurarZonaFacturacionProps): void {
 
   for (const [campo, etiqueta] of Object.entries(DIAS)) {
     const dia = datos[campo as keyof typeof DIAS];
-    if (dia === undefined || (dia === null && campo === 'diaCorte')) continue;
+    if (dia === undefined) continue;
 
     if (!estaEntre(dia, 31)) {
       throw new ZonaFacturacionInvalidaError(
@@ -123,15 +163,42 @@ function validar(datos: ConfigurarZonaFacturacionProps): void {
       );
     }
   }
+}
 
-  const facturas = datos.suspenderTrasFacturas;
+function validarCorte(cambios: CambiosCorteZona): void {
+  const { modoCorte, facturasVencidasCorte, diasGraciaCorte } = cambios;
   if (
-    facturas !== undefined &&
-    facturas !== null &&
-    !estaEntre(facturas, MAXIMO_FACTURAS_PARA_SUSPENDER)
+    modoCorte !== undefined &&
+    !Object.values(ModoCorteZona).includes(modoCorte)
+  ) {
+    throw new ZonaFacturacionInvalidaError('El modo de corte no existe.');
+  }
+  if (
+    facturasVencidasCorte != null &&
+    !estaEntre(facturasVencidasCorte, MAXIMO_FACTURAS_VENCIDAS_CORTE)
   ) {
     throw new ZonaFacturacionInvalidaError(
-      `Las facturas para suspender deben estar entre 1 y ${MAXIMO_FACTURAS_PARA_SUSPENDER}.`,
+      `Las facturas vencidas para el corte deben estar entre 1 y ${MAXIMO_FACTURAS_VENCIDAS_CORTE}.`,
+    );
+  }
+  if (
+    diasGraciaCorte != null &&
+    !(
+      Number.isInteger(diasGraciaCorte) &&
+      diasGraciaCorte >= 0 &&
+      diasGraciaCorte <= MAXIMO_DIAS_GRACIA_CORTE
+    )
+  ) {
+    throw new ZonaFacturacionInvalidaError(
+      `Los días de gracia deben estar entre 0 y ${MAXIMO_DIAS_GRACIA_CORTE}.`,
+    );
+  }
+  if (
+    cambios.maxReintentosCorte !== undefined &&
+    !estaEntre(cambios.maxReintentosCorte, MAXIMO_REINTENTOS_CORTE)
+  ) {
+    throw new ZonaFacturacionInvalidaError(
+      `Los reintentos de corte deben estar entre 1 y ${MAXIMO_REINTENTOS_CORTE}.`,
     );
   }
 }

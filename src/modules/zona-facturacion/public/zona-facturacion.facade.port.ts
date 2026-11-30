@@ -1,3 +1,5 @@
+import { ConfiguracionCorteZonaReadModel } from './zona-facturacion.types';
+
 export const ZONA_FACTURACION = Symbol('ZONA_FACTURACION');
 
 export interface ZonaFacturacionFacadePort {
@@ -8,4 +10,10 @@ export interface ZonaFacturacionFacadePort {
    * @throws ZonaFacturacionEliminadaError si está eliminada.
    */
   verificarAsignable(zonaId: number): Promise<void>;
+
+  /**
+   * Zonas activas con el corte encendido (modo distinto de DESACTIVADO) y su
+   * configuración: facturas vencidas, días de gracia y reintentos.
+   */
+  listarConfiguracionesCorte(): Promise<ConfiguracionCorteZonaReadModel[]>;
 }

@@ -42,6 +42,14 @@ export class ZonaFacturacionPrismaRepository
     return entity;
   }
 
+  async guardarCorte(entity: ZonaFacturacionEntity): Promise<void> {
+    const { count } = await this.db.facturacionZona.updateMany({
+      where: { id: entity.id!, eliminadoEn: null },
+      data: ZonaFacturacionPrismaMapper.toCortePersistence(entity),
+    });
+    if (count !== 1) throw new ZonaFacturacionModificadaError();
+  }
+
   async contarUso(id: number): Promise<UsoZonaFacturacion> {
     const [clientes, facturas] = await Promise.all([
       this.db.clienteInternet.count({ where: { facturacionZonaId: id } }),

@@ -1,6 +1,10 @@
 import { DireccionOrden } from 'src/common/hexagonal/paginacion';
 import { OrdenZonaFacturacion } from '../enums/orden-zona-facturacion.enum';
-import { ZonaFacturacionConfiguracion } from '../props/zona-facturacion.props';
+import { ModoCorteZona } from '../enums/modo-corte-zona.enum';
+import {
+  ConfiguracionCorteZona,
+  ZonaFacturacionConfiguracion,
+} from '../props/zona-facturacion.props';
 
 export type ZonaFacturacionFiltros = {
   /** Busca en el nombre. */
@@ -18,7 +22,17 @@ export type ZonaFacturacionOpcion = {
 };
 
 export type ZonaFacturacionListItem = ZonaFacturacionConfiguracion &
+  ConfiguracionCorteZona &
   ZonaFacturacionOpcion & {
     creadoEn: Date;
     actualizadoEn: Date;
   };
+
+/** Cobranza de una zona activa con el corte encendido (lo lee `cobranza`). */
+export type ConfiguracionCorteZonaReadModel = {
+  zonaId: number;
+  modoCorte: ModoCorteZona;
+  facturasVencidasCorte: number;
+  diasGraciaCorte: number;
+  maxReintentosCorte: number;
+};

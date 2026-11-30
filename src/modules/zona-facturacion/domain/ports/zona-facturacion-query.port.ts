@@ -1,5 +1,6 @@
 import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
 import {
+  ConfiguracionCorteZonaReadModel,
   ZonaFacturacionFiltros,
   ZonaFacturacionListItem,
   ZonaFacturacionOpcion,
@@ -16,4 +17,10 @@ export interface ZonaFacturacionQueryPort {
 
   /** Todas las zonas activas, para combos y filtros. */
   findOpciones(): Promise<ZonaFacturacionOpcion[]>;
+
+  /**
+   * Zonas activas con modo de corte distinto de DESACTIVADO y con facturas
+   * vencidas y gracia configuradas, por id.
+   */
+  findConfiguracionesCorte(): Promise<ConfiguracionCorteZonaReadModel[]>;
 }
