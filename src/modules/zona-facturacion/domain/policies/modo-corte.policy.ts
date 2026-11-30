@@ -23,10 +23,13 @@ export type ConfiguracionCorteVigente = {
 /**
  * Se sube un escalón a la vez (primero se comprueba la lista, luego con
  * aprobación y al final automático); bajar se puede directo a cualquiera.
+ * De SOLO_LISTA se sube después de un mes en ese modo (C18): la oficina
+ * compara al menos un ciclo de cobro antes de que la zona avise y corte.
  */
 export function validarCambioModoCorte(
   actual: ModoCorteZona,
   nuevo: ModoCorteZona,
+  tiempo: { modoDesde: Date | null; fecha: Date },
 ): void {
   const desde = ESCALONES.indexOf(actual);
   const hasta = ESCALONES.indexOf(nuevo);
@@ -35,6 +38,29 @@ export function validarCambioModoCorte(
       `La zona sube un modo a la vez: de ${actual} solo puede pasar a ${ESCALONES[desde + 1]}.`,
     );
   }
+  if (
+    actual === ModoCorteZona.SOLO_LISTA &&
+    hasta > desde &&
+    !cumplioUnMes(tiempo.modoDesde, tiempo.fecha)
+  ) {
+    throw new ZonaFacturacionModoCorteNoPermitidoError(
+      'La zona debe pasar al menos un mes en solo lista antes de avisar y cortar.',
+    );
+  }
+}
+
+/** Mismo día del mes siguiente (o el último, si ese mes es más corto). */
+function cumplioUnMes(desde: Date | null, fecha: Date): boolean {
+  if (!desde) return false;
+  const limite = new Date(desde);
+  const dia = limite.getUTCDate();
+  limite.setUTCDate(1);
+  limite.setUTCMonth(limite.getUTCMonth() + 1);
+  const ultimo = new Date(
+    Date.UTC(limite.getUTCFullYear(), limite.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  limite.setUTCDate(Math.min(dia, ultimo));
+  return fecha.getTime() >= limite.getTime();
 }
 
 /**

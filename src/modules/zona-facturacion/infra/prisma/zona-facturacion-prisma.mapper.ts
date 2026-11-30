@@ -90,6 +90,7 @@ export class ZonaFacturacionPrismaMapper {
       maxReintentosCorte: record.maxReintentosCorte,
       corteConfiguradoPorId: record.corteConfiguradoPorId,
       corteConfiguradoEn: record.corteConfiguradoEn,
+      modoCorteDesde: record.modoCorteDesde,
     };
   }
 
@@ -101,6 +102,7 @@ export class ZonaFacturacionPrismaMapper {
       maxReintentosCorte: corte.maxReintentosCorte,
       corteConfiguradoPorId: corte.corteConfiguradoPorId,
       corteConfiguradoEn: corte.corteConfiguradoEn,
+      modoCorteDesde: corte.modoCorteDesde,
     };
   }
 }

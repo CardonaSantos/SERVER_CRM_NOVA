@@ -45,6 +45,7 @@ export class ZonaFacturacionEntity {
       maxReintentosCorte: REINTENTOS_CORTE_POR_DEFECTO,
       corteConfiguradoPorId: null,
       corteConfiguradoEn: null,
+      modoCorteDesde: null,
       id: null,
       creadoEn: new Date(ahora),
       actualizadoEn: new Date(ahora),
@@ -89,13 +90,20 @@ export class ZonaFacturacionEntity {
     validarCorte(cambios);
 
     const nuevo = { ...this.props, ...sinIndefinidos(cambios) };
-    validarCambioModoCorte(this.props.modoCorte, nuevo.modoCorte);
+    validarCambioModoCorte(this.props.modoCorte, nuevo.modoCorte, {
+      modoDesde: this.props.modoCorteDesde,
+      fecha,
+    });
     exigirRequisitosModoCorte(nuevo, requisitos.plantillasCorteConfiguradas);
 
     this.props = {
       ...nuevo,
       corteConfiguradoPorId: usuarioId,
       corteConfiguradoEn: new Date(fecha),
+      modoCorteDesde:
+        nuevo.modoCorte === this.props.modoCorte
+          ? this.props.modoCorteDesde
+          : new Date(fecha),
       actualizadoEn: new Date(fecha),
     };
   }
@@ -130,6 +138,8 @@ export class ZonaFacturacionEntity {
       corteConfiguradoEn:
         this.props.corteConfiguradoEn &&
         new Date(this.props.corteConfiguradoEn),
+      modoCorteDesde:
+        this.props.modoCorteDesde && new Date(this.props.modoCorteDesde),
     };
   }
 }

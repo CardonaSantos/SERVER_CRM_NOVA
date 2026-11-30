@@ -30,6 +30,8 @@ export type ConfiguracionCorteZona = {
   maxReintentosCorte: number;
   corteConfiguradoPorId: number | null;
   corteConfiguradoEn: Date | null;
+  /** Desde cuándo está en el modo actual (C18: un mes en SOLO_LISTA). */
+  modoCorteDesde: Date | null;
 };
 
 export type ZonaFacturacionProps = ZonaFacturacionConfiguracion &

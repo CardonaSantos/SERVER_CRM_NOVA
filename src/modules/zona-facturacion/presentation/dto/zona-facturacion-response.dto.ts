@@ -13,6 +13,8 @@ export class ZonaFacturacionCorteResponseDto {
   configuradoEn: string | null;
   /** Usuario que hizo el último cambio */
   configuradoPorId: number | null;
+  /** Desde cuándo está en el modo actual (ISO 8601); de SOLO_LISTA se sube después de un mes */
+  modoDesde: string | null;
 }
 
 export class ZonaFacturacionResponseDto {

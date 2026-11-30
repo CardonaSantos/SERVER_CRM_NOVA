@@ -41,6 +41,7 @@ export class ZonaFacturacionPresenter {
         maxReintentos: zona.maxReintentosCorte,
         configuradoEn: zona.corteConfiguradoEn?.toISOString() ?? null,
         configuradoPorId: zona.corteConfiguradoPorId,
+        modoDesde: zona.modoCorteDesde?.toISOString() ?? null,
       },
     };
   }

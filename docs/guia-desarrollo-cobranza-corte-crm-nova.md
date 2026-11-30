@@ -51,7 +51,7 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C15** | Para la mora se cuentan **solo facturas vencidas** (`fechaPagoEsperada` anterior a hoy) |
 | **C16** | ``Los días de gracia salen de `FacturacionZona.diaCorte``` → **cambiada el 30-nov-2026**: `diaCorte` se capturó como día del mes (el React lo muestra como "Día X"), así que los días de gracia van en una columna nueva, `diasGraciaCorte` (0–30), y `diaCorte` queda solo como dato anterior (la API ya no lo recibe ni lo devuelve). Cada zona se configura antes de salir de `DESACTIVADO` |
 | **C17** | La cola de trabajo es **Postgres** (cron de Nest + candado + tablas). Sin Redis |
-| **C18** | Salida gradual por zona con `modoCorte`: `DESACTIVADO → SOLO_LISTA → CON_APROBACION → AUTOMATICO`. Cada zona pasa **al menos un ciclo** en `SOLO_LISTA` (28-nov-2026) |
+| **C18** | Salida gradual por zona con `modoCorte`: `DESACTIVADO → SOLO_LISTA → CON_APROBACION → AUTOMATICO`. Cada zona pasa **al menos un ciclo** en `SOLO_LISTA` (28-nov-2026). Desde el 30-nov-2026 se exige **un mes** en `SOLO_LISTA` antes de subir (columna `modoCorteDesde`, validado al cambiar el modo); nunca corta sola desde el deploy: la oficina revisa las listas primero |
 
 ### 2.2 Del 27 y 28-nov-2026
 
@@ -496,6 +496,7 @@ enum ModoCorteZona { DESACTIVADO SOLO_LISTA CON_APROBACION AUTOMATICO }
 // FacturacionZona
 diasGraciaCorte           Int?                                  // C16
 modoCorte                 ModoCorteZona @default(DESACTIVADO)
+modoCorteDesde            DateTime?                            // C18: un mes en SOLO_LISTA (zona-facturacion #5)
 maxReintentosCorte        Int           @default(3)
 corteConfiguradoPorId     Int?
 corteConfiguradoEn        DateTime?
@@ -583,6 +584,7 @@ EstadoRenglonCorte    PENDIENTE EN_PROCESO SUSPENDIDO FALLIDO BLOQUEADO_ROUTER E
 | 2 | `tareas-programadas #3` | `FotoMensualCartera` e índice `IntentoAutenticacion(creadoEn)` |
 | 3 | `mensajeria-cliente` | `ComunicacionCliente` y sus enums |
 | 4 | `zona-facturacion` / `cliente` | Modo de corte y exclusión del corte |
+| 4b | `zona-facturacion #5` | `FacturacionZona.modoCorteDesde` (C18) |
 | 5 | `cobranza #1` | Casos, lotes, renglones, eventos, índices parciales y llaves de `ComunicacionCliente` |
 
 Todas aditivas. Las relaciones inversas en modelos existentes son virtuales (no crean columnas);

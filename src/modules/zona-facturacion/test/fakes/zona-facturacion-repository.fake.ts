@@ -42,6 +42,7 @@ export class ZonaFacturacionRepositoryFake
       maxReintentosCorte: 3,
       corteConfiguradoPorId: null,
       corteConfiguradoEn: null,
+      modoCorteDesde: null,
       creadoEn: new Date('2026-01-01T00:00:00Z'),
       actualizadoEn: new Date('2026-01-01T00:00:00Z'),
       eliminadoEn: null,

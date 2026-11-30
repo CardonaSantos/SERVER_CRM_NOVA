@@ -89,11 +89,15 @@ describe('Casos de uso de zonas de facturación', () => {
         modoCorte: ModoCorteZona.SOLO_LISTA,
         corteConfiguradoPorId: 7,
         corteConfiguradoEn: AHORA,
+        modoCorteDesde: AHORA,
       });
     });
 
     it('sin plantillas configuradas no pasa a con aprobación', async () => {
-      const id = zonas.sembrar({ modoCorte: ModoCorteZona.SOLO_LISTA });
+      const id = zonas.sembrar({
+        modoCorte: ModoCorteZona.SOLO_LISTA,
+        modoCorteDesde: new Date('2026-09-01T16:00:00Z'),
+      });
 
       await expect(
         caso(false).execute({
