@@ -6,7 +6,11 @@ import {
   ProveedorMensajesFake,
   ProveedorPlantillasFake,
 } from '../../test/fakes/mensajeria-cliente.fake';
+import { RelojFijo } from 'src/common/reloj/reloj-fijo';
+import { ComunicacionesFake } from '../../test/fakes/comunicaciones.fake';
 import { MensajeriaClienteFacade } from '../facade/mensajeria-cliente.facade';
+import { EncolarComunicacionUseCase } from './encolar-comunicacion.use-case';
+import { ObtenerEstadoComunicacionUseCase } from './obtener-estado-comunicacion.use-case';
 import { CrearPlantillaImagenUseCase } from './crear-plantilla-imagen.use-case';
 import { CrearPlantillaUseCase } from './crear-plantilla.use-case';
 import { EliminarPlantillaUseCase } from './eliminar-plantilla.use-case';
@@ -76,8 +80,11 @@ describe('Plantillas y avisos', () => {
 
   it('los avisos salen en español con sus variables', async () => {
     const mensajes = new ProveedorMensajesFake();
+    const cola = new ComunicacionesFake();
     const fachada = new MensajeriaClienteFacade(
       new EnviarPlantillaUseCase(mensajes),
+      new EncolarComunicacionUseCase(cola, new RelojFijo()),
+      new ObtenerEstadoComunicacionUseCase(cola),
     );
     const [telefono] = fachada.normalizarTelefonos(['50000001']);
 

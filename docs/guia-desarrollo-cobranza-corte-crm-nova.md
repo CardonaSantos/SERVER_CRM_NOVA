@@ -349,19 +349,31 @@ cerrar lote: COMPLETADO o COMPLETADO_CON_PENDIENTES; totales; evento; aviso a la
 ### 5.7 Envío de comunicaciones (`mensajeria-cliente`)
 
 ```
-tomar PENDIENTE con programadaPara ≤ ahora, de a 50 (FOR UPDATE SKIP LOCKED → ENVIANDO)
-por cada una:
-  datos de contacto del cliente
+ENVIANDO de hace más de 10 min (el despacho murió) → SIN_CONFIRMAR, sin reenvío
+mientras siga en la ventana y con el candado de la etapa:
+  tomar UNA PENDIENTE con programadaPara ≤ ahora, la más antigua (updateMany condicionado → ENVIANDO)
+  cliente eliminado → OMITIDA(CLIENTE_ELIMINADO)
   tipo ≠ AVISO_MORA y !enviarRecordatorio → OMITIDA(CLIENTE_SIN_RECORDATORIOS)
-  !whatsappActivo o sin teléfono → AVISO_MORA ? NO_ENTREGABLE : OMITIDA(SIN_DESTINO)
+  !whatsappActivo o sin teléfono válido → AVISO_MORA ? NO_ENTREGABLE : OMITIDA
+      (motivo WHATSAPP_DESACTIVADO o SIN_TELEFONO_VALIDO)
   sin plantilla → FALLIDA(PLANTILLA_NO_CONFIGURADA), sin reintento
-  enviar → ENVIADA(ids de Meta, enviadaEn) | FALLIDA(intentos + 1, programadaPara = ahora + espera)
-  espera: 30 min, 1 h, 2 h, 4 h; AVISO_MORA con 24 h desde el primer intento → NO_ENTREGABLE
+  enviar a cada número → ENVIADA(ids de Meta, enviadaEn)
+                       | SIN_CONFIRMAR (respuesta dudosa: no se reenvía)
+                       | de vuelta a PENDIENTE (intentos + 1, programadaPara = ahora + espera)
+  espera: 30 min, 1 h, 2 h, 4 h; después FALLIDA(REINTENTOS_AGOTADOS)
+  AVISO_MORA: sigue cada 4 h hasta 24 h desde el primer intento → NO_ENTREGABLE(SIN_ENTREGA_EN_24_HORAS)
+  WhatsApp no disponible: esa vuelve a la cola y el despacho para
 fuera de la ventana o con el interruptor apagado: no se envía nada (quedan PENDIENTE)
 ```
 - Varios teléfonos: `ENVIADA` si Meta aceptó al menos uno.
 - Lo que quedó `ENVIANDO` cuando el proceso murió pasa a `SIN_CONFIRMAR` y **no se reenvía**
-  (igual que las campañas).
+  (igual que las campañas). Por eso se toma **de a una** y no en lotes de 50: si el proceso muere,
+  solo la que estaba en el aire queda sin confirmar.
+- La etapa `DESPACHAR_COMUNICACIONES` está en las dos fases de envío. Cada jornada y cada repaso usan
+  su propia clave (`DESPACHAR_COMUNICACIONES:<fase>:<fecha>T<HH>:<00|30>`, hora de Guatemala) y, si
+  no hay nada listo, no dejan fila en el registro.
+- `primerIntentoEn` es la primera vez que la cola la tomó, aunque no haya salido (sin teléfono): de
+  ahí corre la gracia del aviso de mora (C5).
 - Los envíos sueltos de tickets siguen como hoy (`enviarPlantilla`).
 
 ---
@@ -399,7 +411,7 @@ abandonado no se retoma (para lo que enviaría dos veces un aviso). Interruptor 
 
 | Módulo | Qué |
 |---|---|
-| `mensajeria-cliente` | Tabla `ComunicacionCliente` y en `MENSAJERIA_CLIENTE`: `encolar(...)` (dentro de la unidad de trabajo del llamador), `obtenerEstado(clave)`, `despacharPendientes()`; etapa `DESPACHAR_COMUNICACIONES` |
+| `mensajeria-cliente` | ✅ `mensajeria-cliente #3`: tabla `ComunicacionCliente` y en `MENSAJERIA_CLIENTE`: `encolarComunicacion(...)` (dentro de la unidad de trabajo del llamador) y `obtenerEstadoComunicacion(clave)`; etapa `DESPACHAR_COMUNICACIONES`. El envío en el momento de la reactivación (§5.6) se agrega con `cobranza #3` |
 | `zona-facturacion` | `modoCorte`, `maxReintentosCorte`, quién y cuándo cambió el modo; validación de requisitos (§3.5); lectura de la configuración de corte en `ZONA_FACTURACION` |
 | `cliente` | Exclusión del corte (4 columnas) y rutas de exclusión, comunicaciones e historial de estado |
 | `pppoe-automatizacion` | Evento de reactivación confirmada (§5.6); los logs del ejecutor de suspensión pasan a solo ids |
@@ -496,17 +508,16 @@ excluidoCorteEn        DateTime?
 
 ```prisma
 enum TipoComunicacionCliente { FACTURA_GENERADA RECORDATORIO_1 RECORDATORIO_2 DIA_PAGO AVISO_MORA SUSPENSION REACTIVACION }
-enum EstadoComunicacion      { PENDIENTE ENVIANDO ENVIADA FALLIDA OMITIDA NO_ENTREGABLE SIN_CONFIRMAR }
+enum EstadoComunicacionCliente { PENDIENTE ENVIANDO ENVIADA FALLIDA OMITIDA NO_ENTREGABLE SIN_CONFIRMAR }
 
 model ComunicacionCliente {
   id                  Int                     @id @default(autoincrement())
-  empresaId           Int
-  clienteId           Int
+  clienteId           Int                     // llave a ClienteInternet (Restrict)
   tipo                TipoComunicacionCliente
   plantilla           String?
   destinos            String[]
   variables           Json
-  estado              EstadoComunicacion      @default(PENDIENTE)
+  estado              EstadoComunicacionCliente @default(PENDIENTE)
   motivoEstado        String?
   intentos            Int                     @default(0)
   programadaPara      DateTime
@@ -525,6 +536,11 @@ model ComunicacionCliente {
   @@index([clienteId, creadoEn])
 }
 ```
+
+Hecho en `mensajeria-cliente #3` (migración `20261130020000_comunicacion_cliente`). Sin `empresaId`:
+hay una empresa por base de datos (estándar §4.8). `facturaInternetId` queda sin llave porque una
+factura eliminada se borra de su tabla (la comunicación conserva el id); las llaves de `casoMoraId` y
+`renglonCorteId` llegan con la migración 5.
 
 ### 7.5 Cobranza
 

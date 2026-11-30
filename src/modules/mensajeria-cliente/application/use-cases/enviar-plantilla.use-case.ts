@@ -1,11 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { IDIOMA_AVISOS } from '../../domain/policies/comunicacion.policy';
 import {
   PROVEEDOR_MENSAJES,
   ProveedorMensajesPort,
 } from '../ports/proveedor-mensajes.port';
-
-/** Idioma de las plantillas de avisos y tickets. */
-const IDIOMA_AVISOS = 'es';
 
 export type EnviarPlantillaInput = {
   telefono: string;

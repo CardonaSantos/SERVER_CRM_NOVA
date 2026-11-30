@@ -711,6 +711,7 @@ model ClienteInternet {
 
   conformidadesTicket TicketConformidad[]
   enviosCampania      EnvioCampaniaMensaje[]
+  comunicaciones      ComunicacionCliente[]
 
   @@index([empresaId, isEliminado])
   @@index([empresaId, estadoCliente])
@@ -4092,6 +4093,60 @@ enum EstadoEnvioMensaje {
   ENVIADO
   FALLIDO
   OMITIDO
+  SIN_CONFIRMAR
+}
+
+/// Cola de comunicaciones automáticas a un cliente (factura, recordatorios,
+/// mora, suspensión, reactivación). Se registra antes de enviar y sale solo de
+/// 10:00 a 18:00 de Guatemala. La clave de idempotencia evita registrarla dos veces.
+model ComunicacionCliente {
+  id                  Int                       @id @default(autoincrement())
+  clienteId           Int
+  tipo                TipoComunicacionCliente
+  /// Plantilla de WhatsApp; vacía si no está configurada (no se envía).
+  plantilla           String?
+  /// Números usados al intentar el envío.
+  destinos            String[]
+  /// Valores de las variables del cuerpo, en orden.
+  variables           Json
+  estado              EstadoComunicacionCliente @default(PENDIENTE)
+  /// Código estable de por qué se omitió o no se entregó.
+  motivoEstado        String?
+  intentos            Int                       @default(0)
+  programadaPara      DateTime
+  primerIntentoEn     DateTime?
+  enviadaEn           DateTime?
+  proveedorMensajeIds String[]
+  errorCodigo         String?
+  claveIdempotencia   String                    @unique
+  facturaInternetId   Int?
+  casoMoraId          Int?
+  renglonCorteId      Int?
+  creadoEn            DateTime                  @default(now())
+  actualizadoEn       DateTime                  @updatedAt
+  cliente             ClienteInternet           @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+
+  @@index([estado, programadaPara])
+  @@index([clienteId, creadoEn])
+}
+
+enum TipoComunicacionCliente {
+  FACTURA_GENERADA
+  RECORDATORIO_1
+  RECORDATORIO_2
+  DIA_PAGO
+  AVISO_MORA
+  SUSPENSION
+  REACTIVACION
+}
+
+enum EstadoComunicacionCliente {
+  PENDIENTE
+  ENVIANDO
+  ENVIADA
+  FALLIDA
+  OMITIDA
+  NO_ENTREGABLE
   SIN_CONFIRMAR
 }
 

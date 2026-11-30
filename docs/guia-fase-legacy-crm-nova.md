@@ -30,7 +30,7 @@
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
 | Verificación | build verde · lint 60 (partió de 429) · Jest 1436/1436 en 186 suites |
-| Migraciones por aplicar en producción | **14** (§10.2) |
+| Migraciones por aplicar en producción | **15** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
 **Siguiente paso:** seguir el plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10 desde el
@@ -766,7 +766,7 @@ momento.
 
 El detalle de la etapa auth está en §6 de `guia-post-auth-refactor-hexagonal-crm-nova.md`.
 
-### 10.2 Migraciones pendientes (14)
+### 10.2 Migraciones pendientes (15)
 
 Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indicado.
 
@@ -786,6 +786,7 @@ Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indi
 | `20261129000000_usuario_borrado_logico` | Tres columnas opcionales en `Usuario` (borrado lógico y correo de antes) |
 | `20261130000000_tareas_programadas_ejecucion` | Tabla `TareaProgramadaEjecucion` (registro y candado de tareas programadas) y sus dos enums |
 | `20261130010000_foto_mensual_y_limpieza` | Tabla `FotoMensualCartera` (foto de la cartera al cerrar cada mes) e índice por fecha en `IntentoAutenticacion` para la limpieza |
+| `20261130020000_comunicacion_cliente` | Tabla `ComunicacionCliente` (cola de comunicaciones automáticas a clientes) y sus dos enums |
 
 `prisma/departamentos-municipios.sql` es solo para instalaciones nuevas.
 
@@ -795,6 +796,7 @@ Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indi
 |---|---|
 | `META_APP_SECRET` | **Nueva y obligatoria**: sin ella el webhook de WhatsApp deja de recibir |
 | `TAREAS_PROGRAMADAS_ACTIVAS` | **Nueva y obligatoria en producción: `true`**. Sin ella no corre ninguna tarea programada: **no se factura**, no salen recordatorios, no se calcula la mora de créditos ni se cierran recorridos. Al arrancar apagada, el log lo avisa. En local se deja sin poner |
+| `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO` | **Nueva.** Solo `true` la enciende. Apagada, las comunicaciones automáticas (cola de la jornada: hoy nadie encola; luego avisos de mora, suspensión y, con `ciclo-facturacion`, facturas y recordatorios) se registran pero **no salen**; el log lo avisa al arrancar. Se enciende en producción cuando el negocio lo decida (guía de cobranza §10.1). En local se deja sin poner |
 | `MY_SECRET_TOKEN_KEY_CRM`, `INTERNAL_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Ya existían; obligatorias. El bot y el broadcast deben enviar `x-internal-secret` |
 | `AUTH_GUARD_MODO`, `VALIDACION_MODO` | Opcionales; sin ellas, estricto. `observacion` es la salida de emergencia |
 | `SWAGGER_HABILITADO` | Opcional; sin ella `/docs` está apagado |

@@ -6,6 +6,8 @@ export type ClienteDestinatario = {
   telefono: string | null;
   eliminado: boolean;
   whatsappActivo: boolean;
+  /** Si quiere recordatorios de pago (las campañas no lo miran). */
+  enviarRecordatorio: boolean;
 };
 
 export type DestinoCampania = {

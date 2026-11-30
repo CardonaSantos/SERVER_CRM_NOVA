@@ -30,6 +30,7 @@ describe('Teléfonos para WhatsApp', () => {
         telefono: '50000001,50000002,50000001',
         eliminado: false,
         whatsappActivo: true,
+        enviarRecordatorio: true,
       },
       // Dos números pegados: demasiado largo.
       {
@@ -37,6 +38,7 @@ describe('Teléfonos para WhatsApp', () => {
         telefono: '5000000150000002',
         eliminado: false,
         whatsappActivo: true,
+        enviarRecordatorio: true,
       },
     ]);
 

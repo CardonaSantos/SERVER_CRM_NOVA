@@ -43,6 +43,7 @@ describe('Campañas de WhatsApp', () => {
     telefono: `5000000${id}`,
     eliminado: false,
     whatsappActivo: true,
+    enviarRecordatorio: true,
     ...cambios,
   });
   const pedido = (clienteIds: number[]) => ({

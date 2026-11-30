@@ -15,6 +15,7 @@ export class DestinatarioPrismaQuery implements DestinatarioQueryPort {
         telefono: true,
         isEliminado: true,
         whatsappActivo: true,
+        enviarRecordatorio: true,
       },
     });
 
@@ -23,6 +24,7 @@ export class DestinatarioPrismaQuery implements DestinatarioQueryPort {
       telefono: r.telefono,
       eliminado: r.isEliminado,
       whatsappActivo: r.whatsappActivo,
+      enviarRecordatorio: r.enviarRecordatorio,
     }));
   }
 }

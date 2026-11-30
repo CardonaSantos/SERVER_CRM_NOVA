@@ -100,3 +100,28 @@ export class CampaniaSinDestinatariosError extends DomainError {
     );
   }
 }
+
+export class ComunicacionInvalidaError extends DomainError {
+  readonly codigo = 'COMUNICACION_INVALIDA';
+  readonly tipo = 'INVALIDO';
+  constructor(mensaje = 'Los datos de la comunicación no son válidos.') {
+    super(mensaje);
+  }
+}
+
+/** La clave ya se usó para otra comunicación (otro cliente u otro tipo). */
+export class ComunicacionClaveEnUsoError extends DomainError {
+  readonly codigo = 'COMUNICACION_CLAVE_EN_USO';
+  readonly tipo = 'CONFLICTO';
+  constructor() {
+    super('Ya existe una comunicación distinta con esa clave.');
+  }
+}
+
+export class ComunicacionEstadoInvalidoError extends DomainError {
+  readonly codigo = 'COMUNICACION_ESTADO_INVALIDO';
+  readonly tipo = 'CONFLICTO';
+  constructor() {
+    super('La comunicación no se está enviando.');
+  }
+}
