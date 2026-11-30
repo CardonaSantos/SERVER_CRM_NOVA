@@ -8,7 +8,7 @@
 >
 > | Dato | Valor |
 > |---|---|
-> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `d48fce2`) |
+> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `28df6dd`) |
 > | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #41` (27-nov-2026): última versión antes del bloque final. Solo se mueve si el dueño lo pide |
 > | Producción (`main`) | `108c6ef`: **nada de este trabajo está desplegado**. `main` es ancestro de la rama |
 > | Para desplegar | §10 |
@@ -23,17 +23,17 @@
 
 | Medida | Valor |
 |---|---|
-| Módulos en `src/modules` | 33: **31 hechos** (el último, `tareas-programadas`) y 2 de `reporte` que se quedan como están (`excel-reports`, `reports`) |
-| Pasos de la fase legacy (§3.2) hechos | 0, 1, 3 a 8 y 11 a 20 |
-| Pasos por hacer | Lo que queda del bloque final: `ciclo-facturacion` |
+| Módulos en `src/modules` | 35: **33 hechos** (los últimos, `cobranza` y `ciclo-facturacion`) y 2 de `reporte` que se quedan como están (`excel-reports`, `reports`) |
+| Pasos de la fase legacy (§3.2) hechos | 0, 1, 3 a 8, 11 a 20 y el bloque final |
+| Pasos por hacer | Ningún módulo de negocio. Queda lo transversal (§3.2: `Utils`, `shared`, `CustomDecoratorAuthToken`, `migrate.*`, `app.controller/service`) y preparar el despliegue (§10) |
 | En espera | 2 (roles) |
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
-| Verificación | build verde · lint 60 (partió de 429) · Jest 1628/1628 en 201 suites |
+| Verificación | build verde · lint 59 (partió de 429) · Jest 1665/1665 en 207 suites |
 | Migraciones por aplicar en producción | **18** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
-**Siguiente paso:** `ciclo-facturacion` (punto 11 del plan de `docs/guia-desarrollo-cobranza-corte-crm-nova.md` §10), el último del bloque final: presentar inventario y diseño y esperar a que el dueño diga que se empieza. Hechos: `tareas-programadas` (`#1–#4`, 28-nov-2026; `TAREAS_PROGRAMADAS_ACTIVAS=true` en producción, §10.3) y, el 30-nov-2026, la cola de comunicaciones (`mensajeria-cliente #3–#4`), el corte por zona (`zona-facturacion #4–#5`: un mes en solo lista antes de avisar y cortar), la exclusión y el historial (`cliente #6`) y `cobranza #1–#3`: casos de mora, avisos, lotes simulados o de solo lista, ejecución del corte con aprobación, exclusión y reintento, revisión diaria de suspendidos (orden 5, antes de evaluar la mora) y mensaje de reactivación en el momento. El corte real necesita `COBRANZA_CORTE_ACTIVO=true` y los mensajes `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO=true` (§10.3). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
+**Siguiente paso:** el refactor de módulos está **terminado** (30-nov-2026): el bloque final cerró con `tareas-programadas #1–#4`, la cola de comunicaciones, el corte por zona, la exclusión y el historial, `cobranza #1–#3` y `ciclo-facturacion #1–#2` (`src/zona-facturacion-cron` borrado). Quedan, a elección del dueño: lo transversal de §3.2 (`Utils` lo usan módulos hexagonales y los excluidos; `shared/` y `CustomDecoratorAuthToken/` no los usa nadie; `migrate.module.ts` no está registrado), H2 (roles, en espera), la firma del cliente en tickets (§7) y preparar el despliegue (§10, con §10.5 y §10.6). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
 
 **Modelo acordado por paso** (27-nov-2026): `tareas-programadas`, `cobranza` y
 `ciclo-facturacion` → Opus 5.5 high o superior.
@@ -116,6 +116,8 @@ Módulos hexagonales conformes en `src/modules/` (usa estos como **plantilla**):
 | `dashboard` | Módulo de solo lectura: sin entidades ni fachada, un puerto de consulta por panel y series calculadas en policies sobre fechas `YYYY-MM-DD` |
 | `tareas-programadas` | Módulo transversal que no conoce a nadie: candado por arriendo con versión, registro y reintento, etapas y tareas manuales que los demás registran al iniciar (`onModuleInit`), y ventana horaria como policy |
 | `usuario` | Fachada consumida por `auth` sin ciclo (usa los servicios globales de contraseñas y sesiones), borrado lógico que libera un valor único, regla "siempre queda uno" con candado, y archivos que se suben antes de borrar el anterior |
+| `cobranza` | Proceso con efectos remotos aprobado por personas: casos y lotes con transiciones, simulación antes de actuar, revalidación justo antes de cortar, evento entre módulos sin ciclo (`PPPOE_REACTIVACIONES`) y envío en el momento por la cola |
+| `ciclo-facturacion` | Etapas de la jornada que se pueden repetir: escritura por fachadas en otro módulo (una unidad de trabajo por cliente), claves únicas en lugar de un solo intento, calendario como policy pura (días 29–31, ponerse al día) y un resumen por etapa |
 
 Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el módulo `reporte`, §3).
 
@@ -141,8 +143,8 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 ### 2.3 Línea base medida
 
 - `npm run build`: verde.
-- `npm run lint:check`: **60** errores tras `tareas-programadas` (no subir; los archivos que toques quedan sin errores nuevos).
-- Jest: 1628/1628 en 201 suites; todas en verde.
+- `npm run lint:check`: **59** errores tras `ciclo-facturacion` (no subir; los archivos que toques quedan sin errores nuevos).
+- Jest: 1665/1665 en 207 suites; todas en verde.
 - Correr un spec: `npm test -- src/modules/<modulo>` (1–2 min). Con la caché fría la suite completa
   puede pasar de 5 minutos: córrela en segundo plano.
 
@@ -168,21 +170,17 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 | Las preferencias de avisos por WhatsApp del perfil se guardan, pero nadie las lee (solo push y sonido) | Si el dueño lo pide |
 | La columna `PerfilUsuario.telefono` ya no se escribe (el teléfono es el del usuario) | Se queda en la base |
 | Tabla `SaldoCliente` sin uso desde el paso 6 (nadie la escribe ni la lee) | Se queda en la base |
-| Los crons crean facturas y escriben `estadoCobranza` directamente en las tablas | `ciclo-facturacion`: por las fachadas de `facturacion` y `cliente-cobranza` |
 | Los reportes deducen la ruta de un pago por `facturaRutaId`; los pagos nuevos la guardan en `rutaId` | `reporte` |
 | Mensajería sin probar por HTTP ni contra Meta (solo proveedor falso y base local) | Antes del deploy: una campaña a un número propio |
 | El webhook de Meta descarta los estados de entrega: `ENVIADO` es "aceptado por WhatsApp" | Si el dueño pide confirmar entregas |
-| Crons y tickets envían uno por uno por `MENSAJERIA_CLIENTE` sin registrar el envío; `RecordatorioPago` no se escribe | `ciclo-facturacion` |
-| Las etapas legacy de facturación (generación con su aviso, recordatorios 1 y 2, día de pago) tienen **un solo intento por zona**: repetirlas reenviaría avisos. Si el proceso muere a mitad de una zona, el resto de esa zona no recibe el aviso ese día (como antes) y la fila queda `EJECUTANDO` vencida | `ciclo-facturacion`: avisos por la cola de comunicaciones, con reintento |
+| Los tickets envían uno por uno por `MENSAJERIA_CLIENTE` sin registrar el envío; la tabla `RecordatorioPago` no se escribe (los avisos de factura quedan en `ComunicacionCliente`) | Tickets: si el dueño lo pide. La tabla se queda en la base |
 | El React no envía token en plantillas y campañas, y crea plantillas contra la URL del POS | La UI nueva envía el token a la URL del CRM |
-| Los crons leen `FacturacionZona` directamente (solo se les agregó `eliminadoEn: null`) | `ciclo-facturacion`: por la fachada de `zona-facturacion` |
 | Los `Input` públicos de prealta/provisionamiento PPPoE aún llevan `empresaId` | Cuando se toquen; `empresaId` no es filtro (una empresa por BD) |
 | `ClienteDesinstalacionEntity` ~950 líneas; varios use cases de C3 > 300 líneas | Opcional, cuando se toquen |
 | Enum viejo comentado en `pppoe-cliente-cuenta/domain/enums/estado-cuenta-pppoe.enum.ts` | Cualquier commit de limpieza |
 | Tabla `TicketConformidadEnlace` sin uso (flujo de enlace público retirado); env `TICKET_CONFORMIDAD_LINK_TTL_MINUTES` ya no se lee | Flujo nuevo de firma en el teléfono del técnico (lo define el dueño). **No** se borra la tabla (migraciones solo aditivas) |
 | La base conserva las reglas antiguas: borrar un plan por SQL (o con `main`) deja clientes, accesos e instalaciones **sin plan**, y borrar un servicio adicional arrastra asignaciones y líneas de factura. La protección es de la aplicación; cambiar las llaves exige `DROP CONSTRAINT` | Solo con autorización del dueño |
 | Revisar en producción: clientes activos sin plan (en la copia local 170, que no se facturan) y accesos PPPoE con un plan distinto al de su cliente (33 de 68) | El dueño, antes del deploy |
-| Los crons leen los planes directamente de la tabla | `ciclo-facturacion` |
 | Reemplazar los servicios de un cliente borra sus filas de `ClienteServicio` y las vuelve a crear: no queda historial y se pierde `fechaInicio` original | Cuando se rediseñen los servicios adicionales |
 | El React envía `empresaId` y `estado` al crear planes, servicios y tipos: ahora responden 400 | La UI nueva (ver `cambios-contrato-ui.md`) |
 | La base conserva el borrado en cascada de departamentos, municipios y sectores: por SQL todavía se pierde la ubicación de los clientes | Solo con autorización del dueño |
@@ -206,7 +204,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 
 | Módulo en `src/modules` | Conformidad |
 |---|---|
-| `almacenamiento-media`, `cliente`, `cliente-cobranza`, `contrato-cliente`, `dashboard`, `empresa`, `mensajeria-cliente`, `mikrotik-router-credentials`, `notificacion`, `pppoe-credentials`, `real-time-location`, `ruta-cobro`, `servicio`, `ticket-soporte`, `ticket-soporte-historial`, `ticket-soporte-metrica`, `ubicacion`, `zona-facturacion` | Sin hallazgos |
+| `almacenamiento-media`, `cliente`, `cliente-cobranza`, `contrato-cliente`, `dashboard`, `empresa`, `mensajeria-cliente`, `mikrotik-router-credentials`, `notificacion`, `pppoe-credentials`, `real-time-location`, `ruta-cobro`, `servicio`, `ticket-soporte`, `ticket-soporte-historial`, `ticket-soporte-metrica`, `ubicacion`, `zona-facturacion`, `cobranza`, `ciclo-facturacion` | Sin hallazgos |
 | `facturacion`, `ticket-soporte-conformidad` | Solo el falso positivo del check 13 (un enum con un valor igual a un rol) |
 | `usuario` | Check 13: su enum de roles y la regla "siempre queda un super administrador activo" (es de datos, no de permisos) |
 | `tareas-programadas` | Check 6: el `never` del `switch` de situaciones y un `Error` de prueba en un spec |
@@ -220,7 +218,6 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | `credito` | 4856 | 26 | 9 (aplazado) |
 | `generate-reports` | 2071 + helper de fechas | 4 | `reporte` (aplazado) |
 | `mikro-tik` | 1816 | 7 | 10 (fuera; PPPoE lo importa) |
-| `zona-facturacion-cron` | 1241 | crons | Final |
 | `Utils`, `shared`, `CustomDecoratorAuthToken`, `migrate.*`, `app.controller/service` | pocas | — | Transversal (§3.2) |
 
 ### 2.6 Historial por paso
@@ -255,6 +252,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 28 nov | `docs #42`, `tareas-programadas #1–#4`, `dashboard #5` | Bloque final, parte 1: guía de cobranza; registro con candado por arriendo; jornada (10:00) y repaso con los 4 crons de facturación como etapas; crédito y recorridos con candado; limpieza nocturna; foto mensual y su gráfica; consulta del registro y ejecución manual |
 | 30 nov | `mensajeria-cliente #3–#4`, `zona-facturacion #4`, `cliente #6` | Bloque final, parte 2 (puntos 6 y 7 del plan de cobranza): cola de comunicaciones con despacho en la jornada; configuración del corte por zona; exclusión del corte; historial de estados y comunicaciones del cliente. Migraciones 15 y 16 |
 | 30 nov | `zona-facturacion #5`, `cobranza #1–#3` | Bloque final, parte 3 (puntos 8 a 10): un mes en solo lista antes de avisar y cortar; casos de mora y avisos; lotes simulados o de solo lista; ejecución del corte con aprobación, exclusión y reintento; revisión diaria de suspendidos y mensaje de reactivación (evento `PPPOE_REACTIVACIONES`). Migración 18 |
+| 30 nov | `ciclo-facturacion #1–#2`, `docs #45–#46` | Bloque final, parte 4 (punto 11): generación por la fachada de facturación con ponerse al día y días 29–31; aviso de generación, recordatorios y día de pago por la cola sobre la factura pendiente más reciente; un resumen por etapa; `src/zona-facturacion-cron` borrado. Sin migraciones |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
@@ -402,7 +400,7 @@ En nombres, fusiones y alcance esta tabla manda sobre la propuesta de §15.1 del
 | 18 | `empresa` | `empresa` | ✅ Hecho | `empresa #1–#3`: datos de la empresa de la instalación (leer cualquier sesión, editar solo super administrador), sin creación ni borrado, rutas sin id, `seed` con datos de ejemplo, sin migraciones |
 | 19 | `ticket-soporte-metrica` | `metas-tickets` | ✅ Hecho | `ticket-soporte-metrica #1–#2`: avance calculado desde los tickets resueltos (principal o apoyo), sin metas encimadas, cancelar en vez de borrar, escrituras solo de oficina, métricas por mes, sin migraciones |
 | 20 | `dashboard` | `dashboard` | ✅ Hecho | `dashboard #1–#3`: cinco gráficas nuevas, solo lectura, panel general para todos menos técnicos, tickets resueltos por fecha de cierre, cobranza sin desinstalados, facturas sin anuladas, rutas sin uso retiradas, sin migraciones |
-| Final | `tareas-programadas` (H4), `cobranza` (H7–H10), `ciclo-facturacion` (H11) | `zona-facturacion-cron` y nuevos | En curso: ✅ `tareas-programadas` (`#1–#4`), ✅ `cobranza` (`#1–#3`); falta `ciclo-facturacion` | Los tres van, en ese orden: los crons de facturación de último (dueño, 27-nov-2026). `tareas-programadas` da candado, registro y reintento a todo cron (con migración aditiva); `cobranza` es el corte por mora con simulación, aprobación y conciliación. Primero, la foto mensual de clientes y morosidad. Incluye los días 29–31 y la limpieza de sesiones vencidas (G6). Diseño, horario y orden: `docs/guia-desarrollo-cobranza-corte-crm-nova.md` (jornada a las 10:00, repaso hasta las 18:00, candado por arriendo) |
+| Final | `tareas-programadas` (H4), `cobranza` (H7–H10), `ciclo-facturacion` (H11) | `zona-facturacion-cron` y nuevos | ✅ Hecho: `tareas-programadas #1–#4`, `cobranza #1–#3`, `ciclo-facturacion #1–#2` | Los tres van, en ese orden: los crons de facturación de último (dueño, 27-nov-2026). `tareas-programadas` da candado, registro y reintento a todo cron (con migración aditiva); `cobranza` es el corte por mora con simulación, aprobación y conciliación. Primero, la foto mensual de clientes y morosidad. Incluye los días 29–31 y la limpieza de sesiones vencidas (G6). Diseño, horario y orden: `docs/guia-desarrollo-cobranza-corte-crm-nova.md` (jornada a las 10:00, repaso hasta las 18:00, candado por arriendo) |
 | — | `reporte` | `generate-reports`, `modules/excel-reports`, `modules/reports` | No se refactoriza | Se queda como está (dueño, 27-nov-2026). Pendiente autorizado: comprobar el reporte de cobranza con el pipe estricto y, si falla, corregirlo con el cambio mínimo |
 
 Transversal: `Utils`, `shared` y `CustomDecoratorAuthToken` se absorben en `common/` o en el módulo
@@ -418,7 +416,6 @@ Deuda medida en los más grandes (para dimensionar):
 | `tickets-soporte` | 8 | 24 | 1 | 0 | 5 |
 | `cliente-internet` | 2 | 6 | 12 | 0 | 7 |
 | `mikro-tik` | 6 | 18 | 0 | 0 | 0 |
-| `zona-facturacion-cron` | 0 | 11 | 0 | 0 | 0 |
 | `ruta-cobro` | 0 | 10 | 6 | 0 | 2 |
 
 ---
@@ -594,8 +591,8 @@ H1 es saneamiento en sitio: commits `refactorizacion facturacion #N`, `refactori
 | Sesiones, refresh e intentos de auth | **Corregido** (`tareas-programadas #3`): a las 03:00 se borran las sesiones revocadas o vencidas hace más de 30 días (con sus refresh), los intentos de más de 90 días y las notificaciones de más de 90 días | Hecho |
 | `src/real-time-location` legacy | **Corregido** (paso 3): su `POST update-location` permitía escribir la ubicación de otro usuario y registraba datos personales en los logs | Hecho |
 | `SaldoCliente` | **Corregido** (pasos 4 y 6): el saldo se calcula al leer; el "saldo a favor" guardado era el total pagado y dejó de mostrarse | Hecho |
-| `zona-facturacion-cron` día de pago | El interruptor `enviarAvisoPago` no se lee: avisa si el general está encendido aunque el aviso esté apagado | Crons |
-| Zonas con días 29–31 | `shouldSkipZoneToday` las salta en meses cortos (en la copia local, una zona con generación el 30) | Crons |
+| `zona-facturacion-cron` día de pago | **Corregido** (`ciclo-facturacion #2`): el aviso de día de pago respeta `enviarAvisoPago` | Hecho |
+| Zonas con días 29–31 | **Corregido** (`ciclo-facturacion #1–#2`): generan y avisan el último día de los meses cortos | Hecho |
 | `facturacion` `delete-one-factura` | **Corregido** (paso 6): el usuario sale de la sesión | Hecho |
 | `generate-reports` `QueryCobranzaReport` | Fechas con `@IsDate` sin conversión: probable 400 con el pipe estricto (sin probar) | Antes del deploy |
 | Legacy en general | `throw new BadRequestException(...)` en services, `console.log` con datos, `new Date()` en UTC para fechas de negocio, métodos con `tx?: Prisma.TransactionClient` opcional (escrituras que a veces son atómicas y a veces no), `findMany` sin `count` en la misma transacción | Cada módulo al refactorizarse |
@@ -731,14 +728,12 @@ Cuando lo elija, preséntame su inventario (§4.1), los bugs, la propuesta y las
 No cambies código hasta que yo confirme.
 ```
 
-Para el bloque final (desde el 27-nov-2026), agrega al prompt:
+Con el refactor de módulos terminado (30-nov-2026), agrega al prompt:
 
 ```
-Toca el bloque final: tareas-programadas, luego cobranza y de último ciclo-facturacion
-(zona-facturacion-cron). Empieza por el inventario de tareas-programadas: qué crons existen, cuándo
-corren, qué escriben y qué efectos reales tienen, más la propuesta de candado, registro de
-ejecución y reintento con su migración aditiva. Si existe ../NOTAS-SEGURIDAD-CRM.md, léelo y
-recuérdame lo pendiente. Nunca ejecutes un cron ni nada que envíe mensajes o toque routers.
+El refactor de módulos está terminado. Toca preparar el despliegue (§10 de la guía, con §10.5 y
+§10.6) o lo transversal de §3.2; yo elijo. Si existe ../NOTAS-SEGURIDAD-CRM.md, léelo y recuérdame lo
+pendiente. Nunca ejecutes un cron ni nada que envíe mensajes o toque routers.
 ```
 
 ---
@@ -824,13 +819,25 @@ El resto (WhatsApp, Meta, almacenamiento, Firebase, MikroTik, plantillas) no cam
 - Rutas de los pasos 4 a 7 por HTTP; cambio de precio de un plan con contraseña; instalación por
   HTTP; reporte de cobranza (posible 400, §6.2).
 - Listas con volumen real (más de 5,400 tickets).
+- La jornada completa con `ciclo-facturacion` y `cobranza` sobre el registro real de tareas (solo se
+  probaron las etapas con una jornada simulada y la generación de 26 facturas en una transacción
+  revertida) y el despacho real de la cola.
 
 ### 10.6 Datos de producción por revisar
 
 - Clientes activos sin plan (no se facturan) y accesos PPPoE con un plan distinto al del cliente.
 - Clientes que dejaron de facturarse por el error de estados ya corregido (§6.1).
 - Clientes con sector de otro municipio, sectores sin nombre y coordenadas fuera de Guatemala.
-- Zonas con generación en los días 29 a 31 (los crons las saltan en meses cortos).
+- Zonas con generación en los días 29 a 31: hasta ahora `main` las salta en los meses cortos; con esta
+  versión generan el último día. Revisar si a alguna le falta la factura de un mes corto.
+- **Primera jornada tras el despliegue:** las zonas que ya pasaron su día de generación y aún no llegan
+  a su día de pago se ponen al día: generan la factura del periodo a quien no la tenga (por ejemplo,
+  clientes dados de alta después de ese día), sin aviso. Revisar antes qué zonas están en esa ventana.
+- Zonas con el recordatorio 1 o 2 **antes** del día de generación: hasta ahora no encontraban factura y
+  no avisaban; ahora recuerdan la factura pendiente más reciente (la del mes anterior). Revisar sus días
+  e interruptores.
+- Los avisos de factura, recordatorios y día de pago pasan a la cola: con
+  `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO` apagado **no sale ninguno** (hoy `main` sí los envía).
 - Que exista una sola empresa: la API anterior permitía crear más.
 - Usuarios que no pueden iniciar sesión porque se crearon con `/auth/regist-user` (contraseña
   codificada dos veces): ponerles una nueva.
