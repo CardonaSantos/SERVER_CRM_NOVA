@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from 'src/auth/auth.module';
 import { MensajeriaClienteModule } from 'src/modules/mensajeria-cliente/mensajeria-cliente.module';
 import { TareasProgramadasModule } from 'src/modules/tareas-programadas/tareas-programadas.module';
 import { ZonaFacturacionModule } from 'src/modules/zona-facturacion/zona-facturacion.module';
@@ -8,6 +9,7 @@ import { PrismaModule } from 'src/prisma/prisma.module';
 import { AVISOS_OFICINA } from './application/ports/avisos-oficina.port';
 import { CancelarLoteService } from './application/services/cancelar-lote.service';
 import { CortarRenglonService } from './application/services/cortar-renglon.service';
+import { REAUTENTICACION_OPERADOR_COBRANZA } from './application/ports/reautenticacion-operador.port';
 import { AprobarLoteCorteUseCase } from './application/use-cases/aprobar-lote-corte.use-case';
 import { CancelarLoteCorteUseCase } from './application/use-cases/cancelar-lote-corte.use-case';
 import { EjecutarLoteCorteUseCase } from './application/use-cases/ejecutar-lote-corte.use-case';
@@ -40,6 +42,7 @@ import { CarteraMoraPrismaQuery } from './infra/prisma/cartera-mora-prisma.query
 import { CasoMoraPrismaRepository } from './infra/prisma/caso-mora-prisma.repository';
 import { CobranzaPrismaQuery } from './infra/prisma/cobranza-prisma.query';
 import { LoteCortePrismaRepository } from './infra/prisma/lote-corte-prisma.repository';
+import { ReautenticacionAuthAdapter } from './infra/auth/reautenticacion-auth.adapter';
 import { CobranzaEventosWebsocketAdapter } from './infra/websocket/cobranza-eventos-websocket.adapter';
 import { CobranzaCron } from './presentation/cron/cobranza.cron';
 import { CasoMoraController } from './presentation/http/caso-mora.controller';
@@ -52,6 +55,7 @@ import { LoteCorteController } from './presentation/http/lote-corte.controller';
  */
 @Module({
   imports: [
+    AuthModule,
     PrismaModule,
     TareasProgramadasModule,
     MensajeriaClienteModule,
@@ -96,6 +100,10 @@ import { LoteCorteController } from './presentation/http/lote-corte.controller';
     cobranzaConfigProvider,
     { provide: AVISOS_OFICINA, useClass: AvisosOficinaNotificacionAdapter },
     { provide: COBRANZA_EVENTOS, useClass: CobranzaEventosWebsocketAdapter },
+    {
+      provide: REAUTENTICACION_OPERADOR_COBRANZA,
+      useClass: ReautenticacionAuthAdapter,
+    },
   ],
 })
 export class CobranzaModule {}

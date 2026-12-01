@@ -27,18 +27,28 @@ import {
   COBRANZA_EVENTOS,
   CobranzaEventosPort,
 } from '../ports/cobranza-eventos.port';
+import {
+  REAUTENTICACION_OPERADOR_COBRANZA,
+  ReautenticacionOperadorPort,
+} from '../ports/reautenticacion-operador.port';
 
-export type AprobarLoteCorteInput = { loteId: number; usuarioId: number };
+export type AprobarLoteCorteInput = {
+  loteId: number;
+  usuarioId: number;
+  contrasenaActual: string;
+};
 
 /**
- * Autoriza el corte de un lote (C10). No corta aquí: lo hace el siguiente
- * repaso dentro de la ventana.
+ * Autoriza el corte de un lote (C10), con la contraseña de quien aprueba. No
+ * corta aquí: lo hace el siguiente repaso dentro de la ventana.
  */
 @Injectable()
 export class AprobarLoteCorteUseCase {
   constructor(
     @Inject(LOTE_CORTE_REPOSITORY)
     private readonly lotes: LoteCorteRepositoryPort,
+    @Inject(REAUTENTICACION_OPERADOR_COBRANZA)
+    private readonly reautenticacion: ReautenticacionOperadorPort,
     @Inject(ZONA_FACTURACION)
     private readonly zonas: ZonaFacturacionFacadePort,
     @Inject(UNIDAD_DE_TRABAJO)
@@ -50,6 +60,11 @@ export class AprobarLoteCorteUseCase {
   ) {}
 
   async execute(input: AprobarLoteCorteInput): Promise<LoteCorteDetalle> {
+    await this.reautenticacion.confirmar(
+      input.usuarioId,
+      input.contrasenaActual,
+    );
+
     const lote = await this.lotes.findById(input.loteId);
     if (!lote) throw new CobranzaLoteNoEncontradoError();
 

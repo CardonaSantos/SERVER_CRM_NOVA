@@ -258,6 +258,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 30 nov | `ciclo-facturacion #1–#2`, `docs #45–#46` | Bloque final, parte 4 (punto 11): generación por la fachada de facturación con ponerse al día y días 29–31; aviso de generación, recordatorios y día de pago por la cola sobre la factura pendiente más reciente; un resumen por etapa; `src/zona-facturacion-cron` borrado. Sin migraciones |
 | 1 dic | `zona-facturacion #6` | Pedido por la interfaz Angular: `GET /facturacion-zona/:zonaId`, el detalle de una zona para sus pantallas de edición y de corte. Sin migración. El adaptador Prisma no se probó contra la base |
 | 1 dic | `zona-facturacion #7` | El corte de una zona comprueba la contraseña (la ruta la pedía pero no la verificaba). Hallazgo de la interfaz Angular |
+| 1 dic | `cobranza #4` | Aprobar un lote y reintentar un cliente comprueban la contraseña (llevaban `@OperacionSensible` sin verificarla) y reciben `{ contrasenaActual }` |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).

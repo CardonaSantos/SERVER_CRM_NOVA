@@ -12,6 +12,7 @@ import {
 import { CasoMoraPresenter } from '../presenters/caso-mora.presenter';
 import { LoteCortePresenter } from '../presenters/lote-corte.presenter';
 import { CancelarCasoMoraDto } from './cancelar-caso-mora.dto';
+import { ContrasenaLoteCorteDto } from './contrasena-lote-corte.dto';
 import { ListarCasosMoraQueryDto } from './listar-casos-mora-query.dto';
 import { ListarLotesCorteQueryDto } from './listar-lotes-corte-query.dto';
 
@@ -22,6 +23,16 @@ const validar = (
 ) => new ValidacionGlobalPipe().transform(valor, { type, metatype });
 
 describe('DTO y presenters de cobranza', () => {
+  it('aprobar y reintentar exigen la contraseña', async () => {
+    await expect(
+      validar(ContrasenaLoteCorteDto, { contrasenaActual: 'secreta' }, 'body'),
+    ).resolves.toEqual({ contrasenaActual: 'secreta' });
+    await expect(validar(ContrasenaLoteCorteDto, {}, 'body')).rejects.toThrow();
+    await expect(
+      validar(ContrasenaLoteCorteDto, { contrasenaActual: '' }, 'body'),
+    ).rejects.toThrow();
+  });
+
   it('la query de casos acepta filtros de la URL', async () => {
     await expect(
       validar(ListarCasosMoraQueryDto, {

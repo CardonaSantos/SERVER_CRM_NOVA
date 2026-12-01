@@ -26,11 +26,16 @@ import {
   COBRANZA_EVENTOS,
   CobranzaEventosPort,
 } from '../ports/cobranza-eventos.port';
+import {
+  REAUTENTICACION_OPERADOR_COBRANZA,
+  ReautenticacionOperadorPort,
+} from '../ports/reautenticacion-operador.port';
 
 export type ReintentarRenglonCorteInput = {
   loteId: number;
   renglonId: number;
   usuarioId: number;
+  contrasenaActual: string;
 };
 
 const ADMITEN_REINTENTO: readonly EstadoLoteCorte[] = [
@@ -41,13 +46,16 @@ const ADMITEN_REINTENTO: readonly EstadoLoteCorte[] = [
 
 /**
  * Devuelve a la cola un cliente cuyo corte falló, aunque haya agotado los
- * intentos. Se corta en el siguiente repaso dentro de la ventana.
+ * intentos, con la contraseña de quien lo pide. Se corta en el siguiente
+ * repaso dentro de la ventana.
  */
 @Injectable()
 export class ReintentarRenglonCorteUseCase {
   constructor(
     @Inject(LOTE_CORTE_REPOSITORY)
     private readonly lotes: LoteCorteRepositoryPort,
+    @Inject(REAUTENTICACION_OPERADOR_COBRANZA)
+    private readonly reautenticacion: ReautenticacionOperadorPort,
     @Inject(UNIDAD_DE_TRABAJO)
     private readonly unidad: UnidadDeTrabajoPort,
     @Inject(COBRANZA_QUERY) private readonly consultas: CobranzaQueryPort,
@@ -57,6 +65,11 @@ export class ReintentarRenglonCorteUseCase {
   ) {}
 
   async execute(input: ReintentarRenglonCorteInput): Promise<LoteCorteDetalle> {
+    await this.reautenticacion.confirmar(
+      input.usuarioId,
+      input.contrasenaActual,
+    );
+
     const lote = await this.lotes.findById(input.loteId);
     if (!lote) throw new CobranzaLoteNoEncontradoError();
     if (!ADMITEN_REINTENTO.includes(lote.estado)) {

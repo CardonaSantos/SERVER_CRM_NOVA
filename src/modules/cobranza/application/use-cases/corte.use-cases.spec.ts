@@ -46,6 +46,7 @@ import {
 } from './liberar-lotes-corte.use-case';
 import { ListarLotesPorEjecutarUseCase } from './listar-lotes-por-ejecutar.use-case';
 import { ReintentarRenglonCorteUseCase } from './reintentar-renglon-corte.use-case';
+import { ReautenticacionOperadorPort } from '../ports/reautenticacion-operador.port';
 
 /** 10:30 de Guatemala del 6 de marzo. */
 const JORNADA = '2027-03-06T16:30:00Z';
@@ -73,6 +74,7 @@ describe('corte por mora', () => {
   let reloj: RelojFijo;
   let corteActivo: boolean;
   let modoActual: ModoCorteZona;
+  let confirmaciones: [number, string][];
   let avisosOficina: {
     loteId: number;
     suspendidos: number;
@@ -86,6 +88,14 @@ describe('corte por mora', () => {
     corteActivo,
   });
   const unidad = new UnidadDeTrabajoEnMemoria();
+  const reautenticacion: ReautenticacionOperadorPort = {
+    confirmar: (usuarioId, contrasena) => {
+      confirmaciones.push([usuarioId, contrasena]);
+      return contrasena === 'correcta'
+        ? Promise.resolve()
+        : Promise.reject(new Error('credenciales'));
+    },
+  };
   const consultas = {
     findLote: async (id: number) => ({ id }) as LoteCorteDetalle,
   } as unknown as CobranzaQueryPort;
@@ -134,15 +144,16 @@ describe('corte por mora', () => {
       cancelacion(),
       cortar(),
     ).execute({ zonaId: 1, zona: z, fechaOperativa });
-  const aprobar = () =>
+  const aprobar = (contrasenaActual = 'correcta') =>
     new AprobarLoteCorteUseCase(
       lotes,
+      reautenticacion,
       zonas,
       unidad,
       consultas,
       eventos,
       reloj,
-    ).execute({ loteId: 1, usuarioId: USUARIO });
+    ).execute({ loteId: 1, usuarioId: USUARIO, contrasenaActual });
   const cancelarLote = (motivo = 'Lista equivocada') =>
     new CancelarLoteCorteUseCase(lotes, consultas, cancelacion()).execute({
       loteId: 1,
@@ -163,14 +174,15 @@ describe('corte por mora', () => {
       usuarioId: USUARIO,
       motivo: 'Prometió pagar',
     });
-  const reintentar = (renglonId: number) =>
+  const reintentar = (renglonId: number, contrasenaActual = 'correcta') =>
     new ReintentarRenglonCorteUseCase(
       lotes,
+      reautenticacion,
       unidad,
       consultas,
       eventos,
       reloj,
-    ).execute({ loteId: 1, renglonId, usuarioId: USUARIO });
+    ).execute({ loteId: 1, renglonId, usuarioId: USUARIO, contrasenaActual });
 
   /** Casos con aviso enviado y gracia terminada, y su lote del día. */
   async function loteCon(
@@ -224,6 +236,7 @@ describe('corte por mora', () => {
     corteActivo = true;
     modoActual = ModoCorteZona.CON_APROBACION;
     avisosOficina = [];
+    confirmaciones = [];
   });
 
   describe('aprobar y ejecutar', () => {
@@ -253,6 +266,30 @@ describe('corte por mora', () => {
       await aprobar();
       expect(lotes.lotes[0].aprobadoPorId).toBe(USUARIO);
       await expect(aprobar()).rejects.toThrow(CobranzaLoteEstadoInvalidoError);
+    });
+
+    it('sin la contraseña correcta no se aprueba el lote', async () => {
+      await loteCon([{ id: 1 }]);
+
+      await expect(aprobar('equivocada')).rejects.toThrow('credenciales');
+
+      expect(confirmaciones).toEqual([[USUARIO, 'equivocada']]);
+      expect(estadoLote()).toBe(EstadoLoteCorte.PENDIENTE_APROBACION);
+    });
+
+    it('sin la contraseña correcta no se reintenta el cliente', async () => {
+      await loteCon([{ id: 1 }]);
+      await aprobar();
+      pppoe.fallos.set(11, 'COMANDO_RECHAZADO');
+      await ejecutar();
+      await ejecutar();
+
+      await expect(reintentar(1, 'equivocada')).rejects.toThrow('credenciales');
+
+      expect(lotes.fila(1)).toMatchObject({
+        estado: EstadoRenglonCorte.FALLIDO,
+        intentos: 2,
+      });
     });
 
     it('suspende con clave y motivo, encola el aviso y avisa a la oficina', async () => {

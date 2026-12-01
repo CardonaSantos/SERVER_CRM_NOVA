@@ -22,6 +22,7 @@ import { ExcluirRenglonCorteUseCase } from '../../application/use-cases/excluir-
 import { ReintentarRenglonCorteUseCase } from '../../application/use-cases/reintentar-renglon-corte.use-case';
 import { ListarLotesCorteUseCase } from '../../application/use-cases/listar-lotes-corte.use-case';
 import { ObtenerLoteCorteUseCase } from '../../application/use-cases/obtener-lote-corte.use-case';
+import { ContrasenaLoteCorteDto } from '../dto/contrasena-lote-corte.dto';
 import { ListarLotesCorteQueryDto } from '../dto/listar-lotes-corte-query.dto';
 import { MotivoLoteCorteDto } from '../dto/motivo-lote-corte.dto';
 import { LoteCortePresenter } from '../presenters/lote-corte.presenter';
@@ -75,12 +76,14 @@ export class LoteCorteController {
   @OperacionSensible()
   async aprobar(
     @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ContrasenaLoteCorteDto,
     @Actor() actor: ActorHttp,
   ) {
     return LoteCortePresenter.detalle(
       await this.aprobarLote.execute({
         loteId: id,
         usuarioId: actor.usuarioId,
+        contrasenaActual: dto.contrasenaActual,
       }),
     );
   }
@@ -128,6 +131,7 @@ export class LoteCorteController {
   async reintentar(
     @Param('id', ParseIntPipe) id: number,
     @Param('renglonId', ParseIntPipe) renglonId: number,
+    @Body() dto: ContrasenaLoteCorteDto,
     @Actor() actor: ActorHttp,
   ) {
     return LoteCortePresenter.detalle(
@@ -135,6 +139,7 @@ export class LoteCorteController {
         loteId: id,
         renglonId,
         usuarioId: actor.usuarioId,
+        contrasenaActual: dto.contrasenaActual,
       }),
     );
   }
