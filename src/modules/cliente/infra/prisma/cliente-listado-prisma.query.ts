@@ -26,6 +26,12 @@ import {
   ResumenCartera,
 } from '../../domain/read-models/cliente-listado.read-model';
 
+/** Un texto de solo dígitos también busca al cliente con ese id (hasta el máximo de un entero de 32 bits). */
+const idExacto = (termino: string): { id: number }[] =>
+  /^\d{1,10}$/.test(termino) && Number(termino) <= 2_147_483_647
+    ? [{ id: Number(termino) }]
+    : [];
+
 const NOMBRADO = { select: { id: true, nombre: true } } as const;
 
 /** Una cuenta en estos estados ya no cuenta como acceso del cliente. */
@@ -379,9 +385,11 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
         OR: [
           { searchNombre: contiene(termino) },
           { telefono: contiene(termino) },
+          { dpi: contiene(termino) },
           { IP: { direccionIp: contiene(termino) } },
           { sector: { nombre: contiene(termino) } },
           { direccion: contiene(termino) },
+          ...idExacto(termino),
         ],
       })),
     };
