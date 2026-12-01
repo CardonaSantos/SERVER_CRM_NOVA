@@ -125,6 +125,7 @@ export class ZonaFacturacionController {
     const zona = await this.configurarCorteZona.execute({
       zonaId,
       usuarioId: actor.usuarioId,
+      contrasenaActual: dto.contrasenaActual,
       cambios: {
         modoCorte: dto.modo,
         facturasVencidasCorte: dto.facturasVencidas,

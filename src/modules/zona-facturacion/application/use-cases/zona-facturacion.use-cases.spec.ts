@@ -16,6 +16,7 @@ import { EliminarZonaFacturacionUseCase } from './eliminar-zona-facturacion.use-
 import { ObtenerZonaFacturacionUseCase } from './obtener-zona-facturacion.use-case';
 import { VerificarZonaFacturacionAsignableUseCase } from './verificar-zona-facturacion-asignable.use-case';
 import { ConfigurarCorteZonaFacturacionUseCase } from './configurar-corte-zona-facturacion.use-case';
+import { ReautenticacionOperadorPort } from '../ports/reautenticacion-operador.port';
 import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
 import { ZonaFacturacionModoCorteNoPermitidoError } from '../../domain/errors/zona-facturacion.errors';
 
@@ -24,10 +25,20 @@ const AHORA = new Date('2026-11-26T18:00:00Z');
 describe('Casos de uso de zonas de facturación', () => {
   let zonas: ZonaFacturacionRepositoryFake;
   let reloj: RelojFijo;
+  let confirmaciones: [number, string][];
+  const reautenticacion: ReautenticacionOperadorPort = {
+    confirmar: (usuarioId, contrasena) => {
+      confirmaciones.push([usuarioId, contrasena]);
+      return contrasena === 'correcta'
+        ? Promise.resolve()
+        : Promise.reject(new Error('credenciales'));
+    },
+  };
 
   beforeEach(() => {
     zonas = new ZonaFacturacionRepositoryFake();
     reloj = new RelojFijo(AHORA);
+    confirmaciones = [];
   });
 
   it('crea una zona', async () => {
@@ -100,6 +111,7 @@ describe('Casos de uso de zonas de facturación', () => {
       new ConfigurarCorteZonaFacturacionUseCase(
         zonas,
         { plantillasCorteConfiguradas },
+        reautenticacion,
         reloj,
       );
 
@@ -109,6 +121,7 @@ describe('Casos de uso de zonas de facturación', () => {
       const zona = await caso().execute({
         zonaId: id,
         usuarioId: 7,
+        contrasenaActual: 'correcta',
         cambios: { modoCorte: ModoCorteZona.SOLO_LISTA },
       });
 
@@ -122,6 +135,23 @@ describe('Casos de uso de zonas de facturación', () => {
       });
     });
 
+    it('sin la contraseña correcta no cambia nada', async () => {
+      const id = zonas.sembrar();
+
+      await expect(
+        caso().execute({
+          zonaId: id,
+          usuarioId: 7,
+          contrasenaActual: 'equivocada',
+          cambios: { modoCorte: ModoCorteZona.SOLO_LISTA },
+        }),
+      ).rejects.toThrow('credenciales');
+
+      expect(confirmaciones).toEqual([[7, 'equivocada']]);
+      expect(zonas.filas.get(id)!.modoCorte).toBe(ModoCorteZona.DESACTIVADO);
+      expect(zonas.filas.get(id)!.corteConfiguradoPorId).toBeNull();
+    });
+
     it('sin plantillas configuradas no pasa a con aprobación', async () => {
       const id = zonas.sembrar({
         modoCorte: ModoCorteZona.SOLO_LISTA,
@@ -132,6 +162,7 @@ describe('Casos de uso de zonas de facturación', () => {
         caso(false).execute({
           zonaId: id,
           usuarioId: 7,
+          contrasenaActual: 'correcta',
           cambios: { modoCorte: ModoCorteZona.CON_APROBACION },
         }),
       ).rejects.toThrow(ZonaFacturacionModoCorteNoPermitidoError);
@@ -140,7 +171,12 @@ describe('Casos de uso de zonas de facturación', () => {
 
     it('rechaza una zona inexistente', async () => {
       await expect(
-        caso().execute({ zonaId: 99, usuarioId: 7, cambios: {} }),
+        caso().execute({
+          zonaId: 99,
+          usuarioId: 7,
+          contrasenaActual: 'correcta',
+          cambios: {},
+        }),
       ).rejects.toThrow(ZonaFacturacionNoEncontradaError);
     });
   });
