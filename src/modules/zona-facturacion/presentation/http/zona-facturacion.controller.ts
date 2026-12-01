@@ -20,6 +20,7 @@ import { CrearZonaFacturacionUseCase } from '../../application/use-cases/crear-z
 import { EliminarZonaFacturacionUseCase } from '../../application/use-cases/eliminar-zona-facturacion.use-case';
 import { ListarOpcionesZonaFacturacionUseCase } from '../../application/use-cases/listar-opciones-zona-facturacion.use-case';
 import { ListarZonasFacturacionUseCase } from '../../application/use-cases/listar-zonas-facturacion.use-case';
+import { ObtenerZonaFacturacionUseCase } from '../../application/use-cases/obtener-zona-facturacion.use-case';
 import { ActualizarZonaFacturacionDto } from '../dto/actualizar-zona-facturacion.dto';
 import { ConfigurarCorteZonaFacturacionDto } from '../dto/configurar-corte-zona-facturacion.dto';
 import { CrearZonaFacturacionDto } from '../dto/crear-zona-facturacion.dto';
@@ -38,6 +39,7 @@ export class ZonaFacturacionController {
     private readonly listarZonas: ListarZonasFacturacionUseCase,
     private readonly listarOpciones: ListarOpcionesZonaFacturacionUseCase,
     private readonly configurarCorteZona: ConfigurarCorteZonaFacturacionUseCase,
+    private readonly obtenerZona: ObtenerZonaFacturacionUseCase,
   ) {}
 
   @Post()
@@ -77,6 +79,14 @@ export class ZonaFacturacionController {
     const zonas = await this.listarOpciones.execute();
 
     return zonas.map((zona) => ZonaFacturacionPresenter.opcion(zona));
+  }
+
+  // Va después de `opciones-filtro`: si no, esa ruta se leería como un id.
+  @Get(':zonaId')
+  async obtener(@Param('zonaId', ParseIntPipe) zonaId: number) {
+    const zona = await this.obtenerZona.execute(zonaId);
+
+    return ZonaFacturacionPresenter.item(zona);
   }
 
   @Patch(':zonaId')

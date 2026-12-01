@@ -16,6 +16,9 @@ export interface ZonaFacturacionQueryPort {
     paginacion: Paginacion,
   ): Promise<ResultadoPaginado<ZonaFacturacionListItem>>;
 
+  /** Una zona activa con sus contadores; `null` si no existe o está eliminada. */
+  findById(id: number): Promise<ZonaFacturacionListItem | null>;
+
   /** Todas las zonas activas, para combos y filtros. */
   findOpciones(): Promise<ZonaFacturacionOpcion[]>;
 

@@ -1,4 +1,6 @@
 import { RelojFijo } from 'src/common/reloj/reloj-fijo';
+import { ZonaFacturacionQueryPort } from '../../domain/ports/zona-facturacion-query.port';
+import { ZonaFacturacionListItem } from '../../domain/read-models/zona-facturacion-listado.read-model';
 import {
   ZonaFacturacionEliminadaError,
   ZonaFacturacionEnUsoError,
@@ -11,6 +13,7 @@ import {
 import { ActualizarZonaFacturacionUseCase } from './actualizar-zona-facturacion.use-case';
 import { CrearZonaFacturacionUseCase } from './crear-zona-facturacion.use-case';
 import { EliminarZonaFacturacionUseCase } from './eliminar-zona-facturacion.use-case';
+import { ObtenerZonaFacturacionUseCase } from './obtener-zona-facturacion.use-case';
 import { VerificarZonaFacturacionAsignableUseCase } from './verificar-zona-facturacion-asignable.use-case';
 import { ConfigurarCorteZonaFacturacionUseCase } from './configurar-corte-zona-facturacion.use-case';
 import { ModoCorteZona } from '../../domain/enums/modo-corte-zona.enum';
@@ -36,6 +39,32 @@ describe('Casos de uso de zonas de facturación', () => {
     expect(zonas.filas.get(1)).toMatchObject({
       nombre: DATOS_ZONA.nombre,
       creadoEn: AHORA,
+    });
+  });
+
+  describe('obtener una', () => {
+    const consulta = (zona: ZonaFacturacionListItem | null) =>
+      ({ findById: () => Promise.resolve(zona) }) as Pick<
+        ZonaFacturacionQueryPort,
+        'findById'
+      > as ZonaFacturacionQueryPort;
+
+    it('devuelve la zona con sus contadores', async () => {
+      const zona = {
+        id: 4,
+        clientes: 2,
+        facturas: 9,
+      } as ZonaFacturacionListItem;
+
+      await expect(
+        new ObtenerZonaFacturacionUseCase(consulta(zona)).execute(4),
+      ).resolves.toBe(zona);
+    });
+
+    it('responde no encontrada si no existe o está eliminada', async () => {
+      await expect(
+        new ObtenerZonaFacturacionUseCase(consulta(null)).execute(99),
+      ).rejects.toThrow(ZonaFacturacionNoEncontradaError);
     });
   });
 

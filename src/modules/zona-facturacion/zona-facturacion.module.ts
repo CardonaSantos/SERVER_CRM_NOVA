@@ -9,6 +9,7 @@ import { CrearZonaFacturacionUseCase } from './application/use-cases/crear-zona-
 import { EliminarZonaFacturacionUseCase } from './application/use-cases/eliminar-zona-facturacion.use-case';
 import { ListarOpcionesZonaFacturacionUseCase } from './application/use-cases/listar-opciones-zona-facturacion.use-case';
 import { ListarZonasFacturacionUseCase } from './application/use-cases/listar-zonas-facturacion.use-case';
+import { ObtenerZonaFacturacionUseCase } from './application/use-cases/obtener-zona-facturacion.use-case';
 import { VerificarZonaFacturacionAsignableUseCase } from './application/use-cases/verificar-zona-facturacion-asignable.use-case';
 import { ZONA_FACTURACION_QUERY } from './domain/ports/zona-facturacion-query.port';
 import { ZONA_FACTURACION_REPOSITORY } from './domain/ports/zona-facturacion-repository.port';
@@ -33,6 +34,7 @@ import { ZONA_FACTURACION } from './public/zona-facturacion.facade.port';
     ActualizarZonaFacturacionUseCase,
     EliminarZonaFacturacionUseCase,
     ListarZonasFacturacionUseCase,
+    ObtenerZonaFacturacionUseCase,
     ListarOpcionesZonaFacturacionUseCase,
     VerificarZonaFacturacionAsignableUseCase,
     ConfigurarCorteZonaFacturacionUseCase,

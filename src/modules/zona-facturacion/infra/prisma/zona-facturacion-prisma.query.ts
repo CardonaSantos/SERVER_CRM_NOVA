@@ -39,6 +39,23 @@ const ORDEN: Record<
   [OrdenZonaFacturacion.CREADO_EN]: (dir) => ({ creadoEn: dir }),
 };
 
+type ZonaConContadores = Prisma.FacturacionZonaGetPayload<{
+  include: { _count: typeof CONTEOS };
+}>;
+
+/** La misma forma en el listado y en el detalle. */
+function aItem(record: ZonaConContadores): ZonaFacturacionListItem {
+  return {
+    ...ZonaFacturacionPrismaMapper.configuracion(record),
+    ...ZonaFacturacionPrismaMapper.corte(record),
+    id: record.id,
+    creadoEn: record.creadoEn,
+    actualizadoEn: record.actualizadoEn,
+    clientes: record._count.clientes,
+    facturas: record._count.facturas,
+  };
+}
+
 @Injectable()
 export class ZonaFacturacionPrismaQuery implements ZonaFacturacionQueryPort {
   constructor(private readonly prisma: PrismaService) {}
@@ -63,17 +80,16 @@ export class ZonaFacturacionPrismaQuery implements ZonaFacturacionQueryPort {
       this.prisma.facturacionZona.count({ where }),
     ]);
 
-    const items = records.map((record) => ({
-      ...ZonaFacturacionPrismaMapper.configuracion(record),
-      ...ZonaFacturacionPrismaMapper.corte(record),
-      id: record.id,
-      creadoEn: record.creadoEn,
-      actualizadoEn: record.actualizadoEn,
-      clientes: record._count.clientes,
-      facturas: record._count.facturas,
-    }));
+    return crearResultadoPaginado(records.map(aItem), total, paginacion);
+  }
 
-    return crearResultadoPaginado(items, total, paginacion);
+  async findById(id: number): Promise<ZonaFacturacionListItem | null> {
+    const record = await this.prisma.facturacionZona.findFirst({
+      where: { ...this.construirWhere({}), id },
+      include: { _count: CONTEOS },
+    });
+
+    return record ? aItem(record) : null;
   }
 
   async findOpciones(): Promise<ZonaFacturacionOpcion[]> {

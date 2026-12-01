@@ -256,6 +256,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 30 nov | `mensajeria-cliente #3–#4`, `zona-facturacion #4`, `cliente #6` | Bloque final, parte 2 (puntos 6 y 7 del plan de cobranza): cola de comunicaciones con despacho en la jornada; configuración del corte por zona; exclusión del corte; historial de estados y comunicaciones del cliente. Migraciones 15 y 16 |
 | 30 nov | `zona-facturacion #5`, `cobranza #1–#3` | Bloque final, parte 3 (puntos 8 a 10): un mes en solo lista antes de avisar y cortar; casos de mora y avisos; lotes simulados o de solo lista; ejecución del corte con aprobación, exclusión y reintento; revisión diaria de suspendidos y mensaje de reactivación (evento `PPPOE_REACTIVACIONES`). Migración 18 |
 | 30 nov | `ciclo-facturacion #1–#2`, `docs #45–#46` | Bloque final, parte 4 (punto 11): generación por la fachada de facturación con ponerse al día y días 29–31; aviso de generación, recordatorios y día de pago por la cola sobre la factura pendiente más reciente; un resumen por etapa; `src/zona-facturacion-cron` borrado. Sin migraciones |
+| 1 dic | `zona-facturacion #6` | Pedido por la interfaz Angular: `GET /facturacion-zona/:zonaId`, el detalle de una zona para sus pantallas de edición y de corte. Sin migración. El adaptador Prisma no se probó contra la base |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
