@@ -10,6 +10,24 @@ export type ClienteTablaFiltros = {
   sectorId?: number;
   estado?: string;
   estadoCobranza?: string;
+  servicioInternetId?: number;
+  routerId?: number;
+  asesorId?: number;
+  conSaldo?: boolean;
+  excluidoCorte?: boolean;
+  pppoe?: 'CON_CUENTA' | 'SIN_CUENTA';
+};
+
+/** Zona de facturación con lo que decide cuándo se factura, se paga y se corta. */
+export type ZonaTablaReadModel = {
+  id: number;
+  nombre: string;
+  diaPago: number;
+  diaGeneracionFactura: number;
+  diaCorte: number | null;
+  modoCorte: string;
+  suspenderTrasFacturas: number | null;
+  diasGraciaCorte: number | null;
 };
 
 /** Lo que necesita la clasificación de crédito de cada factura. */
@@ -36,8 +54,15 @@ export type ClienteTablaItem = {
   departamento: NombradoReadModel | null;
   municipio: NombradoReadModel | null;
   sector: NombradoReadModel | null;
-  facturacionZona: NombradoReadModel | null;
+  facturacionZona: ZonaTablaReadModel | null;
   direccionIp: string | null;
+  asesor: NombradoReadModel | null;
+  router: NombradoReadModel | null;
+  excluidoDelCorte: boolean;
+  /** Cuenta PPPoE vigente (no eliminada ni cancelada), si tiene. */
+  cuentaPppoe: { usuario: string; estado: string } | null;
+  saldoPendiente: number;
+  facturasPendientes: number;
   servicioInternet: {
     id: number;
     nombre: string;

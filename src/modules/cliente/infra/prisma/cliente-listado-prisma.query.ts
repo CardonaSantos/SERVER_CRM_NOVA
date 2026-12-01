@@ -12,6 +12,7 @@ import { normalizarBusqueda } from '../../domain/policies/nombre-busqueda.policy
 import {
   calcularSaldo,
   ESTADOS_FACTURA_CON_DEUDA,
+  tieneDeuda,
 } from '../../domain/policies/saldo.policy';
 import { ClienteListadoQueryPort } from '../../domain/ports/cliente-listado-query.port';
 import {
@@ -27,6 +28,9 @@ import {
 
 const NOMBRADO = { select: { id: true, nombre: true } } as const;
 
+/** Una cuenta en estos estados ya no cuenta como acceso del cliente. */
+const PPPOE_SIN_VIGENCIA = ['ELIMINADA', 'CANCELADA'] as const;
+
 const SELECT_TABLA = {
   id: true,
   nombre: true,
@@ -41,7 +45,29 @@ const SELECT_TABLA = {
   sector: NOMBRADO,
   departamento: NOMBRADO,
   municipio: NOMBRADO,
-  facturacionZona: NOMBRADO,
+  facturacionZona: {
+    select: {
+      id: true,
+      nombre: true,
+      diaPago: true,
+      diaGeneracionFactura: true,
+      diaCorte: true,
+      modoCorte: true,
+      suspenderTrasFacturas: true,
+      diasGraciaCorte: true,
+    },
+  },
+  asesor: NOMBRADO,
+  MikrotikRouter: NOMBRADO,
+  excluirCorteAutomatico: true,
+  accesosInternet: {
+    where: {
+      cuentaPppoe: { is: { estado: { notIn: [...PPPOE_SIN_VIGENCIA] } } },
+    },
+    orderBy: { id: 'desc' },
+    take: 1,
+    select: { cuentaPppoe: { select: { usuario: true, estado: true } } },
+  },
   IP: { select: { direccionIp: true } },
   servicioInternet: {
     select: {
@@ -56,6 +82,7 @@ const SELECT_TABLA = {
     select: {
       id: true,
       estadoFacturaInternet: true,
+      montoPago: true,
       creadoEn: true,
       fechaPagoEsperada: true,
       fechaPagada: true,
@@ -129,6 +156,20 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
       sector: r.sector,
       facturacionZona: r.facturacionZona,
       direccionIp: r.IP?.direccionIp ?? null,
+      asesor: r.asesor,
+      router: r.MikrotikRouter,
+      excluidoDelCorte: r.excluirCorteAutomatico,
+      cuentaPppoe: r.accesosInternet[0]?.cuentaPppoe ?? null,
+      saldoPendiente: calcularSaldo(
+        r.facturaInternet.map((f) => ({
+          estado: f.estadoFacturaInternet,
+          monto: Number(f.montoPago ?? 0),
+          pagos: f.pagos,
+        })),
+      ).saldoPendiente,
+      facturasPendientes: r.facturaInternet.filter((f) =>
+        tieneDeuda(f.estadoFacturaInternet),
+      ).length,
       servicioInternet: r.servicioInternet,
       facturas: r.facturaInternet.map((f) => ({
         id: f.id,
@@ -312,10 +353,28 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
       municipioId: filtros.municipioId,
       departamentoId: filtros.departamentoId,
       sectorId: filtros.sectorId,
+      servicioInternetId: filtros.servicioInternetId,
+      mikrotikRouterId: filtros.routerId,
+      asesorId: filtros.asesorId,
+      excluirCorteAutomatico: filtros.excluidoCorte,
       estadoCliente: filtros.estado as EstadoCliente | undefined,
       estadoCobranza: filtros.estadoCobranza as
         | EstadoCobranzaCliente
         | undefined,
+      ...(filtros.conSaldo !== undefined && {
+        facturaInternet: filtros.conSaldo
+          ? { some: FACTURAS_CON_DEUDA.where }
+          : { none: FACTURAS_CON_DEUDA.where },
+      }),
+      ...(filtros.pppoe && {
+        accesosInternet: {
+          [filtros.pppoe === 'CON_CUENTA' ? 'some' : 'none']: {
+            cuentaPppoe: {
+              is: { estado: { notIn: [...PPPOE_SIN_VIGENCIA] } },
+            },
+          },
+        },
+      }),
       AND: terminos.map((termino) => ({
         OR: [
           { searchNombre: contiene(termino) },

@@ -14,6 +14,19 @@ export class ClasificacionCreditoResponseDto {
   clasificacion: string;
 }
 
+export class ZonaTablaResponseDto {
+  id: number;
+  nombre: string;
+  diaPago: number;
+  diaGeneracionFactura: number;
+  diaCorte: number | null;
+  corte: {
+    modo: string;
+    facturasVencidas: number | null;
+    diasGracia: number | null;
+  };
+}
+
 export class ClienteTablaResponseDto {
   id: number;
   nombreCompleto: string;
@@ -27,8 +40,14 @@ export class ClienteTablaResponseDto {
   departamento: NombradoResponseDto | null;
   municipio: NombradoResponseDto | null;
   sector: NombradoResponseDto | null;
-  facturacionZona: NombradoResponseDto | null;
+  facturacionZona: ZonaTablaResponseDto | null;
   direccionIp: string | null;
+  asesor: NombradoResponseDto | null;
+  router: NombradoResponseDto | null;
+  excluidoDelCorte: boolean;
+  cuentaPppoe: { usuario: string; estado: string } | null;
+  saldoPendiente: number;
+  facturasPendientes: number;
   servicioInternet: {
     id: number;
     nombre: string;
