@@ -14,6 +14,10 @@ import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
+import { ActualizarContactoClienteUseCase } from '../../application/use-cases/actualizar-contacto-cliente.use-case';
+import { AgregarContactoClienteUseCase } from '../../application/use-cases/agregar-contacto-cliente.use-case';
+import { ListarContactosClienteUseCase } from '../../application/use-cases/listar-contactos-cliente.use-case';
+import { QuitarContactoClienteUseCase } from '../../application/use-cases/quitar-contacto-cliente.use-case';
 import { ActualizarClienteUseCase } from '../../application/use-cases/actualizar-cliente.use-case';
 import { CrearClienteUseCase } from '../../application/use-cases/crear-cliente.use-case';
 import { EliminarClienteUseCase } from '../../application/use-cases/eliminar-cliente.use-case';
@@ -26,8 +30,14 @@ import { ListarClientesUseCase } from '../../application/use-cases/listar-client
 import { ListarOpcionesClienteUseCase } from '../../application/use-cases/listar-opciones-cliente.use-case';
 import { ObtenerClienteEdicionUseCase } from '../../application/use-cases/obtener-cliente-edicion.use-case';
 import { ObtenerDetalleClienteUseCase } from '../../application/use-cases/obtener-detalle-cliente.use-case';
+import { RelacionContactoCliente } from '../../domain/enums/relacion-contacto-cliente.enum';
+import { DatosContactoCliente } from '../../domain/policies/contacto.policy';
 import { EstadoOperativoCliente } from '../../domain/enums/estado-operativo-cliente.enum';
 import { ActualizarClienteDto } from '../dto/actualizar-cliente.dto';
+import {
+  ActualizarContactoClienteDto,
+  CrearContactoClienteDto,
+} from '../dto/contacto-cliente.dto';
 import { CrearClienteDto } from '../dto/crear-cliente.dto';
 import { EliminarClienteDto } from '../dto/eliminar-cliente.dto';
 import { ExcluirClienteCorteDto } from '../dto/excluir-cliente-corte.dto';
@@ -35,6 +45,7 @@ import { ListarHistorialEstadoClienteQueryDto } from '../dto/listar-historial-es
 import { ListarClientesCampaniaQueryDto } from '../dto/listar-clientes-campania-query.dto';
 import { ListarClientesQueryDto } from '../dto/listar-clientes-query.dto';
 import { ListarClientesRutaQueryDto } from '../dto/listar-clientes-ruta-query.dto';
+import { ClienteContactoPresenter } from '../presenters/cliente-contacto.presenter';
 import { ClienteFichaPresenter } from '../presenters/cliente-ficha.presenter';
 import { ClienteHistorialPresenter } from '../presenters/cliente-historial.presenter';
 import { ClienteListadoPresenter } from '../presenters/cliente-listado.presenter';
@@ -49,6 +60,17 @@ function contratoDe(dto: CrearClienteDto | ActualizarClienteDto) {
     fechaFirma: dto.fechaFirma ? new Date(dto.fechaFirma) : undefined,
     archivoContrato: dto.archivoContrato,
     observaciones: dto.observacionesContrato,
+  };
+}
+
+/** Sin relación el contacto queda como OTRO; con WhatsApp por defecto. */
+function contactoDe(dto: CrearContactoClienteDto): DatosContactoCliente {
+  return {
+    nombre: dto.nombre,
+    telefono: dto.telefono,
+    relacion: dto.relacion ?? RelacionContactoCliente.OTRO,
+    whatsapp: dto.whatsapp ?? true,
+    nota: dto.nota ?? null,
   };
 }
 
@@ -68,6 +90,10 @@ export class ClienteController {
     private readonly excluirCorte: ExcluirClienteCorteUseCase,
     private readonly quitarExclusionCorte: QuitarExclusionCorteClienteUseCase,
     private readonly listarHistorial: ListarHistorialEstadoClienteUseCase,
+    private readonly listarContactos: ListarContactosClienteUseCase,
+    private readonly agregarContacto: AgregarContactoClienteUseCase,
+    private readonly actualizarContacto: ActualizarContactoClienteUseCase,
+    private readonly quitarContacto: QuitarContactoClienteUseCase,
   ) {}
 
   /** Tabla de clientes con su clasificación de crédito y la cartera. */
@@ -182,6 +208,7 @@ export class ClienteController {
         coordenadas: dto.coordenadas,
         servicioIds: dto.servicesIds,
         contrato: contratoDe(dto),
+        contactos: dto.contactos?.map(contactoDe),
       }),
     );
   }
@@ -300,5 +327,63 @@ export class ClienteController {
         empresaId: actor.empresaId,
       }),
     );
+  }
+
+  /** Contactos adicionales del cliente. Todos menos el técnico. */
+  @Get(':id/contactos')
+  @Roles(...ROLES_SIN_TECNICO)
+  async contactos(@Param('id', ParseIntPipe) clienteId: number) {
+    return ClienteContactoPresenter.lista(
+      await this.listarContactos.execute({ clienteId }),
+    );
+  }
+
+  /** Suma un contacto (hasta 10 por cliente). Todos menos el técnico. */
+  @Post(':id/contactos')
+  @Roles(...ROLES_SIN_TECNICO)
+  async agregarUnContacto(
+    @Param('id', ParseIntPipe) clienteId: number,
+    @Body() dto: CrearContactoClienteDto,
+  ) {
+    return ClienteContactoPresenter.contacto(
+      await this.agregarContacto.execute({
+        clienteId,
+        contacto: contactoDe(dto),
+      }),
+    );
+  }
+
+  /** Edita un contacto: lo que no llega no cambia. Todos menos el técnico. */
+  @Patch(':id/contactos/:contactoId')
+  @Roles(...ROLES_SIN_TECNICO)
+  async actualizarUnContacto(
+    @Param('id', ParseIntPipe) clienteId: number,
+    @Param('contactoId', ParseIntPipe) contactoId: number,
+    @Body() dto: ActualizarContactoClienteDto,
+  ) {
+    return ClienteContactoPresenter.contacto(
+      await this.actualizarContacto.execute({
+        clienteId,
+        contactoId,
+        cambios: {
+          ...(dto.nombre !== undefined && { nombre: dto.nombre }),
+          ...(dto.telefono !== undefined && { telefono: dto.telefono }),
+          ...(dto.relacion !== undefined && { relacion: dto.relacion }),
+          ...(dto.whatsapp !== undefined && { whatsapp: dto.whatsapp }),
+          ...(dto.nota !== undefined && { nota: dto.nota }),
+        },
+      }),
+    );
+  }
+
+  /** Quita un contacto. Todos menos el técnico. */
+  @Delete(':id/contactos/:contactoId')
+  @HttpCode(204)
+  @Roles(...ROLES_SIN_TECNICO)
+  async quitarUnContacto(
+    @Param('id', ParseIntPipe) clienteId: number,
+    @Param('contactoId', ParseIntPipe) contactoId: number,
+  ): Promise<void> {
+    await this.quitarContacto.execute({ clienteId, contactoId });
   }
 }

@@ -8,6 +8,8 @@ import {
   ClienteEdicionReadModel,
 } from '../../domain/read-models/cliente-ficha.read-model';
 
+import { aContactoReadModel as aContacto } from './cliente-contacto-prisma.repository';
+
 const NOMBRADO = { select: { id: true, nombre: true } } as const;
 const PERSONA = { select: { id: true, nombre: true, rol: true } } as const;
 
@@ -154,6 +156,7 @@ const SELECT_DETALLE = {
       },
     },
   },
+  contactos: { orderBy: { id: 'asc' } },
   clienteServicios: {
     select: {
       id: true,
@@ -210,6 +213,7 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
       observaciones: r.observaciones,
       contactoReferenciaNombre: r.contactoReferenciaNombre,
       contactoReferenciaTelefono: r.contactoReferenciaTelefono,
+      contactos: r.contactos.map(aContacto),
       estadoCliente: r.estadoCliente,
       estadoCobranza: r.estadoCobranza,
       estadoServicioMikrotik: r.estadoServicioMikrotik,
@@ -286,6 +290,7 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
         servicioInternet: {
           select: { id: true, nombre: true, velocidad: true },
         },
+        contactos: { orderBy: { id: 'asc' } },
         clienteServicios: { select: { servicio: NOMBRADO } },
         medias: { select: IMAGEN },
         ContratoFisico: {
@@ -313,6 +318,7 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
       observaciones: r.observaciones,
       contactoReferenciaNombre: r.contactoReferenciaNombre,
       contactoReferenciaTelefono: r.contactoReferenciaTelefono,
+      contactos: r.contactos.map(aContacto),
       enviarRecordatorio: r.enviarRecordatorio,
       estadoCliente: r.estadoCliente,
       estadoCobranza: r.estadoCobranza,

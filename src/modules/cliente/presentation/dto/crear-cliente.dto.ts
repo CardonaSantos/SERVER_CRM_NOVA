@@ -8,7 +8,11 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  ArrayMaxSize,
+  ValidateNested,
 } from 'class-validator';
+import { MAX_CONTACTOS_CLIENTE } from '../../domain/policies/contacto.policy';
+import { CrearContactoClienteDto } from './contacto-cliente.dto';
 import { EstadoOperativoCliente } from '../../domain/enums/estado-operativo-cliente.enum';
 
 const ESTADOS_DE_ALTA = [
@@ -76,6 +80,14 @@ export class CrearClienteDto {
   @IsOptional()
   @IsString()
   contactoReferenciaTelefono?: string;
+
+  /** Contactos adicionales (hasta 10); el teléfono principal y la referencia van aparte */
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(MAX_CONTACTOS_CLIENTE)
+  @ValidateNested({ each: true })
+  @Type(() => CrearContactoClienteDto)
+  contactos?: CrearContactoClienteDto[];
 
   /** Contraseña WiFi del router del cliente */
   @IsOptional()

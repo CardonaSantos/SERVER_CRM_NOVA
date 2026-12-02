@@ -84,3 +84,30 @@ export class ClienteEstadoDependePppoeError extends DomainError {
     );
   }
 }
+
+export class ClienteContactoDatosInvalidosError extends DomainError {
+  readonly codigo = 'CLIENTE_CONTACTO_DATOS_INVALIDOS';
+  readonly tipo: TipoErrorDominio = 'INVALIDO';
+
+  constructor(mensaje: string) {
+    super(mensaje);
+  }
+}
+
+export class ClienteContactoNoEncontradoError extends DomainError {
+  readonly codigo = 'CLIENTE_CONTACTO_NO_ENCONTRADO';
+  readonly tipo: TipoErrorDominio = 'NO_ENCONTRADO';
+
+  constructor() {
+    super('Contacto no encontrado.');
+  }
+}
+
+export class ClienteContactosLimiteError extends DomainError {
+  readonly codigo = 'CLIENTE_CONTACTOS_LIMITE';
+  readonly tipo: TipoErrorDominio = 'CONFLICTO';
+
+  constructor(limite: number) {
+    super(`Un cliente admite hasta ${limite} contactos adicionales.`);
+  }
+}

@@ -10,11 +10,15 @@ import { EstadoServicioMikrotik } from '../../domain/enums/estado-servicio-mikro
 import { TipoCambioCliente } from '../../domain/enums/tipo-cambio-cliente.enum';
 import { PppoeAccesoInternetFacadePort } from '../../../pppoe-acceso-internet/public/pppoe-acceso-internet.facade.port';
 import { EstadoAccesoInternet } from '../../../pppoe-acceso-internet/public/pppoe-acceso-internet.types';
+import { RelacionContactoCliente } from '../../domain/enums/relacion-contacto-cliente.enum';
+import { MAX_CONTACTOS_CLIENTE } from '../../domain/policies/contacto.policy';
 import {
+  ClienteContactosLimiteError,
   ClienteEliminadoError,
   ClienteEstadoDependePppoeError,
   ClienteNoEncontradoError,
 } from '../../domain/errors/cliente.errors';
+import { ClienteContactoRepositoryFake } from '../../test/fakes/cliente-contacto-repository.fake';
 import { ClienteRepositoryFake } from '../../test/fakes/cliente-repository.fake';
 import {
   ContratoClienteFacadePort,
@@ -32,6 +36,7 @@ const { ACTIVO, SUSPENDIDO, DESINSTALADO } = EstadoOperativoCliente;
 
 describe('alta y edición de clientes', () => {
   let clientes: ClienteRepositoryFake;
+  let contactosFake: ClienteContactoRepositoryFake;
   let contratosGuardados: GuardarContratoFisicoInput[];
   let contratos: ContratoClienteFacadePort;
   let unidad: UnidadDeTrabajoEnMemoria;
@@ -45,6 +50,7 @@ describe('alta y edición de clientes', () => {
 
   beforeEach(() => {
     clientes = new ClienteRepositoryFake();
+    contactosFake = new ClienteContactoRepositoryFake();
     contratosGuardados = [];
     contratos = {
       guardarContratoFisico: (c) => {
@@ -127,6 +133,7 @@ describe('alta y edición de clientes', () => {
         servicios,
         ubicaciones,
         reloj,
+        contactosFake,
       );
     }
 
@@ -149,6 +156,46 @@ describe('alta y edición de clientes', () => {
         { idContrato: 'C-1', clienteId: id },
       ]);
       expect(unidad.aperturas).toHaveLength(1);
+    });
+
+    it('guarda los contactos adicionales con el cliente', async () => {
+      const cliente = await crear().execute({
+        ...input,
+        contactos: [
+          {
+            nombre: ' Rosa ',
+            telefono: '5555-1234',
+            relacion: RelacionContactoCliente.FAMILIAR,
+            whatsapp: true,
+            nota: null,
+          },
+        ],
+      });
+
+      expect(contactosFake.filas).toMatchObject([
+        { clienteId: cliente.id, nombre: 'Rosa' },
+      ]);
+    });
+
+    it('con más contactos que el máximo no guarda nada', () => {
+      const contacto = {
+        nombre: 'Rosa',
+        telefono: '5555-1234',
+        relacion: RelacionContactoCliente.OTRO,
+        whatsapp: true,
+        nota: null,
+      };
+
+      expect(() =>
+        crear().execute({
+          ...input,
+          contactos: Array.from(
+            { length: MAX_CONTACTOS_CLIENTE + 1 },
+            () => contacto,
+          ),
+        }),
+      ).toThrow(ClienteContactosLimiteError);
+      expect(clientes.filas.size).toBe(0);
     });
 
     it('sin coordenadas ni contrato no los registra', async () => {

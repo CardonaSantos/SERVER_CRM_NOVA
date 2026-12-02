@@ -27,6 +27,16 @@ import {
   ClienteRepositoryPort,
   GuardarIpCliente,
 } from '../../domain/ports/cliente-repository.port';
+import {
+  CLIENTE_CONTACTO_REPOSITORY,
+  ClienteContactoRepositoryPort,
+} from '../../domain/ports/cliente-contacto-repository.port';
+import {
+  DatosContactoCliente,
+  MAX_CONTACTOS_CLIENTE,
+  normalizarContacto,
+} from '../../domain/policies/contacto.policy';
+import { ClienteContactosLimiteError } from '../../domain/errors/cliente.errors';
 import { CrearClienteProps } from '../../domain/props/cliente.props';
 import {
   CONTRATO_CLIENTE,
@@ -45,10 +55,12 @@ export type CrearClienteInput = {
   servicioIds: number[];
   /** Sin número no se registra contrato. */
   contrato?: Omit<GuardarContratoFisicoInput, 'clienteId'> | null;
+  /** Contactos adicionales; el teléfono principal y la referencia son del cliente. */
+  contactos?: DatosContactoCliente[];
 };
 
 /**
- * Alta de un cliente con su IP, ubicación, servicios, primera factura y
+ * Alta de un cliente con su IP, ubicación, servicios, contactos, primera factura y
  * contrato. Todo o nada.
  */
 @Injectable()
@@ -69,11 +81,17 @@ export class CrearClienteUseCase {
     @Inject(UBICACION)
     private readonly ubicaciones: UbicacionFacadePort,
     @Inject(RELOJ) private readonly reloj: RelojPort,
+    @Inject(CLIENTE_CONTACTO_REPOSITORY)
+    private readonly contactos: ClienteContactoRepositoryPort,
   ) {}
 
   execute(input: CrearClienteInput): Promise<ClienteEntity> {
     const ahora = this.reloj.ahora();
     const nuevo = ClienteEntity.create(input.cliente, ahora);
+    const contactos = (input.contactos ?? []).map(normalizarContacto);
+    if (contactos.length > MAX_CONTACTOS_CLIENTE) {
+      throw new ClienteContactosLimiteError(MAX_CONTACTOS_CLIENTE);
+    }
 
     return this.unidad.ejecutar(async () => {
       await this.zonas.verificarAsignable(input.cliente.facturacionZonaId);
@@ -102,6 +120,7 @@ export class CrearClienteUseCase {
         );
       }
 
+      await this.contactos.crearVarios(clienteId, contactos);
       await this.clientes.guardarIp(clienteId, input.ip);
       await this.clientes.reemplazarServicios(
         clienteId,

@@ -13,6 +13,7 @@ const detalle: ClienteDetalleReadModel = {
   observaciones: null,
   contactoReferenciaNombre: null,
   contactoReferenciaTelefono: null,
+  contactos: [],
   estadoCliente: 'ACTIVO',
   estadoCobranza: 'AL_DIA',
   estadoServicioMikrotik: 'ACTIVO',

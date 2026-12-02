@@ -4,6 +4,7 @@ import {
   ImagenClienteReadModel,
   TicketClienteReadModel,
 } from '../../domain/read-models/cliente-ficha.read-model';
+import { ClienteContactoPresenter } from './cliente-contacto.presenter';
 import { nombrado } from './cliente-listado.presenter';
 
 const fecha = (valor: Date | null): string | null =>
@@ -26,6 +27,7 @@ export class ClienteFichaPresenter {
       observaciones: c.observaciones,
       contactoReferenciaNombre: c.contactoReferenciaNombre,
       contactoReferenciaTelefono: c.contactoReferenciaTelefono,
+      contactos: ClienteContactoPresenter.lista(c.contactos),
       estadoCliente: c.estadoCliente,
       estadoCobranza: c.estadoCobranza,
       estadoServicioMikrotik: c.estadoServicioMikrotik,
@@ -149,6 +151,7 @@ export class ClienteFichaPresenter {
       observaciones: c.observaciones,
       contactoReferenciaNombre: c.contactoReferenciaNombre,
       contactoReferenciaTelefono: c.contactoReferenciaTelefono,
+      contactos: ClienteContactoPresenter.lista(c.contactos),
       estado: c.estadoCliente,
       estadoCobranza: c.estadoCobranza,
       coordenadas: c.coordenadas

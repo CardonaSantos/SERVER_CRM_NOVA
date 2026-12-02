@@ -10,12 +10,18 @@ import { ContratoClienteModule } from '../contrato-cliente/contrato-cliente.modu
 import { ClienteFacade } from './application/facade/cliente.facade';
 import { CLASIFICACION_CREDITO } from './application/ports/clasificacion-credito.port';
 import { ActualizarClienteUseCase } from './application/use-cases/actualizar-cliente.use-case';
+import { ActualizarContactoClienteUseCase } from './application/use-cases/actualizar-contacto-cliente.use-case';
+import { AgregarContactoClienteUseCase } from './application/use-cases/agregar-contacto-cliente.use-case';
+import { ListarContactosClienteUseCase } from './application/use-cases/listar-contactos-cliente.use-case';
+import { QuitarContactoClienteUseCase } from './application/use-cases/quitar-contacto-cliente.use-case';
 import { ActualizarIpClienteUseCase } from './application/use-cases/actualizar-ip-cliente.use-case';
 import { CrearClienteUseCase } from './application/use-cases/crear-cliente.use-case';
 import { EliminarClienteUseCase } from './application/use-cases/eliminar-cliente.use-case';
 import { ExcluirClienteCorteUseCase } from './application/use-cases/excluir-cliente-corte.use-case';
 import { ListarHistorialEstadoClienteUseCase } from './application/use-cases/listar-historial-estado-cliente.use-case';
 import { QuitarExclusionCorteClienteUseCase } from './application/use-cases/quitar-exclusion-corte-cliente.use-case';
+import { CLIENTE_CONTACTO_REPOSITORY } from './domain/ports/cliente-contacto-repository.port';
+import { ClienteContactoPrismaRepository } from './infra/prisma/cliente-contacto-prisma.repository';
 import { CLIENTE_HISTORIAL_QUERY } from './domain/ports/cliente-historial-query.port';
 import { ClienteHistorialPrismaQuery } from './infra/prisma/cliente-historial-prisma.query';
 import { MarcarClienteDesinstaladoUseCase } from './application/use-cases/marcar-cliente-desinstalado.use-case';
@@ -63,6 +69,10 @@ import { CLIENTE } from './public/cliente.facade.port';
     ExcluirClienteCorteUseCase,
     QuitarExclusionCorteClienteUseCase,
     ListarHistorialEstadoClienteUseCase,
+    ListarContactosClienteUseCase,
+    AgregarContactoClienteUseCase,
+    ActualizarContactoClienteUseCase,
+    QuitarContactoClienteUseCase,
     ListarClientesUseCase,
     ListarClientesRutaUseCase,
     ListarClientesCampaniaUseCase,
@@ -76,6 +86,10 @@ import { CLIENTE } from './public/cliente.facade.port';
     { provide: CLIENTE, useExisting: ClienteFacade },
     // Adaptadores
     { provide: CLIENTE_REPOSITORY, useClass: ClientePrismaRepository },
+    {
+      provide: CLIENTE_CONTACTO_REPOSITORY,
+      useClass: ClienteContactoPrismaRepository,
+    },
     { provide: CLIENTE_LISTADO_QUERY, useClass: ClienteListadoPrismaQuery },
     { provide: CLIENTE_FICHA_QUERY, useClass: ClienteFichaPrismaQuery },
     { provide: CLIENTE_HISTORIAL_QUERY, useClass: ClienteHistorialPrismaQuery },

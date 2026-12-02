@@ -1,4 +1,5 @@
 import { SaldoCliente } from '../policies/saldo.policy';
+import { ContactoClienteReadModel } from '../ports/cliente-contacto-repository.port';
 import { NombradoReadModel } from './cliente-listado.read-model';
 
 export type ImagenClienteReadModel = {
@@ -82,6 +83,8 @@ export type ClienteDetalleReadModel = {
   observaciones: string | null;
   contactoReferenciaNombre: string | null;
   contactoReferenciaTelefono: string | null;
+  /** Contactos adicionales, del más antiguo al más reciente. */
+  contactos: ContactoClienteReadModel[];
   estadoCliente: string;
   estadoCobranza: string;
   estadoServicioMikrotik: string;
@@ -170,6 +173,7 @@ export type ClienteEdicionReadModel = {
   observaciones: string | null;
   contactoReferenciaNombre: string | null;
   contactoReferenciaTelefono: string | null;
+  contactos: ContactoClienteReadModel[];
   enviarRecordatorio: boolean;
   estadoCliente: string;
   estadoCobranza: string;

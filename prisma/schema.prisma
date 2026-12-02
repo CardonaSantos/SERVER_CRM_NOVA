@@ -704,6 +704,8 @@ model ClienteInternet {
   instalaciones         ClienteInstalacion[]
   desinstalaciones      ClienteDesinstalacion[]
   historialEstados      ClienteEstadoHistorial[]
+  // Contactos adicionales al teléfono principal y la referencia
+  contactos             ClienteContacto[]
   // ACCESOS A INTERNET Y CONFIGS
   accesosInternet       ClienteAccesoInternet[]
   // Soft delete / restauración
@@ -2384,6 +2386,34 @@ model ClienteArchivo {
 
   creadoEn      DateTime @default(now())
   actualizadoEn DateTime @updatedAt
+}
+
+/// Quién es el contacto adicional de un cliente.
+enum RelacionContactoCliente {
+  FAMILIAR
+  CONYUGE
+  TRABAJO
+  VECINO
+  PAGADOR
+  OTRO
+}
+
+/// Personas a quienes llamar o escribir además del teléfono principal y de la
+/// referencia que ya guarda el cliente. Hasta 10 por cliente.
+model ClienteContacto {
+  id            Int                     @id @default(autoincrement())
+  clienteId     Int
+  nombre        String
+  telefono      String
+  relacion      RelacionContactoCliente @default(OTRO)
+  /// Si el número recibe mensajes de WhatsApp.
+  whatsapp      Boolean                 @default(true)
+  nota          String?
+  creadoEn      DateTime                @default(now())
+  actualizadoEn DateTime                @updatedAt
+  cliente       ClienteInternet         @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+
+  @@index([clienteId])
 }
 
 model ClienteReferencia {
