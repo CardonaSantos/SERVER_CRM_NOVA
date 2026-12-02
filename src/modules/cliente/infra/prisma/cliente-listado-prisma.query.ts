@@ -35,7 +35,7 @@ const idExacto = (termino: string): { id: number }[] =>
 const NOMBRADO = { select: { id: true, nombre: true } } as const;
 
 /** Una cuenta en estos estados ya no cuenta como acceso del cliente. */
-const PPPOE_SIN_VIGENCIA = ['ELIMINADA', 'CANCELADA'] as const;
+export const PPPOE_SIN_VIGENCIA = ['ELIMINADA', 'CANCELADA'] as const;
 
 const SELECT_TABLA = {
   id: true,

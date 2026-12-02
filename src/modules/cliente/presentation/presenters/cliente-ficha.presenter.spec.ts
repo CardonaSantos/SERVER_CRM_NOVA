@@ -37,6 +37,7 @@ const detalle: ClienteDetalleReadModel = {
   sector: null,
   empresa: null,
   mikrotik: null,
+  cuentaPppoe: null,
   ip: null,
   ubicacion: null,
   facturacionZona: null,
@@ -81,6 +82,24 @@ describe('ClienteFichaPresenter.detalle', () => {
       motivo: 'Arreglo de pago',
       excluidoPorId: 4,
       excluidoEn: FECHA.toISOString(),
+    });
+  });
+
+  it('entrega la cuenta PPPoE sin credenciales, o null si no tiene', () => {
+    expect(ClienteFichaPresenter.detalle(detalle).cuentaPppoe).toBeNull();
+
+    const r = ClienteFichaPresenter.detalle({
+      ...detalle,
+      cuentaPppoe: {
+        usuario: 'ana.perez',
+        estado: 'ACTIVA',
+        contrasena: 'secreta',
+      } as never,
+    });
+
+    expect(r.cuentaPppoe).toStrictEqual({
+      usuario: 'ana.perez',
+      estado: 'ACTIVA',
     });
   });
 

@@ -9,6 +9,7 @@ import {
 } from '../../domain/read-models/cliente-ficha.read-model';
 
 import { aContactoReadModel as aContacto } from './cliente-contacto-prisma.repository';
+import { PPPOE_SIN_VIGENCIA } from './cliente-listado-prisma.query';
 
 const NOMBRADO = { select: { id: true, nombre: true } } as const;
 const PERSONA = { select: { id: true, nombre: true, rol: true } } as const;
@@ -103,6 +104,14 @@ const SELECT_DETALLE = {
   sector: NOMBRADO,
   empresa: NOMBRADO,
   MikrotikRouter: NOMBRADO,
+  accesosInternet: {
+    where: {
+      cuentaPppoe: { is: { estado: { notIn: [...PPPOE_SIN_VIGENCIA] } } },
+    },
+    orderBy: { id: 'desc' },
+    take: 1,
+    select: { cuentaPppoe: { select: { usuario: true, estado: true } } },
+  },
   IP: {
     select: { id: true, direccionIp: true, gateway: true, mascara: true },
   },
@@ -237,6 +246,7 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
       sector: r.sector,
       empresa: r.empresa,
       mikrotik: r.MikrotikRouter,
+      cuentaPppoe: r.accesosInternet[0]?.cuentaPppoe ?? null,
       ip: r.IP && {
         id: r.IP.id,
         direccion: r.IP.direccionIp,

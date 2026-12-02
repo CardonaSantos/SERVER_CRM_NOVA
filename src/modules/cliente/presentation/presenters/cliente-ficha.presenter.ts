@@ -57,6 +57,10 @@ export class ClienteFichaPresenter {
       sector: nombrado(c.sector),
       empresa: nombrado(c.empresa),
       mikrotik: nombrado(c.mikrotik),
+      cuentaPppoe: c.cuentaPppoe && {
+        usuario: c.cuentaPppoe.usuario,
+        estado: c.cuentaPppoe.estado,
+      },
       IP: c.ip && {
         id: c.ip.id,
         direccion: c.ip.direccion,
