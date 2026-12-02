@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { ROLES_OFICINA, ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
+import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { RELOJ, RelojPort } from 'src/common/reloj/reloj.port';
 import {
   DestinoTiempoReal,
@@ -34,7 +34,7 @@ type Cambio = 'ASSIGNED' | 'UNASSIGNED';
 /** Solo a los usuarios que entran o salen del ticket. */
 export const EVENTO_TICKET_ASIGNACION_CAMBIADA =
   'ticket-soporte:asignacion-cambiada';
-/** A la oficina: el panel vuelve a pedir el ticket. */
+/** A todos menos técnicos: el panel vuelve a pedir el ticket. */
 export const EVENTO_TICKET_ESTADO_CAMBIADO = 'ticket-soporte:estado-cambiado';
 
 /** `tipo` de los datos del push de asignación: la app navega con él. */
@@ -107,7 +107,7 @@ export class TicketAvisosNotificacionAdapter implements TicketAvisosPort {
             titulo: ticket.titulo,
             tecnico: nombreTecnico,
           },
-          { roles: ROLES_OFICINA },
+          { roles: ROLES_SIN_TECNICO },
         ),
     ]);
   }

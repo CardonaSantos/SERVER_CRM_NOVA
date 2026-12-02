@@ -1,6 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 
-import { ROLES_OFICINA, ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
+import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { RelojFijo } from 'src/common/reloj/reloj-fijo';
 import { TiempoRealEnMemoria } from 'src/common/tiempo-real/tiempo-real-en-memoria';
 import { MensajeriaClienteFacadePort } from 'src/modules/mensajeria-cliente/public/mensajeria-cliente.facade.port';
@@ -110,7 +110,7 @@ describe('TicketAvisosNotificacionAdapter', () => {
     expect(notificaciones.enviarPush).not.toHaveBeenCalled();
   });
 
-  it('avisa el cambio de estado a la oficina, aunque el ticket no tenga empresa', async () => {
+  it('avisa el cambio de estado a todos menos técnicos, aunque el ticket no tenga empresa', async () => {
     await adapter.cambioEstado(TICKET, null);
 
     expect(tiempoReal.emitidos).toEqual([
@@ -122,7 +122,7 @@ describe('TicketAvisosNotificacionAdapter', () => {
           titulo: 'Sin señal',
           tecnico: null,
         },
-        destino: { roles: ROLES_OFICINA },
+        destino: { roles: ROLES_SIN_TECNICO },
       },
     ]);
   });

@@ -12,8 +12,6 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
-import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_OFICINA, ROLES_TECNICO } from 'src/auth/roles/grupos-roles';
 import { CrearTicketConformidadUseCase } from '../../application/use-cases/crear-ticket-conformidad.use-case';
 import { ObtenerConformidadActualTicketUseCase } from '../../application/use-cases/obtener-conformidad-actual-ticket.use-case';
 import { ObtenerDetalleTicketConformidadUseCase } from '../../application/use-cases/obtener-detalle-ticket-conformidad.use-case';
@@ -33,7 +31,6 @@ export class TicketSoporteConformidadController {
   ) {}
 
   @Post('tickets/:ticketId')
-  @Roles(...ROLES_OFICINA, ...ROLES_TECNICO)
   async crear(
     @Param('ticketId', ParseIntPipe) ticketId: number,
     @Actor() actor: ActorHttp,
@@ -47,7 +44,6 @@ export class TicketSoporteConformidadController {
   }
 
   @Post(':conformidadId/firma-tecnico')
-  @Roles(...ROLES_OFICINA, ...ROLES_TECNICO)
   @HttpCode(HttpStatus.OK)
   @UseInterceptors(FileInterceptor('firma'))
   async firmarComoTecnico(

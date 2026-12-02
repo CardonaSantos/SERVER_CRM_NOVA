@@ -92,7 +92,7 @@ para el estado completo la pantalla vuelve a pedir el recurso por HTTP.
 - **Datos:** `{ rutaId: number }`.
 
 ### `ticket-soporte:estado-cambiado`
-- **Para:** oficina.
+- **Para:** todos los roles menos el técnico.
 - **Cuándo:** un ticket cambia de estado (iniciar, enviar a revisión, devolver, resolver,
   cancelar, reabrir).
 - **Datos:**

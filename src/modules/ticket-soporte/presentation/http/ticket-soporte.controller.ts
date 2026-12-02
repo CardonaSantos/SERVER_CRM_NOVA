@@ -15,7 +15,6 @@ import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import {
   perteneceA,
-  ROLES_OFICINA,
   ROLES_SIN_TECNICO,
   ROLES_TECNICO,
 } from 'src/auth/roles/grupos-roles';
@@ -43,11 +42,8 @@ import { ResolverTicketDto } from '../dto/resolver-ticket.dto';
 import { TicketActividadPresenter } from '../presenters/ticket-actividad.presenter';
 import { TicketPresenter } from '../presenters/ticket.presenter';
 
-/** La oficina cambia cualquier ticket. */
-const gestiona = (actor: ActorHttp) => perteneceA(ROLES_OFICINA, actor.rol);
-
-/** Todos menos el técnico asignan y fijan. */
-const puedeAsignar = (actor: ActorHttp) =>
+/** Todos menos el técnico operan cualquier ticket: lo editan, asignan y cierran. */
+const gestiona = (actor: ActorHttp) =>
   perteneceA(ROLES_SIN_TECNICO, actor.rol);
 
 /** Un técnico solo ve los tickets que tiene asignados. */
@@ -109,7 +105,7 @@ export class TicketSoporteController {
     return this.crearTicket.execute({
       ...quienActua(actor),
       empresaId: actor.empresaId,
-      puedeAsignar: puedeAsignar(actor),
+      puedeAsignar: gestiona(actor),
       titulo: dto.titulo,
       descripcion: dto.descripcion,
       clienteId: dto.clienteId,
@@ -162,7 +158,7 @@ export class TicketSoporteController {
         ticketId,
         usuarioId: actor.usuarioId,
         gestiona: gestiona(actor),
-        puedeAsignar: puedeAsignar(actor),
+        puedeAsignar: gestiona(actor),
         soloAsignadosA: alcance(actor),
       }),
     );
@@ -202,7 +198,7 @@ export class TicketSoporteController {
     );
   }
 
-  /** La oficina edita todo; los demás, salvo el técnico, asignan y fijan. */
+  /** Todos menos el técnico editan, asignan y fijan. */
   @Patch(':ticketId')
   @Roles(...ROLES_SIN_TECNICO)
   actualizar(
@@ -228,8 +224,8 @@ export class TicketSoporteController {
     });
   }
 
+  /** El técnico, solo en los tickets que tiene asignados. */
   @Post(':ticketId/iniciar')
-  @Roles(...ROLES_OFICINA, ...ROLES_TECNICO)
   @HttpCode(HttpStatus.OK)
   iniciar(
     @Param('ticketId', ParseIntPipe) ticketId: number,
@@ -238,8 +234,8 @@ export class TicketSoporteController {
     return this.iniciarTicket.execute({ ticketId, ...quienActua(actor) });
   }
 
+  /** El técnico, solo en los tickets que tiene asignados. */
   @Post(':ticketId/enviar-revision')
-  @Roles(...ROLES_OFICINA, ...ROLES_TECNICO)
   @HttpCode(HttpStatus.OK)
   revision(
     @Param('ticketId', ParseIntPipe) ticketId: number,
@@ -249,7 +245,7 @@ export class TicketSoporteController {
   }
 
   @Post(':ticketId/devolver')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_SIN_TECNICO)
   @HttpCode(HttpStatus.OK)
   devolver(
     @Param('ticketId', ParseIntPipe) ticketId: number,
@@ -259,7 +255,7 @@ export class TicketSoporteController {
   }
 
   @Post(':ticketId/resolver')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_SIN_TECNICO)
   @HttpCode(HttpStatus.OK)
   resolver(
     @Param('ticketId', ParseIntPipe) ticketId: number,
@@ -276,7 +272,7 @@ export class TicketSoporteController {
   }
 
   @Post(':ticketId/cancelar')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_SIN_TECNICO)
   @HttpCode(HttpStatus.OK)
   cancelar(
     @Param('ticketId', ParseIntPipe) ticketId: number,
@@ -291,7 +287,7 @@ export class TicketSoporteController {
   }
 
   @Post(':ticketId/reabrir')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_SIN_TECNICO)
   @HttpCode(HttpStatus.OK)
   reabrir(
     @Param('ticketId', ParseIntPipe) ticketId: number,

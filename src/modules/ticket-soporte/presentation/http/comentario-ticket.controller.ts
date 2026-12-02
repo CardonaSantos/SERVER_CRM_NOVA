@@ -14,7 +14,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import {
   perteneceA,
-  ROLES_OFICINA,
+  ROLES_SIN_TECNICO,
   ROLES_TECNICO,
 } from 'src/auth/roles/grupos-roles';
 import { ComentarTicketUseCase } from '../../application/use-cases/comentar-ticket.use-case';
@@ -86,7 +86,7 @@ export class ComentarioTicketController {
     });
   }
 
-  /** Quita una imagen: el autor las suyas y la oficina cualquiera. */
+  /** Quita una imagen: el autor las suyas; los demás roles, salvo el técnico, cualquiera. */
   @Delete(':comentarioId/imagenes/:imagenId')
   quitarImagen(
     @Param('ticketId', ParseIntPipe) ticketId: number,
@@ -99,12 +99,12 @@ export class ComentarioTicketController {
       comentarioId,
       imagenId,
       usuarioId: actor.usuarioId,
-      gestiona: perteneceA(ROLES_OFICINA, actor.rol),
+      gestiona: perteneceA(ROLES_SIN_TECNICO, actor.rol),
       soloAsignadosA: alcance(actor),
     });
   }
 
-  /** Borrado lógico: el autor borra los suyos y la oficina cualquiera. */
+  /** Borrado lógico: el autor borra los suyos; los demás roles, salvo el técnico, cualquiera. */
   @Delete(':comentarioId')
   eliminar(
     @Param('ticketId', ParseIntPipe) ticketId: number,
@@ -115,7 +115,7 @@ export class ComentarioTicketController {
       ticketId,
       comentarioId,
       usuarioId: actor.usuarioId,
-      gestiona: perteneceA(ROLES_OFICINA, actor.rol),
+      gestiona: perteneceA(ROLES_SIN_TECNICO, actor.rol),
       soloAsignadosA: alcance(actor),
     });
   }
