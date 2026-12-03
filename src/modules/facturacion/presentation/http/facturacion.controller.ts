@@ -10,6 +10,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_SIN_COBRADOR } from 'src/auth/roles/grupos-roles';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { EditarFacturaUseCase } from '../../application/use-cases/editar-factura.use-case';
 import { EliminarFacturaUseCase } from '../../application/use-cases/eliminar-factura.use-case';
@@ -38,7 +40,7 @@ import {
 } from '../dto/registrar-pago.dto';
 import { FacturaPresenter } from '../presenters/factura.presenter';
 
-// Abiertas a cualquier sesión hasta que el dueño defina los permisos.
+// Ver, cobrar y generar: cualquier sesión. El cobrador no edita, anula ni elimina.
 @ApiTags('facturacion')
 @Controller('facturacion')
 export class FacturacionController {
@@ -93,6 +95,7 @@ export class FacturacionController {
   }
 
   @Delete('delete-one-payment/:id')
+  @Roles(...ROLES_SIN_COBRADOR)
   async borrarPago(
     @Param('id', ParseIntPipe) pagoId: number,
     @Body() dto: EliminarPagoDto,
@@ -136,6 +139,7 @@ export class FacturacionController {
   }
 
   @Patch('update-factura/:id')
+  @Roles(...ROLES_SIN_COBRADOR)
   async editar(
     @Param('id', ParseIntPipe) facturaId: number,
     @Body() dto: EditarFacturaDto,
@@ -156,6 +160,7 @@ export class FacturacionController {
   }
 
   @Delete('delete-one-factura')
+  @Roles(...ROLES_SIN_COBRADOR)
   async borrarFactura(
     @Body() dto: EliminarFacturaDto,
     @Actor() actor: ActorHttp,
@@ -196,6 +201,7 @@ export class FacturacionController {
   }
 
   @Get('get-factura-to-edit/:id')
+  @Roles(...ROLES_SIN_COBRADOR)
   async paraEditar(@Param('id', ParseIntPipe) id: number) {
     return FacturaPresenter.edicion(await this.obtenerEdicion.execute(id));
   }

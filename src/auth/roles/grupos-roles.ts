@@ -30,6 +30,11 @@ export const ROLES_SIN_TECNICO: RolUsuario[] = Object.values(RolUsuario).filter(
   (rol) => rol !== RolUsuario.TECNICO,
 );
 
+/** Todos menos el cobrador: editan, anulan y eliminan facturas y pagos. */
+export const ROLES_SIN_COBRADOR: RolUsuario[] = Object.values(
+  RolUsuario,
+).filter((rol) => rol !== RolUsuario.COBRADOR);
+
 /** Si un rol (tal como llega en el actor) pertenece a un grupo. */
 export function perteneceA(grupo: RolUsuario[], rol: string): boolean {
   return grupo.some((permitido) => permitido === rol);
