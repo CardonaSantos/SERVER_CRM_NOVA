@@ -28,6 +28,26 @@ const CON_DEUDA = {
   estadoFacturaInternet: { in: ['PENDIENTE', 'PARCIAL', 'VENCIDA'] },
 } satisfies Prisma.FacturaInternetWhereInput;
 
+/** Evidencias que no son fotografías del lugar: no se muestran al cobrador. */
+const EVIDENCIA_SIN_FOTO = {
+  tipo: { in: ['FIRMA', 'DOCUMENTO', 'BOLETA', 'RECIBO'] },
+} satisfies Prisma.ClienteInstalacionMediaWhereInput;
+
+/** Imágenes del cliente: quedan fuera contratos, tickets (y sus firmas) y bajas. */
+const FOTOS = {
+  where: {
+    eliminadoEn: null,
+    tipo: 'IMAGEN',
+    categoria: { in: ['CLIENTE_GENERAL', 'CLIENTE_INSTALACION'] },
+    cdnUrl: { not: null },
+    evidenciasInstalacion: { none: EVIDENCIA_SIN_FOTO },
+    evidenciasDesinstalacion: { none: EVIDENCIA_SIN_FOTO },
+  },
+  select: { id: true, cdnUrl: true, titulo: true, descripcion: true },
+  orderBy: [{ orden: 'asc' }, { id: 'desc' }],
+  take: 12,
+} satisfies Prisma.ClienteInternet$mediasArgs;
+
 const RUTA = {
   id: true,
   nombreRuta: true,
@@ -35,7 +55,14 @@ const RUTA = {
   observaciones: true,
   creadoEn: true,
   actualizadoEn: true,
-  cobrador: { select: { id: true, nombre: true, rol: true } },
+  cobrador: {
+    select: {
+      id: true,
+      nombre: true,
+      rol: true,
+      perfil: { select: { avatarUrl: true } },
+    },
+  },
 } satisfies Prisma.RutaSelect;
 
 const SELECT_RESUMEN = {
@@ -74,6 +101,7 @@ const SELECT_DETALLE = {
       sector: { select: { nombre: true } },
       servicioInternet: { select: { nombre: true } },
       ubicacion: { select: { latitud: true, longitud: true } },
+      medias: FOTOS,
       PagoFacturaInternet: {
         select: { fechaPago: true },
         orderBy: { fechaPago: 'desc' },
@@ -163,7 +191,12 @@ export class RutaCobroPrismaQuery implements RutaCobroQueryPort {
     if (!record) return null;
 
     const cobros = await this.cobros([id]);
-    const clientes = record.clientes.map((c) => this.cliente(c));
+    const porCliente = new Map(
+      (cobros.get(id) ?? []).map((c) => [c.clienteId, c.monto]),
+    );
+    const clientes = record.clientes.map((c) =>
+      this.cliente(c, porCliente.get(c.id) ?? 0),
+    );
 
     return {
       ...this.encabezado(record),
@@ -244,6 +277,7 @@ export class RutaCobroPrismaQuery implements RutaCobroQueryPort {
         id: record.cobrador.id,
         nombre: record.cobrador.nombre,
         rol: record.cobrador.rol,
+        avatarUrl: record.cobrador.perfil?.avatarUrl ?? null,
       },
       creadoEn: record.creadoEn,
       actualizadoEn: record.actualizadoEn,
@@ -260,7 +294,7 @@ export class RutaCobroPrismaQuery implements RutaCobroQueryPort {
     );
   }
 
-  private cliente(c: RegistroCliente): ClienteDeRuta {
+  private cliente(c: RegistroCliente, cobrado: number): ClienteDeRuta {
     const facturas = c.facturaInternet.map((f) => ({
       id: f.id,
       periodo: f.periodo,
@@ -293,6 +327,13 @@ export class RutaCobroPrismaQuery implements RutaCobroQueryPort {
         latitud != null && longitud != null ? { latitud, longitud } : null,
       saldoPendiente: sumarSaldos(facturas.map((f) => f.saldoPendiente)),
       ultimoPago: c.PagoFacturaInternet[0]?.fechaPago ?? null,
+      cobradoEnRuta: sumarSaldos([cobrado]),
+      imagenes: c.medias.map((m) => ({
+        id: m.id,
+        url: m.cdnUrl!,
+        titulo: m.titulo,
+        descripcion: m.descripcion,
+      })),
       facturas,
     };
   }

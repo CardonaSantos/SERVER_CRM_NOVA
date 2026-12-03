@@ -41,6 +41,8 @@ const ruta: RutaCobroDetalle = {
       ubicacion: { latitud: 15.5, longitud: -91.5 },
       saldoPendiente: 50,
       ultimoPago: null,
+      cobradoEnRuta: 0,
+      imagenes: [],
       facturas: [
         {
           id: 1,

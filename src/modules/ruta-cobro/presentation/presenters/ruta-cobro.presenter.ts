@@ -65,6 +65,7 @@ export class RutaCobroPresenter {
         id: ruta.cobrador.id,
         nombre: ruta.cobrador.nombre,
         rol: ruta.cobrador.rol,
+        avatarUrl: ruta.cobrador.avatarUrl,
       },
       creadoEn: ruta.creadoEn.toISOString(),
       actualizadoEn: ruta.actualizadoEn.toISOString(),
@@ -102,6 +103,7 @@ export class RutaCobroPresenter {
         ubicacion: ubicacion(c),
         saldoPendiente: c.saldoPendiente,
         facturasPendientes: c.facturas.length,
+        cobradoEnRuta: c.cobradoEnRuta,
       })),
     };
   }
@@ -121,6 +123,13 @@ export class RutaCobroPresenter {
         ubicacion: ubicacion(c),
         saldoPendiente: c.saldoPendiente,
         ultimoPago: c.ultimoPago?.toISOString() ?? null,
+        cobradoEnRuta: c.cobradoEnRuta,
+        imagenes: c.imagenes.map((i) => ({
+          id: i.id,
+          url: i.url,
+          titulo: i.titulo,
+          descripcion: i.descripcion,
+        })),
         facturas: c.facturas.map((f) => factura(f)),
       })),
     };

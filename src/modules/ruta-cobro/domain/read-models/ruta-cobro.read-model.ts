@@ -12,7 +12,19 @@ export type RutaCobroFiltros = {
   sortDir?: DireccionOrden;
 };
 
-export type CobradorRuta = { id: number; nombre: string; rol: string };
+export type CobradorRuta = {
+  id: number;
+  nombre: string;
+  rol: string;
+  avatarUrl: string | null;
+};
+
+export type FotoClienteRuta = {
+  id: number;
+  url: string;
+  titulo: string | null;
+  descripcion: string | null;
+};
 
 export type RutaCobroResumen = {
   id: number;
@@ -53,6 +65,10 @@ export type ClienteDeRuta = {
   saldoPendiente: number;
   /** Último pago del cliente, se haya hecho o no en una ruta. */
   ultimoPago: Date | null;
+  /** Lo pagado por el cliente en esta ruta; 0 si aún no se le cobra. */
+  cobradoEnRuta: number;
+  /** Fotografías de la casa y la instalación, sin firmas ni documentos. */
+  imagenes: FotoClienteRuta[];
   facturas: FacturaPorCobrar[];
 };
 

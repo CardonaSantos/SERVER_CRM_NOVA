@@ -7,6 +7,8 @@ export class CobradorRutaResponseDto {
   nombre: string;
   /** Rol del usuario */
   rol: string;
+  /** Foto de perfil */
+  avatarUrl: string | null;
 }
 
 export class TotalesRutaCobroResponseDto {
@@ -78,6 +80,19 @@ export class ClienteDeRutaResponseDto {
   saldoPendiente: number;
   /** Cuántas facturas debe */
   facturasPendientes: number;
+  /** Lo que pagó en esta ruta */
+  cobradoEnRuta: number;
+}
+
+export class FotoClienteRutaResponseDto {
+  /** Id del archivo */
+  id: number;
+  /** Dirección de la imagen */
+  url: string;
+  /** Título */
+  titulo: string | null;
+  /** Descripción */
+  descripcion: string | null;
 }
 
 /** Pantalla de administración y edición de una ruta. */
@@ -122,6 +137,10 @@ export class ClienteEnCobroResponseDto {
   saldoPendiente: number;
   /** Último pago (ISO 8601) */
   ultimoPago: string | null;
+  /** Lo que pagó en esta ruta */
+  cobradoEnRuta: number;
+  /** Hasta 12 fotografías, sin firmas ni documentos */
+  imagenes: FotoClienteRutaResponseDto[];
   /** Facturas con deuda, la más antigua primero */
   facturas: FacturaPorCobrarResponseDto[];
 }
