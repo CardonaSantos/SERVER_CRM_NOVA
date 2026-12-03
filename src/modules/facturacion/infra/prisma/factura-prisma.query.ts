@@ -24,6 +24,7 @@ import {
   ResumenFacturas,
 } from '../../domain/read-models/factura.read-model';
 import { FacturaPrismaMapper } from './factura-prisma.mapper';
+import { rangoDiasNegocio } from 'src/common/reloj/fecha-negocio';
 
 const USUARIO = { select: { id: true, nombre: true, rol: true } } as const;
 
@@ -139,7 +140,22 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
         }),
       ]);
 
+    const pago = this.construirPago(filtros);
+    const filtrados =
+      pago &&
+      (await this.prisma.pagoFacturaInternet.aggregate({
+        where: { ...pago, facturaInternet: base },
+        _count: { _all: true },
+        _sum: { montoPagado: true },
+      }));
+
     return {
+      pagosFiltrados: filtrados
+        ? {
+            cantidad: filtrados._count._all,
+            monto: redondear(filtrados._sum.montoPagado ?? 0),
+          }
+        : null,
       facturadas: cobradas + porCobrar,
       cobradas,
       porCobrar,
@@ -382,6 +398,7 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
   private construirWhere(
     filtros: FacturaFiltros,
   ): Prisma.FacturaInternetWhereInput {
+    const pago = this.construirPago(filtros);
     const palabras = filtros.search?.split(/\s+/).filter(Boolean) ?? [];
     const contiene = (texto: string) => ({
       contains: texto,
@@ -400,18 +417,40 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
         departamentoId: filtros.departamentoId,
         sectorId: filtros.sectorId,
       },
+      pagos: pago && { some: pago },
       AND: palabras.map((palabra) => ({
-        cliente: {
-          OR: [
-            { nombre: contiene(palabra) },
-            { apellidos: contiene(palabra) },
-            { telefono: contiene(palabra) },
-            { direccion: contiene(palabra) },
-            { IP: { direccionIp: contiene(palabra) } },
-            { sector: { nombre: contiene(palabra) } },
-          ],
-        },
+        OR: [
+          {
+            cliente: {
+              OR: [
+                { nombre: contiene(palabra) },
+                { apellidos: contiene(palabra) },
+                { telefono: contiene(palabra) },
+                { direccion: contiene(palabra) },
+                { IP: { direccionIp: contiene(palabra) } },
+                { sector: { nombre: contiene(palabra) } },
+              ],
+            },
+          },
+          { pagos: { some: { numeroBoleta: contiene(palabra) } } },
+        ],
       })),
+    };
+  }
+
+  /** Lo que debe cumplir un pago; `undefined` si no se filtra por pagos. */
+  private construirPago(
+    filtros: FacturaFiltros,
+  ): Prisma.PagoFacturaInternetWhereInput | undefined {
+    const { cobradorId, pagoDesde, pagoHasta } = filtros;
+    if (!cobradorId && !pagoDesde && !pagoHasta) return undefined;
+
+    return {
+      cobradorId,
+      fechaPago:
+        pagoDesde || pagoHasta
+          ? rangoDiasNegocio(pagoDesde, pagoHasta)
+          : undefined,
     };
   }
 }

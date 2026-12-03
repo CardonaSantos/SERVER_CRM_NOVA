@@ -2,7 +2,7 @@ import { EstadoFactura } from '../enums/estado-factura.enum';
 import { MetodoPago } from '../enums/metodo-pago.enum';
 
 export type FacturaFiltros = {
-  /** Cada palabra debe aparecer en el nombre, teléfono, IP, sector o dirección. */
+  /** Cada palabra debe aparecer en el nombre, teléfono, IP, sector, dirección o número de boleta. */
   search?: string;
   zonaId?: number;
   municipioId?: number;
@@ -11,6 +11,11 @@ export type FacturaFiltros = {
   estado?: EstadoFactura;
   /** Mes facturado, `YYYY-MM`. */
   mes?: string;
+  /** Estos tres se cumplen en un mismo pago. */
+  cobradorId?: number;
+  /** Días de pago `YYYY-MM-DD` en Guatemala, ambos incluidos. */
+  pagoDesde?: string;
+  pagoHasta?: string;
 };
 
 export type Referencia = { id: number; nombre: string };
@@ -41,6 +46,8 @@ export type ResumenFacturas = {
   montoFacturado: number;
   montoCobrado: number;
   montoPorCobrar: number;
+  /** Solo los pagos que cumplen `cobradorId` y las fechas; `null` sin esos filtros. */
+  pagosFiltrados: { cantidad: number; monto: number } | null;
 };
 
 export type UsuarioFactura = { id: number; nombre: string; rol: string };

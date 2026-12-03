@@ -101,6 +101,7 @@ export class FacturaPresenter {
         montoFacturado: resumen.montoFacturado,
         montoCobrado: resumen.montoCobrado,
         montoPorCobrar: resumen.montoPorCobrar,
+        pagosFiltrados: resumen.pagosFiltrados,
       },
     };
   }

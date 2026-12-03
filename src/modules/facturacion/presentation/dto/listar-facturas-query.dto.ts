@@ -1,5 +1,12 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Matches, Min } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsISO8601,
+  IsOptional,
+  Matches,
+  Min,
+} from 'class-validator';
 import { PaginacionQueryDto } from 'src/common/http/paginacion-query.dto';
 import { EstadoFactura } from '../../domain/enums/estado-factura.enum';
 
@@ -43,4 +50,27 @@ export class ListarFacturasQueryDto extends PaginacionQueryDto {
     message: 'mes debe tener el formato YYYY-MM',
   })
   mes?: string;
+
+  /** Quien registró algún pago */
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  cobradorId?: number;
+
+  /** Pagos desde este día (`YYYY-MM-DD`, Guatemala) */
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'pagoDesde debe tener el formato YYYY-MM-DD',
+  })
+  @IsISO8601({ strict: true }, { message: 'pagoDesde no es una fecha válida' })
+  pagoDesde?: string;
+
+  /** Pagos hasta este día, incluido (`YYYY-MM-DD`, Guatemala) */
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'pagoHasta debe tener el formato YYYY-MM-DD',
+  })
+  @IsISO8601({ strict: true }, { message: 'pagoHasta no es una fecha válida' })
+  pagoHasta?: string;
 }

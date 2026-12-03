@@ -187,6 +187,9 @@ export class FacturacionController {
         sectorId: query.sectorId,
         estado: query.estado,
         mes: query.mes,
+        cobradorId: query.cobradorId,
+        pagoDesde: query.pagoDesde,
+        pagoHasta: query.pagoHasta,
       }),
     );
   }
