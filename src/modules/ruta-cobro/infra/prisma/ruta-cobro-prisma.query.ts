@@ -18,6 +18,8 @@ import {
 import { RutaCobroQueryPort } from '../../domain/ports/ruta-cobro-query.port';
 import {
   ClienteDeRuta,
+  ContadoresRutaCobro,
+  FiltrosContadoresRuta,
   RutaCobroDetalle,
   RutaCobroFiltros,
   RutaCobroResumen,
@@ -168,6 +170,20 @@ export class RutaCobroPrismaQuery implements RutaCobroQueryPort {
       total,
       paginacion,
     );
+  }
+
+  async contar(filtros: FiltrosContadoresRuta): Promise<ContadoresRutaCobro> {
+    const [abiertas, todas] = await this.prisma.$transaction([
+      this.prisma.ruta.count({
+        where: this.construirWhere({
+          ...filtros,
+          estados: [...ESTADOS_RUTA_ABIERTA],
+        }),
+      }),
+      this.prisma.ruta.count({ where: this.construirWhere(filtros) }),
+    ]);
+
+    return { abiertas, cerradas: todas - abiertas, todas };
   }
 
   async findAsignadas(cobradorId: number): Promise<RutaCobroResumen[]> {

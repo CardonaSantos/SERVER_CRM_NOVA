@@ -1,5 +1,7 @@
 import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
 import {
+  ContadoresRutaCobro,
+  FiltrosContadoresRuta,
   RutaCobroDetalle,
   RutaCobroFiltros,
   RutaCobroResumen,
@@ -15,6 +17,8 @@ export interface RutaCobroQueryPort {
   ): Promise<ResultadoPaginado<RutaCobroResumen>>;
 
   findDetalle(id: number): Promise<RutaCobroDetalle | null>;
+
+  contar(filtros: FiltrosContadoresRuta): Promise<ContadoresRutaCobro>;
 
   /** Rutas abiertas de un cobrador, la modificada más reciente primero. */
   findAsignadas(cobradorId: number): Promise<RutaCobroResumen[]>;

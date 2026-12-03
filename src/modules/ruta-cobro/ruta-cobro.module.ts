@@ -6,6 +6,7 @@ import { RUTA_COBRO_HOJA } from './application/ports/ruta-cobro-hoja.port';
 import { ValidadorReferenciasRutaService } from './application/services/validador-referencias-ruta.service';
 import { ActualizarRutaCobroUseCase } from './application/use-cases/actualizar-ruta-cobro.use-case';
 import { CerrarRutaCobroUseCase } from './application/use-cases/cerrar-ruta-cobro.use-case';
+import { ContarRutasCobroUseCase } from './application/use-cases/contar-rutas-cobro.use-case';
 import { CrearRutaCobroUseCase } from './application/use-cases/crear-ruta-cobro.use-case';
 import { EliminarRutaCobroUseCase } from './application/use-cases/eliminar-ruta-cobro.use-case';
 import { ExportarRutaCobroUseCase } from './application/use-cases/exportar-ruta-cobro.use-case';
@@ -40,6 +41,7 @@ import { RUTA_COBRO } from './public/ruta-cobro.facade.port';
     CerrarRutaCobroUseCase,
     EliminarRutaCobroUseCase,
     ListarRutasCobroUseCase,
+    ContarRutasCobroUseCase,
     ListarRutasAsignadasUseCase,
     ObtenerRutaCobroUseCase,
     ExportarRutaCobroUseCase,

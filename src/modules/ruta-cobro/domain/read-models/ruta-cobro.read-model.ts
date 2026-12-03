@@ -12,6 +12,18 @@ export type RutaCobroFiltros = {
   sortDir?: DireccionOrden;
 };
 
+export type FiltrosContadoresRuta = Pick<
+  RutaCobroFiltros,
+  'search' | 'cobradorId'
+>;
+
+/** Cuántas rutas hay en cada vista: abiertas (se cobra) y cerradas (el resto). */
+export type ContadoresRutaCobro = {
+  abiertas: number;
+  cerradas: number;
+  todas: number;
+};
+
 export type CobradorRuta = {
   id: number;
   nombre: string;

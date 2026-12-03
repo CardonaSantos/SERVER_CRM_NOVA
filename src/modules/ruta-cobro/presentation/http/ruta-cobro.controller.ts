@@ -16,6 +16,7 @@ import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ActualizarRutaCobroUseCase } from '../../application/use-cases/actualizar-ruta-cobro.use-case';
 import { CerrarRutaCobroUseCase } from '../../application/use-cases/cerrar-ruta-cobro.use-case';
+import { ContarRutasCobroUseCase } from '../../application/use-cases/contar-rutas-cobro.use-case';
 import { CrearRutaCobroUseCase } from '../../application/use-cases/crear-ruta-cobro.use-case';
 import { EliminarRutaCobroUseCase } from '../../application/use-cases/eliminar-ruta-cobro.use-case';
 import { ExportarRutaCobroUseCase } from '../../application/use-cases/exportar-ruta-cobro.use-case';
@@ -23,6 +24,7 @@ import { ListarRutasAsignadasUseCase } from '../../application/use-cases/listar-
 import { ListarRutasCobroUseCase } from '../../application/use-cases/listar-rutas-cobro.use-case';
 import { ObtenerRutaCobroUseCase } from '../../application/use-cases/obtener-ruta-cobro.use-case';
 import { ActualizarRutaCobroDto } from '../dto/actualizar-ruta-cobro.dto';
+import { ContarRutasCobroQueryDto } from '../dto/contar-rutas-cobro-query.dto';
 import { CrearRutaCobroDto } from '../dto/crear-ruta-cobro.dto';
 import { ListarRutasCobroQueryDto } from '../dto/listar-rutas-cobro-query.dto';
 import { RutaCobroPresenter } from '../presenters/ruta-cobro.presenter';
@@ -43,6 +45,7 @@ export class RutaCobroController {
     private readonly listarAsignadas: ListarRutasAsignadasUseCase,
     private readonly obtenerRuta: ObtenerRutaCobroUseCase,
     private readonly exportarRuta: ExportarRutaCobroUseCase,
+    private readonly contarRutas: ContarRutasCobroUseCase,
   ) {}
 
   @Post()
@@ -73,6 +76,14 @@ export class RutaCobroController {
     });
 
     return RutaCobroPresenter.listado(resultado);
+  }
+
+  @Get('contadores')
+  contadores(@Query() query: ContarRutasCobroQueryDto) {
+    return this.contarRutas.execute({
+      search: query.search,
+      cobradorId: query.cobradorId,
+    });
   }
 
   @Get('rutas-cobros-asignadas')
