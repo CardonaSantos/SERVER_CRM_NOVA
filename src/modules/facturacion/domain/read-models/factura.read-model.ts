@@ -140,6 +140,8 @@ export type FacturaEliminadaItem = {
   /** `null` en las eliminadas antes de guardar este dato. */
   facturaId: number | null;
   clienteId: number;
+  /** `null` si el cliente ya no existe. */
+  cliente: Referencia | null;
   periodo: string;
   montoPago: number;
   fechaPagoEsperada: Date;

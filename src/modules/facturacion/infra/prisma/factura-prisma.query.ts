@@ -325,10 +325,22 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
       this.prisma.facturaEliminada.count({ where }),
     ]);
 
+    // La bitácora guarda solo el id del cliente: los nombres se buscan aparte.
+    const clientes = await this.prisma.clienteInternet.findMany({
+      where: { id: { in: [...new Set(records.map((r) => r.clienteId))] } },
+      select: { id: true, nombre: true, apellidos: true },
+    });
+    const nombres = new Map(
+      clientes.map((c) => [c.id, `${c.nombre} ${c.apellidos ?? ''}`.trim()]),
+    );
+
     const items = records.map((r) => ({
       id: r.id,
       facturaId: r.facturaOriginalId ?? r.facturaInternetId,
       clienteId: r.clienteId,
+      cliente: nombres.has(r.clienteId)
+        ? { id: r.clienteId, nombre: nombres.get(r.clienteId)! }
+        : null,
       periodo: r.periodo,
       montoPago: r.montoPago,
       fechaPagoEsperada: r.fechaPagoEsperada,

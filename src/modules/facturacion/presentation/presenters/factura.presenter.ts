@@ -212,6 +212,7 @@ export class FacturaPresenter {
       id: f.id,
       facturaId: f.facturaId,
       clienteId: f.clienteId,
+      cliente: f.cliente,
       periodo: f.periodo,
       montoPago: f.montoPago,
       fechaPagoEsperada: f.fechaPagoEsperada.toISOString(),
