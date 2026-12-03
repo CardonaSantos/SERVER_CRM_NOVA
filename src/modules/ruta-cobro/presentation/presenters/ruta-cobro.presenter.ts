@@ -3,6 +3,7 @@ import {
   RespuestaPaginada,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import { ListarPagosRutaResult } from '../../application/use-cases/listar-pagos-ruta.use-case';
 import { EliminarRutaCobroResult } from '../../application/use-cases/eliminar-ruta-cobro.use-case';
 import { ListarRutasAsignadasResult } from '../../application/use-cases/listar-rutas-asignadas.use-case';
 import { RutaCobroProps } from '../../domain/props/ruta-cobro.props';
@@ -14,6 +15,7 @@ import {
 } from '../../domain/read-models/ruta-cobro.read-model';
 import {
   FacturaPorCobrarResponseDto,
+  PagosDeRutaResponseDto,
   RutaCobroDetalleResponseDto,
   RutaCobroEliminadaResponseDto,
   RutaCobroResponseDto,
@@ -22,8 +24,9 @@ import {
   RutasAsignadasResponseDto,
 } from '../dto/ruta-cobro-response.dto';
 
-const nombreCompleto = (c: ClienteDeRuta): string =>
-  [c.nombre, c.apellidos].filter(Boolean).join(' ');
+const nombreCompleto = (
+  c: Pick<ClienteDeRuta, 'nombre' | 'apellidos'>,
+): string => [c.nombre, c.apellidos].filter(Boolean).join(' ');
 
 const ubicacion = (c: ClienteDeRuta) =>
   c.ubicacion && {
@@ -144,6 +147,29 @@ export class RutaCobroPresenter {
         rutas: resultado.totales.rutas,
         clientes: resultado.totales.clientes,
       },
+    };
+  }
+
+  static pagos(resultado: ListarPagosRutaResult): PagosDeRutaResponseDto {
+    return {
+      pagos: resultado.pagos.map((p) => ({
+        id: p.id,
+        facturaId: p.facturaId,
+        periodo: p.periodo,
+        cliente: {
+          id: p.cliente.id,
+          nombreCompleto: nombreCompleto(p.cliente),
+        },
+        montoPagado: p.montoPagado,
+        metodoPago: p.metodoPago,
+        numeroBoleta: p.numeroBoleta,
+        fechaPago: p.fechaPago.toISOString(),
+        cobrador: p.cobrador && {
+          id: p.cobrador.id,
+          nombre: p.cobrador.nombre,
+        },
+      })),
+      resumen: resultado.resumen,
     };
   }
 

@@ -7,6 +7,7 @@ import {
   Paginacion,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import { rangoDiasNegocio } from 'src/common/reloj/fecha-negocio';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ESTADOS_RUTA_ABIERTA } from '../../domain/enums/estado-ruta-cobro.enum';
 import { OrdenRutaCobro } from '../../domain/enums/orden-ruta-cobro.enum';
@@ -20,6 +21,8 @@ import {
   ClienteDeRuta,
   ContadoresRutaCobro,
   FiltrosContadoresRuta,
+  FiltrosPagosRuta,
+  PagoDeRuta,
   RutaCobroDetalle,
   RutaCobroFiltros,
   RutaCobroResumen,
@@ -184,6 +187,49 @@ export class RutaCobroPrismaQuery implements RutaCobroQueryPort {
     ]);
 
     return { abiertas, cerradas: todas - abiertas, todas };
+  }
+
+  async findPagos(
+    id: number,
+    filtros: FiltrosPagosRuta,
+  ): Promise<PagoDeRuta[] | null> {
+    const ruta = await this.prisma.ruta.findFirst({
+      where: { id, eliminadoEn: null },
+      select: { id: true },
+    });
+    if (!ruta) return null;
+
+    const { desde, hasta } = filtros;
+    const pagos = await this.prisma.pagoFacturaInternet.findMany({
+      where: {
+        rutaId: id,
+        ...((desde || hasta) && { fechaPago: rangoDiasNegocio(desde, hasta) }),
+      },
+      select: {
+        id: true,
+        facturaInternetId: true,
+        montoPagado: true,
+        metodoPago: true,
+        numeroBoleta: true,
+        fechaPago: true,
+        facturaInternet: { select: { periodo: true } },
+        cliente: { select: { id: true, nombre: true, apellidos: true } },
+        cobrador: { select: { id: true, nombre: true } },
+      },
+      orderBy: [{ fechaPago: 'desc' }, { id: 'desc' }],
+    });
+
+    return pagos.map((p) => ({
+      id: p.id,
+      facturaId: p.facturaInternetId,
+      periodo: p.facturaInternet.periodo,
+      cliente: p.cliente,
+      montoPagado: p.montoPagado,
+      metodoPago: p.metodoPago,
+      numeroBoleta: p.numeroBoleta,
+      fechaPago: p.fechaPago,
+      cobrador: p.cobrador,
+    }));
   }
 
   async findAsignadas(cobradorId: number): Promise<RutaCobroResumen[]> {

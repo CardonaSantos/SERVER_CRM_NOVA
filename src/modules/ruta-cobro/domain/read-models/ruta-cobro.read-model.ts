@@ -84,6 +84,22 @@ export type ClienteDeRuta = {
   facturas: FacturaPorCobrar[];
 };
 
+export type PagoDeRuta = {
+  id: number;
+  facturaId: number;
+  periodo: string;
+  cliente: { id: number; nombre: string; apellidos: string | null };
+  montoPagado: number;
+  metodoPago: string;
+  numeroBoleta: string | null;
+  fechaPago: Date;
+  /** Quien registró el pago; puede no ser el cobrador de la ruta. */
+  cobrador: { id: number; nombre: string } | null;
+};
+
+/** Días `YYYY-MM-DD` de Guatemala, ambos incluidos. */
+export type FiltrosPagosRuta = { desde?: string; hasta?: string };
+
 /** La ruta con sus clientes no eliminados, primero los que más deben. */
 export type RutaCobroDetalle = RutaCobroResumen & {
   clientes: ClienteDeRuta[];

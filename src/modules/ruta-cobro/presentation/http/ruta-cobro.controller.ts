@@ -20,12 +20,14 @@ import { ContarRutasCobroUseCase } from '../../application/use-cases/contar-ruta
 import { CrearRutaCobroUseCase } from '../../application/use-cases/crear-ruta-cobro.use-case';
 import { EliminarRutaCobroUseCase } from '../../application/use-cases/eliminar-ruta-cobro.use-case';
 import { ExportarRutaCobroUseCase } from '../../application/use-cases/exportar-ruta-cobro.use-case';
+import { ListarPagosRutaUseCase } from '../../application/use-cases/listar-pagos-ruta.use-case';
 import { ListarRutasAsignadasUseCase } from '../../application/use-cases/listar-rutas-asignadas.use-case';
 import { ListarRutasCobroUseCase } from '../../application/use-cases/listar-rutas-cobro.use-case';
 import { ObtenerRutaCobroUseCase } from '../../application/use-cases/obtener-ruta-cobro.use-case';
 import { ActualizarRutaCobroDto } from '../dto/actualizar-ruta-cobro.dto';
 import { ContarRutasCobroQueryDto } from '../dto/contar-rutas-cobro-query.dto';
 import { CrearRutaCobroDto } from '../dto/crear-ruta-cobro.dto';
+import { ListarPagosRutaQueryDto } from '../dto/listar-pagos-ruta-query.dto';
 import { ListarRutasCobroQueryDto } from '../dto/listar-rutas-cobro-query.dto';
 import { RutaCobroPresenter } from '../presenters/ruta-cobro.presenter';
 
@@ -46,6 +48,7 @@ export class RutaCobroController {
     private readonly obtenerRuta: ObtenerRutaCobroUseCase,
     private readonly exportarRuta: ExportarRutaCobroUseCase,
     private readonly contarRutas: ContarRutasCobroUseCase,
+    private readonly listarPagos: ListarPagosRutaUseCase,
   ) {}
 
   @Post()
@@ -101,6 +104,21 @@ export class RutaCobroController {
   @Get(':rutaId')
   async detalle(@Param('rutaId', ParseIntPipe) rutaId: number) {
     return RutaCobroPresenter.detalle(await this.obtenerRuta.execute(rutaId));
+  }
+
+  @Get(':rutaId/pagos')
+  @Roles(...ROLES_SIN_TECNICO)
+  async pagos(
+    @Param('rutaId', ParseIntPipe) rutaId: number,
+    @Query() query: ListarPagosRutaQueryDto,
+  ) {
+    return RutaCobroPresenter.pagos(
+      await this.listarPagos.execute({
+        rutaId,
+        desde: query.desde,
+        hasta: query.hasta,
+      }),
+    );
   }
 
   @Get(':rutaId/excel')

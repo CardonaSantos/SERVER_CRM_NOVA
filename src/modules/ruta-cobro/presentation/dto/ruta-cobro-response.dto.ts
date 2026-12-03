@@ -158,6 +158,38 @@ export class RutasAsignadasResponseDto {
   totales: { rutas: number; clientes: number };
 }
 
+export class PagoDeRutaResponseDto {
+  /** Id del pago */
+  id: number;
+  /** Factura pagada */
+  facturaId: number;
+  /** Mes facturado, `YYYYMM` */
+  periodo: string;
+  /** Cliente */
+  cliente: { id: number; nombreCompleto: string };
+  /** Monto */
+  montoPagado: number;
+  /** Método de pago */
+  metodoPago: string;
+  /** Boleta o transferencia */
+  numeroBoleta: string | null;
+  /** Momento del pago (ISO 8601) */
+  fechaPago: string;
+  /** Quien registró el pago */
+  cobrador: { id: number; nombre: string } | null;
+}
+
+export class PagosDeRutaResponseDto {
+  /** El más reciente primero */
+  pagos: PagoDeRutaResponseDto[];
+  /** Totales de los pagos listados */
+  resumen: {
+    cantidad: number;
+    total: number;
+    porMetodo: { metodoPago: string; cantidad: number; total: number }[];
+  };
+}
+
 export class RutaCobroEliminadaResponseDto {
   /** Ruta eliminada */
   rutaId: number;

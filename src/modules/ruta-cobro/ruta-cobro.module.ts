@@ -10,6 +10,7 @@ import { ContarRutasCobroUseCase } from './application/use-cases/contar-rutas-co
 import { CrearRutaCobroUseCase } from './application/use-cases/crear-ruta-cobro.use-case';
 import { EliminarRutaCobroUseCase } from './application/use-cases/eliminar-ruta-cobro.use-case';
 import { ExportarRutaCobroUseCase } from './application/use-cases/exportar-ruta-cobro.use-case';
+import { ListarPagosRutaUseCase } from './application/use-cases/listar-pagos-ruta.use-case';
 import { ListarRutasAsignadasUseCase } from './application/use-cases/listar-rutas-asignadas.use-case';
 import { ListarRutasCobroUseCase } from './application/use-cases/listar-rutas-cobro.use-case';
 import { ObtenerRutaCobroUseCase } from './application/use-cases/obtener-ruta-cobro.use-case';
@@ -42,6 +43,7 @@ import { RUTA_COBRO } from './public/ruta-cobro.facade.port';
     EliminarRutaCobroUseCase,
     ListarRutasCobroUseCase,
     ContarRutasCobroUseCase,
+    ListarPagosRutaUseCase,
     ListarRutasAsignadasUseCase,
     ObtenerRutaCobroUseCase,
     ExportarRutaCobroUseCase,
