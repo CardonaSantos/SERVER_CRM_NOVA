@@ -8,10 +8,16 @@ import {
   Patch,
   Post,
   Query,
+  StreamableFile,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_SIN_COBRADOR } from 'src/auth/roles/grupos-roles';
+import {
+  ROLES_SIN_COBRADOR,
+  ROLES_SIN_TECNICO,
+} from 'src/auth/roles/grupos-roles';
+import { fechaNegocioDe } from 'src/common/reloj/fecha-negocio';
+import { ExportarFacturasUseCase } from '../../application/use-cases/exportar-facturas.use-case';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { EditarFacturaUseCase } from '../../application/use-cases/editar-factura.use-case';
 import { EliminarFacturaUseCase } from '../../application/use-cases/eliminar-factura.use-case';
@@ -56,6 +62,7 @@ export class FacturacionController {
     private readonly obtenerDetalle: ObtenerFacturaDetalleUseCase,
     private readonly obtenerImpresion: ObtenerFacturaImpresionUseCase,
     private readonly obtenerEdicion: ObtenerFacturaEdicionUseCase,
+    private readonly exportarFacturas: ExportarFacturasUseCase,
   ) {}
 
   @Post('create-new-payment')
@@ -192,6 +199,29 @@ export class FacturacionController {
         pagoHasta: query.pagoHasta,
       }),
     );
+  }
+
+  /** Reporte de la lista: mismos filtros, sin paginar. */
+  @Get('facturas-excel')
+  @Roles(...ROLES_SIN_TECNICO)
+  async excel(@Query() query: ListarFacturasQueryDto) {
+    const libro = await this.exportarFacturas.execute({
+      search: query.search,
+      zonaId: query.zonaId,
+      municipioId: query.municipioId,
+      departamentoId: query.departamentoId,
+      sectorId: query.sectorId,
+      estado: query.estado,
+      mes: query.mes,
+      cobradorId: query.cobradorId,
+      pagoDesde: query.pagoDesde,
+      pagoHasta: query.pagoHasta,
+    });
+
+    return new StreamableFile(libro, {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      disposition: `attachment; filename="facturas_${fechaNegocioDe(new Date())}.xlsx"`,
+    });
   }
 
   @Get('get-facturacion-with-payments/:id')

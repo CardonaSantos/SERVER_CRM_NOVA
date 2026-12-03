@@ -148,6 +148,16 @@ export class FacturacionReferenciaInvalidaError extends DomainError {
   }
 }
 
+export class ReporteFacturasMuyGrandeError extends DomainError {
+  readonly codigo = 'FACTURAS_REPORTE_MUY_GRANDE';
+  readonly tipo = 'INVALIDO';
+  constructor(total: number, maximo: number) {
+    super(
+      `Son ${total} facturas y el reporte admite ${maximo}. Acote los filtros (mes, fechas o zona).`,
+    );
+  }
+}
+
 export class FacturacionRutaNoEncontradaError extends DomainError {
   readonly codigo = 'FACTURACION_RUTA_NO_ENCONTRADA';
   readonly tipo = 'NO_ENCONTRADO';

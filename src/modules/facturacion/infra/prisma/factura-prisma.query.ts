@@ -15,6 +15,7 @@ import { MetodoPago } from '../../domain/enums/metodo-pago.enum';
 import { redondear, sumar } from '../../domain/policies/dinero.policy';
 import { FacturaQueryPort } from '../../domain/ports/factura-query.port';
 import {
+  FacturaDeReporte,
   FacturaDetalle,
   FacturaEdicion,
   FacturaEliminadaItem,
@@ -108,6 +109,69 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
     }));
 
     return crearResultadoPaginado(items, total, paginacion);
+  }
+
+  contar(filtros: FacturaFiltros): Promise<number> {
+    return this.prisma.facturaInternet.count({
+      where: this.construirWhere(filtros),
+    });
+  }
+
+  async findReporte(filtros: FacturaFiltros): Promise<FacturaDeReporte[]> {
+    const records = await this.prisma.facturaInternet.findMany({
+      where: this.construirWhere(filtros),
+      orderBy: [{ creadoEn: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true,
+        estadoFacturaInternet: true,
+        periodo: true,
+        montoPago: true,
+        saldoPendiente: true,
+        fechaPagoEsperada: true,
+        cliente: {
+          select: {
+            nombre: true,
+            apellidos: true,
+            telefono: true,
+            sector: { select: { nombre: true } },
+          },
+        },
+        pagos: {
+          select: { ...PAGO, cobradorId: true, cobrador: USUARIO },
+          orderBy: { fechaPago: 'asc' },
+        },
+      },
+    });
+    const rango = rangoDiasNegocio(filtros.pagoDesde, filtros.pagoHasta);
+
+    return records.map((r) => ({
+      id: r.id,
+      estado: estado(r.estadoFacturaInternet),
+      periodo: r.periodo,
+      cliente: {
+        nombre: `${r.cliente.nombre} ${r.cliente.apellidos ?? ''}`.trim(),
+        telefono: r.cliente.telefono,
+        sector: r.cliente.sector?.nombre ?? null,
+      },
+      montoPago: r.montoPago ?? 0,
+      pagado: sumar(r.pagos.map((p) => p.montoPagado)),
+      saldoPendiente: r.saldoPendiente ?? 0,
+      fechaPagoEsperada: r.fechaPagoEsperada,
+      pagos: r.pagos
+        .filter(
+          (p) =>
+            (!filtros.cobradorId || p.cobradorId === filtros.cobradorId) &&
+            (!rango.gte || p.fechaPago >= rango.gte) &&
+            (!rango.lt || p.fechaPago < rango.lt),
+        )
+        .map((p) => ({
+          fechaPago: p.fechaPago,
+          montoPagado: p.montoPagado,
+          metodoPago: metodo(p.metodoPago),
+          numeroBoleta: p.numeroBoleta,
+          cobrador: p.cobrador?.nombre ?? null,
+        })),
+    }));
   }
 
   async resumir(filtros: FacturaFiltros): Promise<ResumenFacturas> {

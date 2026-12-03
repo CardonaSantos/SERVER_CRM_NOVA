@@ -52,6 +52,26 @@ export type ResumenFacturas = {
 
 export type UsuarioFactura = { id: number; nombre: string; rol: string };
 
+export type FacturaDeReporte = {
+  id: number;
+  estado: EstadoFactura;
+  /** `YYYYMM`. */
+  periodo: string;
+  cliente: { nombre: string; telefono: string | null; sector: string | null };
+  montoPago: number;
+  pagado: number;
+  saldoPendiente: number;
+  fechaPagoEsperada: Date | null;
+  /** Solo los que cumplen los filtros de pago. */
+  pagos: {
+    fechaPago: Date;
+    montoPagado: number;
+    metodoPago: MetodoPago;
+    numeroBoleta: string | null;
+    cobrador: string | null;
+  }[];
+};
+
 export type PagoDeFactura = {
   id: number;
   montoPagado: number;

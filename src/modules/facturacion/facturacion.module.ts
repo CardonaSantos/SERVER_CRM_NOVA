@@ -10,6 +10,9 @@ import { RegistradorPagosService } from './application/services/registrador-pago
 import { EditarFacturaUseCase } from './application/use-cases/editar-factura.use-case';
 import { EliminarFacturaUseCase } from './application/use-cases/eliminar-factura.use-case';
 import { EliminarPagoUseCase } from './application/use-cases/eliminar-pago.use-case';
+import { ExportarFacturasUseCase } from './application/use-cases/exportar-facturas.use-case';
+import { FACTURAS_HOJA } from './application/ports/facturas-hoja.port';
+import { FacturasHojaXlsxAdapter } from './infra/xlsx/facturas-hoja-xlsx.adapter';
 import { GenerarFacturaUseCase } from './application/use-cases/generar-factura.use-case';
 import { GenerarFacturasUseCase } from './application/use-cases/generar-facturas.use-case';
 import { EmitirFacturaCicloUseCase } from './application/use-cases/emitir-factura-ciclo.use-case';
@@ -55,6 +58,8 @@ import { FACTURACION } from './public/facturacion.facade.port';
     EliminarFacturaUseCase,
     ListarFacturasUseCase,
     ListarFacturasEliminadasUseCase,
+    ExportarFacturasUseCase,
+    { provide: FACTURAS_HOJA, useClass: FacturasHojaXlsxAdapter },
     ObtenerFacturaDetalleUseCase,
     ObtenerFacturaImpresionUseCase,
     ObtenerFacturaEdicionUseCase,

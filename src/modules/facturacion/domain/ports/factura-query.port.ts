@@ -1,5 +1,6 @@
 import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
 import {
+  FacturaDeReporte,
   FacturaDetalle,
   FacturaEdicion,
   FacturaEliminadaItem,
@@ -19,6 +20,11 @@ export interface FacturaQueryPort {
   ): Promise<ResultadoPaginado<FacturaListItem>>;
 
   resumir(filtros: FacturaFiltros): Promise<ResumenFacturas>;
+
+  contar(filtros: FacturaFiltros): Promise<number>;
+
+  /** Todas las que cumplen los filtros, de la más nueva a la más vieja. */
+  findReporte(filtros: FacturaFiltros): Promise<FacturaDeReporte[]>;
 
   findDetalle(id: number): Promise<FacturaDetalle | null>;
 

@@ -24,6 +24,11 @@ describe('Permisos de facturación', () => {
     expect(roles(objetivo)).toHaveLength(Object.values(RolUsuario).length - 1);
   });
 
+  it('el reporte en Excel no es para el técnico', () => {
+    expect(roles(rutas.excel)).not.toContain(RolUsuario.TECNICO);
+    expect(roles(rutas.excel)).toContain(RolUsuario.COBRADOR);
+  });
+
   it.each([
     ['listar', rutas.listar],
     ['detalle', rutas.detalle],
