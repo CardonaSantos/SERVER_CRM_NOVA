@@ -11,7 +11,7 @@ import {
 const meta: MetaTicketReadModel = {
   id: 1,
   titulo: null,
-  tecnico: { id: 1, nombre: 'Ana', activo: true },
+  tecnico: { id: 1, nombre: 'Ana', activo: true, avatarUrl: null },
   fechaInicio: '2026-07-01',
   fechaFin: '2026-07-10',
   objetivo: 2,

@@ -2,7 +2,12 @@ import { DireccionOrden } from 'src/common/hexagonal/paginacion';
 import { EstadoMetaTicket } from '../enums/estado-meta-ticket.enum';
 import { OrdenMetaTicket } from '../enums/orden-meta-ticket.enum';
 
-export type TecnicoMetrica = { id: number; nombre: string; activo: boolean };
+export type TecnicoMetrica = {
+  id: number;
+  nombre: string;
+  activo: boolean;
+  avatarUrl: string | null;
+};
 
 export type MetaTicketFiltros = {
   tecnicoId?: number;

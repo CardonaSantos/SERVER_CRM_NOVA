@@ -152,10 +152,10 @@ export class MetricaTicketFake implements MetricaTicketQueryPort {
 
 export function crearBaseMetricas() {
   const usuarios: TecnicoMetrica[] = [
-    { id: 1, nombre: 'Ana', activo: true },
-    { id: 2, nombre: 'Beto', activo: true },
-    { id: 3, nombre: 'Carla', activo: false },
-    { id: 4, nombre: 'Dani', activo: true },
+    { id: 1, nombre: 'Ana', activo: true, avatarUrl: 'https://cdn/ana.webp' },
+    { id: 2, nombre: 'Beto', activo: true, avatarUrl: null },
+    { id: 3, nombre: 'Carla', activo: false, avatarUrl: null },
+    { id: 4, nombre: 'Dani', activo: true, avatarUrl: null },
   ];
   const metas = new MetaTicketFake(usuarios);
   const tickets = new MetricaTicketFake(usuarios, [1, 2, 3]);

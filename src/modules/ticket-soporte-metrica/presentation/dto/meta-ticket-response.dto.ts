@@ -7,6 +7,8 @@ export class TecnicoMetricaResponseDto {
   nombre: string;
   /** Si el usuario sigue activo */
   activo: boolean;
+  /** Foto de perfil */
+  avatarUrl: string | null;
 }
 
 export class MetaTicketResponseDto {

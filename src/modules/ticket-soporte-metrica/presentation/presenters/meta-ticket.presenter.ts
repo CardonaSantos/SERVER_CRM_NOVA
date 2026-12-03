@@ -14,7 +14,12 @@ import {
 
 export class MetaTicketPresenter {
   static tecnico(t: TecnicoMetrica): TecnicoMetricaResponseDto {
-    return { id: t.id, nombre: t.nombre, activo: t.activo };
+    return {
+      id: t.id,
+      nombre: t.nombre,
+      activo: t.activo,
+      avatarUrl: t.avatarUrl,
+    };
   }
 
   static item(m: MetaTicketConAvance): MetaTicketResponseDto {

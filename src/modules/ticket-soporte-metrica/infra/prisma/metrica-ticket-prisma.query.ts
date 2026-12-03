@@ -17,6 +17,10 @@ import {
   TicketPeriodoReadModel,
   TicketResueltoReadModel,
 } from '../../domain/read-models/metrica-ticket.read-model';
+import {
+  aTecnicoMetrica,
+  SELECT_TECNICO_METRICA,
+} from './meta-ticket-prisma.mapper';
 
 const MS_HORA = 3_600_000;
 
@@ -113,16 +117,18 @@ export class MetricaTicketPrismaQuery implements MetricaTicketQueryPort {
     });
   }
 
-  tecnicos(incluirIds: number[]): Promise<TecnicoMetrica[]> {
-    return this.db.usuario.findMany({
+  async tecnicos(incluirIds: number[]): Promise<TecnicoMetrica[]> {
+    const usuarios = await this.db.usuario.findMany({
       where: {
         OR: [
           { activo: true, rol: { in: ROLES_TECNICO } },
           { id: { in: incluirIds } },
         ],
       },
-      select: { id: true, nombre: true, activo: true },
+      select: SELECT_TECNICO_METRICA,
     });
+
+    return usuarios.map(aTecnicoMetrica);
   }
 
   async situacion(hoy: string): Promise<SituacionTickets> {

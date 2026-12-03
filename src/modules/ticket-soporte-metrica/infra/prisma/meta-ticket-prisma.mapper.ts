@@ -4,7 +4,28 @@ import {
   inicioDiaNegocio,
 } from 'src/common/reloj/fecha-negocio';
 import { MetaTicketEntity } from '../../domain/entities/meta-ticket.entity';
-import { MetaTicketReadModel } from '../../domain/read-models/meta-ticket.read-model';
+import {
+  MetaTicketReadModel,
+  TecnicoMetrica,
+} from '../../domain/read-models/meta-ticket.read-model';
+
+export const SELECT_TECNICO_METRICA = {
+  id: true,
+  nombre: true,
+  activo: true,
+  perfil: { select: { avatarUrl: true } },
+} satisfies Prisma.UsuarioSelect;
+
+type TecnicoRecord = Prisma.UsuarioGetPayload<{
+  select: typeof SELECT_TECNICO_METRICA;
+}>;
+
+export function aTecnicoMetrica({
+  perfil,
+  ...tecnico
+}: TecnicoRecord): TecnicoMetrica {
+  return { ...tecnico, avatarUrl: perfil?.avatarUrl ?? null };
+}
 
 export const SELECT_META_CON_TECNICO = {
   id: true,
@@ -15,7 +36,7 @@ export const SELECT_META_CON_TECNICO = {
   estado: true,
   creadoEn: true,
   actualizadoEn: true,
-  tecnico: { select: { id: true, nombre: true, activo: true } },
+  tecnico: { select: SELECT_TECNICO_METRICA },
 } satisfies Prisma.MetaTecnicoTicketSelect;
 
 type MetaConTecnico = Prisma.MetaTecnicoTicketGetPayload<{
@@ -45,7 +66,7 @@ export class MetaTicketPrismaMapper {
     return {
       id: record.id,
       titulo: record.titulo,
-      tecnico: record.tecnico,
+      tecnico: aTecnicoMetrica(record.tecnico),
       fechaInicio: fechaNegocioDe(record.fechaInicio),
       fechaFin: fechaNegocioDe(record.fechaFin),
       objetivo: record.metaTickets,
