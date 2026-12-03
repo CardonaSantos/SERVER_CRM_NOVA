@@ -305,3 +305,4 @@ GET /recurso?page=1&limit=20&search=…&sortBy=…&sortDir=asc|desc&<filtros>
 | 2-dic-2026 | `refactorizacion ticket-soporte #6` | `POST ticket-soporte-conformidad` (crear y firma del técnico) | Abiertas a cualquier sesión (antes oficina y técnico) | Ninguna |
 | 2-dic-2026 | `refactorizacion ticket-soporte #6` | `ticket-soporte:estado-cambiado` | Llega a todos los roles menos el técnico (antes solo oficina). Mismos datos | Invalidar al recibirlo |
 | 3-dic-2026 | `refactorizacion ticket-soporte #7` | `GET ticket-soporte` y `GET ticket-soporte/:id` | `tecnico` y cada `apoyos[]` traen además `avatarUrl` (`string` o `null`) | Pintar la foto; sin ella, las iniciales |
+| 3-dic-2026 | `refactorizacion ticket-soporte-metrica #3` | `ticket-meta*` y `ticket-metrica/*` | Todas las rutas son para todos los roles menos el técnico (403). Antes: crear, editar y cancelar solo oficina; leer, cualquier sesión | Ofrecer metas y métricas a todos menos el técnico |

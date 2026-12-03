@@ -1,12 +1,15 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ObtenerResueltosPorDiaUseCase } from '../../application/use-cases/obtener-resueltos-por-dia.use-case';
 import { ObtenerResumenMetricasUseCase } from '../../application/use-cases/obtener-resumen-metricas.use-case';
 import { MetricaMesQueryDto } from '../dto/metrica-mes-query.dto';
 import { MetricaTicketPresenter } from '../presenters/metrica-ticket.presenter';
 
-// Abiertas a cualquier sesión hasta que el dueño defina los permisos.
+// Todos los roles menos el técnico.
 @ApiTags('ticket-metrica')
+@Roles(...ROLES_SIN_TECNICO)
 @Controller('ticket-metrica')
 export class TicketMetricaController {
   constructor(

@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
+import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ActualizarMetaTicketUseCase } from '../../application/use-cases/actualizar-meta-ticket.use-case';
 import { CancelarMetaTicketUseCase } from '../../application/use-cases/cancelar-meta-ticket.use-case';
 import { CrearMetaTicketUseCase } from '../../application/use-cases/crear-meta-ticket.use-case';
@@ -21,8 +21,9 @@ import { CrearMetaTicketDto } from '../dto/crear-meta-ticket.dto';
 import { ListarMetasTicketQueryDto } from '../dto/listar-metas-ticket-query.dto';
 import { MetaTicketPresenter } from '../presenters/meta-ticket.presenter';
 
-// Leer, cualquier sesión; crear, editar y cancelar, oficina.
+// Todos los roles menos el técnico.
 @ApiTags('ticket-meta')
+@Roles(...ROLES_SIN_TECNICO)
 @Controller('ticket-meta')
 export class TicketMetaController {
   constructor(
@@ -34,7 +35,6 @@ export class TicketMetaController {
   ) {}
 
   @Post()
-  @Roles(...ROLES_OFICINA)
   async crear(@Body() dto: CrearMetaTicketDto) {
     const meta = await this.crearMeta.execute({
       tecnicoId: dto.tecnicoId,
@@ -70,7 +70,6 @@ export class TicketMetaController {
   }
 
   @Patch(':metaId')
-  @Roles(...ROLES_OFICINA)
   async actualizar(
     @Param('metaId', ParseIntPipe) metaId: number,
     @Body() dto: ActualizarMetaTicketDto,
@@ -87,7 +86,6 @@ export class TicketMetaController {
   }
 
   @Post(':metaId/cancelar')
-  @Roles(...ROLES_OFICINA)
   async cancelar(@Param('metaId', ParseIntPipe) metaId: number) {
     return MetaTicketPresenter.item(
       await this.cancelarMeta.execute({ metaId }),
