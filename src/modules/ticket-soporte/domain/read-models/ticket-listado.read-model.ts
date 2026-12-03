@@ -29,6 +29,9 @@ export type TicketFiltros = {
 
 export type PersonaTicket = { id: number; nombre: string };
 
+/** Principal o apoyo, con su foto de perfil. */
+export type TecnicoTicket = PersonaTicket & { avatarUrl: string | null };
+
 export type EtiquetaDeTicket = { id: number; nombre: string };
 
 export type ClienteDeTicket = {
@@ -48,8 +51,8 @@ export type TicketListItem = {
   prioridad: PrioridadTicket;
   fijado: boolean;
   cliente: ClienteDeTicket | null;
-  tecnico: PersonaTicket | null;
-  apoyos: PersonaTicket[];
+  tecnico: TecnicoTicket | null;
+  apoyos: TecnicoTicket[];
   etiquetas: EtiquetaDeTicket[];
   creadoPor: PersonaTicket | null;
   fechaApertura: Date;

@@ -14,6 +14,7 @@ import { OpcionesTicket } from '../../domain/read-models/catalogo-ticket.read-mo
 import { FirmaBoleta } from '../../domain/read-models/ticket-boleta.read-model';
 import {
   ClienteDeTicket,
+  TecnicoTicket,
   TicketListItem,
 } from '../../domain/read-models/ticket-listado.read-model';
 import {
@@ -33,6 +34,11 @@ const persona = (p: { id: number; nombre: string }) => ({
 const opcional = (p: { id: number; nombre: string } | null) =>
   p ? persona(p) : null;
 
+const tecnico = (p: TecnicoTicket) => ({
+  ...persona(p),
+  avatarUrl: p.avatarUrl,
+});
+
 export class TicketPresenter {
   static item(m: TicketListItem): TicketResponseDto {
     return {
@@ -43,8 +49,8 @@ export class TicketPresenter {
       prioridad: m.prioridad,
       fijado: m.fijado,
       cliente: m.cliente ? TicketPresenter.cliente(m.cliente) : null,
-      tecnico: opcional(m.tecnico),
-      apoyos: m.apoyos.map(persona),
+      tecnico: m.tecnico ? tecnico(m.tecnico) : null,
+      apoyos: m.apoyos.map(tecnico),
       etiquetas: m.etiquetas.map(persona),
       creadoPor: opcional(m.creadoPor),
       abiertoEn: m.fechaApertura.toISOString(),

@@ -38,6 +38,10 @@ const ZONA = 'America/Guatemala';
 
 const PERSONA = { select: { id: true, nombre: true } } as const;
 
+const TECNICO = {
+  select: { id: true, nombre: true, perfil: { select: { avatarUrl: true } } },
+} as const;
+
 const SELECCION_CLIENTE = {
   id: true,
   nombre: true,
@@ -59,9 +63,9 @@ const SELECCION_LISTA = {
   fechaCierre: true,
   actualizadoEn: true,
   cliente: { select: SELECCION_CLIENTE },
-  tecnico: PERSONA,
+  tecnico: TECNICO,
   creadoPor: PERSONA,
-  asignaciones: { select: { tecnico: PERSONA }, orderBy: { id: 'asc' } },
+  asignaciones: { select: { tecnico: TECNICO }, orderBy: { id: 'asc' } },
   etiquetas: { select: { etiqueta: PERSONA }, orderBy: { id: 'asc' } },
   // Solo para contar comentarios e imágenes vigentes.
   SeguimientoTicket: {
@@ -156,6 +160,14 @@ function aCliente(cliente: NonNullable<RegistroLista['cliente']>) {
   };
 }
 
+function aTecnico(usuario: NonNullable<RegistroLista['tecnico']>) {
+  return {
+    id: usuario.id,
+    nombre: usuario.nombre,
+    avatarUrl: usuario.perfil?.avatarUrl ?? null,
+  };
+}
+
 function aListItem(record: RegistroLista): TicketListItem {
   return {
     id: record.id,
@@ -165,10 +177,11 @@ function aListItem(record: RegistroLista): TicketListItem {
     prioridad: record.prioridad as PrioridadTicket,
     fijado: record.fijado,
     cliente: record.cliente ? aCliente(record.cliente) : null,
-    tecnico: record.tecnico,
+    tecnico: record.tecnico ? aTecnico(record.tecnico) : null,
     apoyos: record.asignaciones
       .map((asignacion) => asignacion.tecnico)
-      .filter((tecnico) => tecnico.id !== record.tecnico?.id),
+      .filter((tecnico) => tecnico.id !== record.tecnico?.id)
+      .map(aTecnico),
     etiquetas: record.etiquetas.map((relacion) => relacion.etiqueta),
     creadoPor: record.creadoPor,
     fechaApertura: record.fechaApertura,

@@ -7,6 +7,10 @@ export class PersonaTicketResponseDto {
   nombre: string;
 }
 
+export class TecnicoTicketResponseDto extends PersonaTicketResponseDto {
+  avatarUrl: string | null;
+}
+
 export class ClienteTicketResponseDto {
   id: number;
   nombre: string;
@@ -25,8 +29,8 @@ export class TicketResponseDto {
   fijado: boolean;
   cliente: ClienteTicketResponseDto | null;
   /** Técnico principal. */
-  tecnico: PersonaTicketResponseDto | null;
-  apoyos: PersonaTicketResponseDto[];
+  tecnico: TecnicoTicketResponseDto | null;
+  apoyos: TecnicoTicketResponseDto[];
   etiquetas: PersonaTicketResponseDto[];
   /** `null`: lo creó el bot. */
   creadoPor: PersonaTicketResponseDto | null;
