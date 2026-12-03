@@ -114,12 +114,39 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
     const contar = (condicion: Prisma.FacturaInternetWhereInput) =>
       this.prisma.facturaInternet.count({ where: { AND: [base, condicion] } });
 
-    const [cobradas, porCobrar] = await this.prisma.$transaction([
-      contar({ estadoFacturaInternet: 'PAGADA' }),
-      contar({ estadoFacturaInternet: { in: CON_DEUDA } }),
-    ]);
+    const conDeuda: Prisma.FacturaInternetWhereInput = {
+      AND: [base, { estadoFacturaInternet: { in: CON_DEUDA } }],
+    };
+    const vigentes: Prisma.FacturaInternetWhereInput = {
+      AND: [base, { estadoFacturaInternet: { in: ['PAGADA', ...CON_DEUDA] } }],
+    };
 
-    return { facturadas: cobradas + porCobrar, cobradas, porCobrar };
+    const [cobradas, porCobrar, facturado, pendiente, cobrado] =
+      await this.prisma.$transaction([
+        contar({ estadoFacturaInternet: 'PAGADA' }),
+        contar({ estadoFacturaInternet: { in: CON_DEUDA } }),
+        this.prisma.facturaInternet.aggregate({
+          where: vigentes,
+          _sum: { montoPago: true },
+        }),
+        this.prisma.facturaInternet.aggregate({
+          where: conDeuda,
+          _sum: { saldoPendiente: true },
+        }),
+        this.prisma.pagoFacturaInternet.aggregate({
+          where: { facturaInternet: vigentes },
+          _sum: { montoPagado: true },
+        }),
+      ]);
+
+    return {
+      facturadas: cobradas + porCobrar,
+      cobradas,
+      porCobrar,
+      montoFacturado: redondear(facturado._sum.montoPago ?? 0),
+      montoCobrado: redondear(cobrado._sum.montoPagado ?? 0),
+      montoPorCobrar: redondear(pendiente._sum.saldoPendiente ?? 0),
+    };
   }
 
   async findDetalle(id: number): Promise<FacturaDetalle | null> {
@@ -363,6 +390,8 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
 
     return {
       facturacionZonaId: filtros.zonaId,
+      // La factura guarda el periodo como `YYYYMM`.
+      periodo: filtros.mes?.replace('-', ''),
       estadoFacturaInternet: filtros.estado
         ? FacturaPrismaMapper.estado(filtros.estado)
         : undefined,

@@ -9,6 +9,8 @@ export type FacturaFiltros = {
   departamentoId?: number;
   sectorId?: number;
   estado?: EstadoFactura;
+  /** Mes facturado, `YYYY-MM`. */
+  mes?: string;
 };
 
 export type Referencia = { id: number; nombre: string };
@@ -35,6 +37,10 @@ export type ResumenFacturas = {
   facturadas: number;
   cobradas: number;
   porCobrar: number;
+  /** Quetzales de las mismas facturas que se cuentan. */
+  montoFacturado: number;
+  montoCobrado: number;
+  montoPorCobrar: number;
 };
 
 export type UsuarioFactura = { id: number; nombre: string; rol: string };

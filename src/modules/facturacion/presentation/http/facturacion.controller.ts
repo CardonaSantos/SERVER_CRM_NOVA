@@ -186,6 +186,7 @@ export class FacturacionController {
         departamentoId: query.departamentoId,
         sectorId: query.sectorId,
         estado: query.estado,
+        mes: query.mes,
       }),
     );
   }

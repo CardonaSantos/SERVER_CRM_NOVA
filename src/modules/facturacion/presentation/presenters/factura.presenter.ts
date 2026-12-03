@@ -98,6 +98,9 @@ export class FacturaPresenter {
         facturadas: resumen.facturadas,
         cobradas: resumen.cobradas,
         porCobrar: resumen.porCobrar,
+        montoFacturado: resumen.montoFacturado,
+        montoCobrado: resumen.montoCobrado,
+        montoPorCobrar: resumen.montoPorCobrar,
       },
     };
   }

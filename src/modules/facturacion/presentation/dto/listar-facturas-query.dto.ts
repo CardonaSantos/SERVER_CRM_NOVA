@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsEnum, IsInt, IsOptional, Min } from 'class-validator';
+import { IsEnum, IsInt, IsOptional, Matches, Min } from 'class-validator';
 import { PaginacionQueryDto } from 'src/common/http/paginacion-query.dto';
 import { EstadoFactura } from '../../domain/enums/estado-factura.enum';
 
@@ -36,4 +36,11 @@ export class ListarFacturasQueryDto extends PaginacionQueryDto {
   @IsOptional()
   @IsEnum(EstadoFactura)
   estado?: EstadoFactura;
+
+  /** Mes facturado (`YYYY-MM`) */
+  @IsOptional()
+  @Matches(/^\d{4}-(0[1-9]|1[0-2])$/, {
+    message: 'mes debe tener el formato YYYY-MM',
+  })
+  mes?: string;
 }
