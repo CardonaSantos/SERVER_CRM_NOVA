@@ -12,6 +12,8 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ActualizarRutaCobroUseCase } from '../../application/use-cases/actualizar-ruta-cobro.use-case';
 import { CerrarRutaCobroUseCase } from '../../application/use-cases/cerrar-ruta-cobro.use-case';
 import { CrearRutaCobroUseCase } from '../../application/use-cases/crear-ruta-cobro.use-case';
@@ -28,7 +30,7 @@ import { RutaCobroPresenter } from '../presenters/ruta-cobro.presenter';
 const TIPO_XLSX =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-// Abiertas a cualquier sesión hasta que el dueño defina los permisos.
+// El técnico no crea, edita, cierra, elimina ni exporta rutas. Lo demás, cualquier sesión.
 @ApiTags('ruta-cobro')
 @Controller('ruta-cobro')
 export class RutaCobroController {
@@ -44,6 +46,7 @@ export class RutaCobroController {
   ) {}
 
   @Post()
+  @Roles(...ROLES_SIN_TECNICO)
   async crear(@Body() dto: CrearRutaCobroDto, @Actor() actor: ActorHttp) {
     const ruta = await this.crearRuta.execute({
       usuarioId: actor.usuarioId,
@@ -90,6 +93,7 @@ export class RutaCobroController {
   }
 
   @Get(':rutaId/excel')
+  @Roles(...ROLES_SIN_TECNICO)
   async excel(@Param('rutaId', ParseIntPipe) rutaId: number) {
     return new StreamableFile(await this.exportarRuta.execute(rutaId), {
       type: TIPO_XLSX,
@@ -98,6 +102,7 @@ export class RutaCobroController {
   }
 
   @Patch(':rutaId')
+  @Roles(...ROLES_SIN_TECNICO)
   async actualizar(
     @Param('rutaId', ParseIntPipe) rutaId: number,
     @Body() dto: ActualizarRutaCobroDto,
@@ -119,6 +124,7 @@ export class RutaCobroController {
   }
 
   @Patch(':rutaId/cerrar')
+  @Roles(...ROLES_SIN_TECNICO)
   async cerrar(
     @Param('rutaId', ParseIntPipe) rutaId: number,
     @Actor() actor: ActorHttp,
@@ -129,6 +135,7 @@ export class RutaCobroController {
   }
 
   @Delete(':rutaId')
+  @Roles(...ROLES_SIN_TECNICO)
   async eliminar(
     @Param('rutaId', ParseIntPipe) rutaId: number,
     @Actor() actor: ActorHttp,
