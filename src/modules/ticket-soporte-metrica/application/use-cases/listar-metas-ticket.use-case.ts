@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
   aDesplazamiento,
   crearResultadoPaginado,
@@ -6,10 +6,6 @@ import {
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
 import { OrdenMetaTicket } from '../../domain/enums/orden-meta-ticket.enum';
-import {
-  META_TICKET_QUERY,
-  MetaTicketQueryPort,
-} from '../../domain/ports/meta-ticket-query.port';
 import {
   MetaTicketConAvance,
   MetaTicketFiltros,
@@ -34,31 +30,16 @@ const COMPARADORES: Record<OrdenMetaTicket, Comparador> = {
 
 @Injectable()
 export class ListarMetasTicketUseCase {
-  constructor(
-    @Inject(META_TICKET_QUERY) private readonly consulta: MetaTicketQueryPort,
-    private readonly avance: AvanceMetasService,
-  ) {}
+  constructor(private readonly avance: AvanceMetasService) {}
 
   async execute(
     input: ListarMetasTicketInput,
   ): Promise<ResultadoPaginado<MetaTicketConAvance>> {
     const paginacion = normalizarPaginacion(input);
-    const texto = input.search?.toLocaleLowerCase('es');
-
-    const metas = await this.consulta.findMany({ tecnicoId: input.tecnicoId });
-    const candidatas = metas.filter(
-      (m) =>
-        (!input.desde || m.fechaFin >= input.desde) &&
-        (!input.hasta || m.fechaInicio <= input.hasta) &&
-        (!texto ||
-          `${m.titulo ?? ''} ${m.tecnico.nombre}`
-            .toLocaleLowerCase('es')
-            .includes(texto)),
-    );
 
     const comparar = COMPARADORES[input.sortBy ?? OrdenMetaTicket.FECHA_INICIO];
     const sentido = input.sortDir === 'asc' ? 1 : -1;
-    const filtradas = (await this.avance.calcular(candidatas))
+    const filtradas = (await this.avance.buscar(input))
       .filter((m) => !input.estados?.length || input.estados.includes(m.estado))
       .sort((a, b) => sentido * (comparar(a, b) || a.id - b.id));
 

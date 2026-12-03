@@ -12,6 +12,7 @@ import {
 } from '../../domain/ports/metrica-ticket-query.port';
 import {
   MetaTicketConAvance,
+  MetaTicketFiltros,
   MetaTicketReadModel,
 } from '../../domain/read-models/meta-ticket.read-model';
 
@@ -36,6 +37,29 @@ export class AvanceMetasService {
     const hoy = this.reloj.fechaOperativa();
 
     return metas.map((meta) => calcularAvance(meta, resueltos, hoy));
+  }
+
+  /** Las metas que cumplen los filtros, menos el de estado, ya con su avance. */
+  async buscar(
+    filtros: Pick<
+      MetaTicketFiltros,
+      'tecnicoId' | 'desde' | 'hasta' | 'search'
+    >,
+  ): Promise<MetaTicketConAvance[]> {
+    const texto = filtros.search?.toLocaleLowerCase('es');
+    const metas = await this.metas.findMany({ tecnicoId: filtros.tecnicoId });
+
+    return this.calcular(
+      metas.filter(
+        (m) =>
+          (!filtros.desde || m.fechaFin >= filtros.desde) &&
+          (!filtros.hasta || m.fechaInicio <= filtros.hasta) &&
+          (!texto ||
+            `${m.titulo ?? ''} ${m.tecnico.nombre}`
+              .toLocaleLowerCase('es')
+              .includes(texto)),
+      ),
+    );
   }
 
   async detalle(metaId: number): Promise<MetaTicketConAvance> {

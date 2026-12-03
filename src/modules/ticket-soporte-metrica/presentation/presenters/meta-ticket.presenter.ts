@@ -3,11 +3,14 @@ import {
   RespuestaPaginada,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import { ContadoresMetaTicket } from '../../application/use-cases/contar-metas-ticket.use-case';
+import { EstadoMetaTicket } from '../../domain/enums/estado-meta-ticket.enum';
 import {
   MetaTicketConAvance,
   TecnicoMetrica,
 } from '../../domain/read-models/meta-ticket.read-model';
 import {
+  ContadoresMetaTicketResponseDto,
   MetaTicketResponseDto,
   TecnicoMetricaResponseDto,
 } from '../dto/meta-ticket-response.dto';
@@ -39,6 +42,20 @@ export class MetaTicketPresenter {
       proyeccion: m.proyeccion,
       creadaEn: m.creadoEn.toISOString(),
       actualizadaEn: m.actualizadoEn.toISOString(),
+    };
+  }
+
+  static contadores({
+    porEstado,
+    todas,
+  }: ContadoresMetaTicket): ContadoresMetaTicketResponseDto {
+    return {
+      programadas: porEstado[EstadoMetaTicket.PROGRAMADA],
+      enCurso: porEstado[EstadoMetaTicket.EN_CURSO],
+      cumplidas: porEstado[EstadoMetaTicket.CUMPLIDA],
+      noCumplidas: porEstado[EstadoMetaTicket.NO_CUMPLIDA],
+      canceladas: porEstado[EstadoMetaTicket.CANCELADA],
+      todas,
     };
   }
 

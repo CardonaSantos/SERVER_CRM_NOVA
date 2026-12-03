@@ -13,6 +13,7 @@ import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ActualizarMetaTicketUseCase } from '../../application/use-cases/actualizar-meta-ticket.use-case';
 import { CancelarMetaTicketUseCase } from '../../application/use-cases/cancelar-meta-ticket.use-case';
+import { ContarMetasTicketUseCase } from '../../application/use-cases/contar-metas-ticket.use-case';
 import { CrearMetaTicketUseCase } from '../../application/use-cases/crear-meta-ticket.use-case';
 import { ListarMetasTicketUseCase } from '../../application/use-cases/listar-metas-ticket.use-case';
 import { ObtenerMetaTicketUseCase } from '../../application/use-cases/obtener-meta-ticket.use-case';
@@ -32,6 +33,7 @@ export class TicketMetaController {
     private readonly cancelarMeta: CancelarMetaTicketUseCase,
     private readonly listarMetas: ListarMetasTicketUseCase,
     private readonly obtenerMeta: ObtenerMetaTicketUseCase,
+    private readonly contarMetas: ContarMetasTicketUseCase,
   ) {}
 
   @Post()
@@ -62,6 +64,19 @@ export class TicketMetaController {
     });
 
     return MetaTicketPresenter.listado(resultado);
+  }
+
+  /** Totales por estado con los mismos filtros de la lista. */
+  @Get('contadores')
+  async contadores(@Query() query: ListarMetasTicketQueryDto) {
+    return MetaTicketPresenter.contadores(
+      await this.contarMetas.execute({
+        tecnicoId: query.tecnicoId,
+        search: query.search,
+        desde: query.desde,
+        hasta: query.hasta,
+      }),
+    );
   }
 
   @Get(':metaId')

@@ -3,6 +3,7 @@ import { PrismaModule } from 'src/prisma/prisma.module';
 import { AvanceMetasService } from './application/services/avance-metas.service';
 import { ActualizarMetaTicketUseCase } from './application/use-cases/actualizar-meta-ticket.use-case';
 import { CancelarMetaTicketUseCase } from './application/use-cases/cancelar-meta-ticket.use-case';
+import { ContarMetasTicketUseCase } from './application/use-cases/contar-metas-ticket.use-case';
 import { CrearMetaTicketUseCase } from './application/use-cases/crear-meta-ticket.use-case';
 import { ListarMetasTicketUseCase } from './application/use-cases/listar-metas-ticket.use-case';
 import { ObtenerMetaTicketUseCase } from './application/use-cases/obtener-meta-ticket.use-case';
@@ -30,6 +31,7 @@ import { TicketMetricaController } from './presentation/http/ticket-metrica.cont
     ActualizarMetaTicketUseCase,
     CancelarMetaTicketUseCase,
     ListarMetasTicketUseCase,
+    ContarMetasTicketUseCase,
     ObtenerMetaTicketUseCase,
     ObtenerResumenMetricasUseCase,
     ObtenerResueltosPorDiaUseCase,

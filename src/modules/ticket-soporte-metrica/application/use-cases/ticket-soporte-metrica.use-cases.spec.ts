@@ -12,6 +12,7 @@ import {
 } from '../../test/fakes/ticket-soporte-metrica.fake';
 import { ActualizarMetaTicketUseCase } from './actualizar-meta-ticket.use-case';
 import { CancelarMetaTicketUseCase } from './cancelar-meta-ticket.use-case';
+import { ContarMetasTicketUseCase } from './contar-metas-ticket.use-case';
 import { CrearMetaTicketUseCase } from './crear-meta-ticket.use-case';
 import { ListarMetasTicketUseCase } from './listar-metas-ticket.use-case';
 import { ObtenerResueltosPorDiaUseCase } from './obtener-resueltos-por-dia.use-case';
@@ -33,7 +34,8 @@ function armar() {
     crear: new CrearMetaTicketUseCase(metas, metas, unidad, reloj, avance),
     actualizar: new ActualizarMetaTicketUseCase(metas, unidad, reloj, avance),
     cancelar: new CancelarMetaTicketUseCase(metas, reloj, avance),
-    listar: new ListarMetasTicketUseCase(metas, avance),
+    listar: new ListarMetasTicketUseCase(avance),
+    contar: new ContarMetasTicketUseCase(avance),
     resumen: new ObtenerResumenMetricasUseCase(tickets, reloj),
     porDia: new ObtenerResueltosPorDiaUseCase(tickets, reloj),
   };
@@ -145,6 +147,37 @@ describe('metas de tickets', () => {
 
     await expect(t.listar.execute({ search: 'jun' })).resolves.toMatchObject({
       total: 1,
+    });
+  });
+});
+
+describe('contadores de metas', () => {
+  it('cuenta por estado con los filtros de la lista', async () => {
+    const t = armar();
+    await t.crear.execute(julio);
+    await t.crear.execute({ ...julio, tecnicoId: 2 });
+    await t.crear.execute({
+      ...julio,
+      fechaInicio: '2026-08-01',
+      fechaFin: '2026-08-31',
+    });
+    await t.cancelar.execute({ metaId: 2 });
+
+    expect(await t.contar.execute({})).toEqual({
+      porEstado: {
+        PROGRAMADA: 1,
+        EN_CURSO: 1,
+        CUMPLIDA: 0,
+        NO_CUMPLIDA: 0,
+        CANCELADA: 1,
+      },
+      todas: 3,
+    });
+    expect(await t.contar.execute({ search: 'beto' })).toMatchObject({
+      todas: 1,
+    });
+    expect(await t.contar.execute({ desde: '2026-08-10' })).toMatchObject({
+      todas: 1,
     });
   });
 });

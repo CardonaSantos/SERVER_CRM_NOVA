@@ -11,6 +11,15 @@ export class TecnicoMetricaResponseDto {
   avatarUrl: string | null;
 }
 
+export class ContadoresMetaTicketResponseDto {
+  programadas: number;
+  enCurso: number;
+  cumplidas: number;
+  noCumplidas: number;
+  canceladas: number;
+  todas: number;
+}
+
 export class MetaTicketResponseDto {
   /** Id de la meta */
   id: number;
