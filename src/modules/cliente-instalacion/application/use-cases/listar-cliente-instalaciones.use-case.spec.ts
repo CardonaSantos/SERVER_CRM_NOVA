@@ -1,4 +1,5 @@
 import { EstadoInstalacionCliente } from '../../domain/enums/estado-instalacion-cliente.enum';
+import { ClienteInstalacionDatosInvalidosError } from '../../domain/errors/cliente-instalacion.errors';
 import { ClienteInstalacionQueryFake } from '../../test/fakes/cliente-instalacion-query.fake';
 import { ListarClienteInstalacionesUseCase } from './listar-cliente-instalaciones.use-case';
 import { ListarMisInstalacionesAsignadasUseCase } from './listar-mis-instalaciones-asignadas.use-case';
@@ -24,6 +25,32 @@ describe('ListarClienteInstalacionesUseCase', () => {
       fechaProgramadaHasta: null,
     });
     expect(r).toMatchObject({ page: 1, limit: 100, total: 0 });
+  });
+});
+
+describe('filtros por día', () => {
+  it('un día sin hora cubre el día completo en Guatemala', async () => {
+    const consultas = new ClienteInstalacionQueryFake();
+
+    await new ListarClienteInstalacionesUseCase(consultas).execute({
+      fechaProgramadaDesde: '2026-12-04',
+      fechaProgramadaHasta: '2026-12-04',
+    });
+
+    expect(consultas.filtrosRecibidos).toMatchObject({
+      fechaProgramadaDesde: new Date('2026-12-04T06:00:00.000Z'),
+      fechaProgramadaHasta: new Date('2026-12-05T05:59:59.999Z'),
+    });
+  });
+
+  it('un día que no existe se rechaza', () => {
+    const useCase = new ListarMisInstalacionesAsignadasUseCase(
+      new ClienteInstalacionQueryFake(),
+    );
+
+    expect(() =>
+      useCase.execute({ tecnicoId: 3, fechaProgramadaHasta: '2026-02-30' }),
+    ).toThrow(ClienteInstalacionDatosInvalidosError);
   });
 });
 

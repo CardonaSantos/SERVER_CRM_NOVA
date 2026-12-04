@@ -9,6 +9,7 @@ import {
   CLIENTE_INSTALACION_QUERY,
   ClienteInstalacionQueryPort,
 } from '../../domain/ports/cliente-instalacion-query.port';
+import { limitesDeFiltro } from '../services/filtro-fechas';
 import { ClienteInstalacionListItem } from '../../domain/read-models/cliente-instalacion-listado.read-model';
 
 export type ListarClienteInstalacionesInput = {
@@ -39,7 +40,14 @@ export class ListarClienteInstalacionesUseCase {
   execute(
     input: ListarClienteInstalacionesInput,
   ): Promise<ResultadoPaginado<ClienteInstalacionListItem>> {
-    const fecha = (valor?: string) => (valor ? new Date(valor) : null);
+    const programada = limitesDeFiltro(
+      input.fechaProgramadaDesde,
+      input.fechaProgramadaHasta,
+    );
+    const finalizacion = limitesDeFiltro(
+      input.fechaFinalizacionDesde,
+      input.fechaFinalizacionHasta,
+    );
 
     return this.consultas.findMany(
       {
@@ -52,10 +60,10 @@ export class ListarClienteInstalacionesUseCase {
         completadoPorId: input.completadoPorId ?? null,
         estado: input.estado ?? null,
         tipo: input.tipo ?? null,
-        fechaProgramadaDesde: fecha(input.fechaProgramadaDesde),
-        fechaProgramadaHasta: fecha(input.fechaProgramadaHasta),
-        fechaFinalizacionDesde: fecha(input.fechaFinalizacionDesde),
-        fechaFinalizacionHasta: fecha(input.fechaFinalizacionHasta),
+        fechaProgramadaDesde: programada.desde,
+        fechaProgramadaHasta: programada.hasta,
+        fechaFinalizacionDesde: finalizacion.desde,
+        fechaFinalizacionHasta: finalizacion.hasta,
       },
       normalizarPaginacion(input),
     );
