@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_OFICINA, ROLES_PPPOE } from 'src/auth/roles/grupos-roles';
 
 import { ConsultarCredencialesPppoeCuentaUseCase } from '../../application/use-cases/consultar-credenciales-pppoe-cuenta.use-case';
 import { ListarCuentasPppoeUseCase } from '../../application/use-cases/listar-cuentas-pppoe.use-case';
@@ -29,6 +31,7 @@ export class CuentaPppoeController {
 
   /** Listado paginado de cuentas PPPoE. */
   @Get()
+  @Roles(...ROLES_OFICINA)
   async listar(@Query() query: ListarCuentasPppoeQueryDto) {
     const resultado = await this.listarCuentas.execute({
       page: query.page,
@@ -47,6 +50,7 @@ export class CuentaPppoeController {
 
   /** Cuentas por estado, con los demás filtros de la lista. */
   @Get('contadores')
+  @Roles(...ROLES_OFICINA)
   contadores(@Query() query: ContarCuentasPppoeQueryDto) {
     return this.listarCuentas.contar(query);
   }
@@ -56,6 +60,7 @@ export class CuentaPppoeController {
    * esta respuesta y la consulta queda en la bitácora.
    */
   @Post(':cuentaPppoeId/revelar-credenciales')
+  @Roles(...ROLES_PPPOE)
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   async revelarCredenciales(
@@ -77,6 +82,7 @@ export class CuentaPppoeController {
    * El historial completo está en GET /pppoe-operaciones?cuentaPppoeId=:id.
    */
   @Get(':cuentaPppoeId')
+  @Roles(...ROLES_OFICINA)
   async obtenerDetalle(
     @Param('cuentaPppoeId', ParseIntPipe) cuentaPppoeId: number,
   ) {

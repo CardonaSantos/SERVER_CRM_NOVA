@@ -11,7 +11,7 @@ import {
 
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
+import { ROLES_OFICINA, ROLES_PPPOE } from 'src/auth/roles/grupos-roles';
 
 import { ActivarPerfilHomologacionUseCase } from '../../application/use-cases/activar-perfil-homologacion.use-case';
 import { ActualizarCodigoPerfilHomologacionUseCase } from '../../application/use-cases/actualizar-codigo-perfil-homologacion.use-case';
@@ -40,7 +40,7 @@ export class PerfilHomologacionController {
   ) {}
 
   @Post()
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_PPPOE)
   async create(
     @Body() dto: CrearPerfilHomologacionDto,
     @Actor() actor: ActorHttp,
@@ -56,6 +56,7 @@ export class PerfilHomologacionController {
   }
 
   @Get()
+  @Roles(...ROLES_PPPOE)
   async findAll(@Query() query: ListarPerfilesHomologacionQueryDto) {
     const resultado = await this.listarPerfiles.execute({
       page: query.page,
@@ -70,6 +71,7 @@ export class PerfilHomologacionController {
 
   /** Opciones para el combo: homologaciones activas de routers y servicios activos. */
   @Get('select')
+  @Roles(...ROLES_OFICINA)
   async getHomologacionesSelect(
     @Query() query: ListarPerfilesHomologacionSeleccionablesQueryDto,
   ) {
@@ -80,6 +82,7 @@ export class PerfilHomologacionController {
   }
 
   @Get(':id')
+  @Roles(...ROLES_PPPOE)
   async findOne(@Param('id', ParseIntPipe) id: number) {
     return PerfilHomologacionPresenter.item(
       await this.obtenerPerfil.execute({ id }),
@@ -87,7 +90,7 @@ export class PerfilHomologacionController {
   }
 
   @Patch(':id/codigo-perfil')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_PPPOE)
   async updateCodigoPerfil(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: ActualizarCodigoPerfilHomologacionDto,
@@ -102,7 +105,7 @@ export class PerfilHomologacionController {
   }
 
   @Patch(':id/activar')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_PPPOE)
   async activar(
     @Param('id', ParseIntPipe) id: number,
     @Actor() actor: ActorHttp,
@@ -115,7 +118,7 @@ export class PerfilHomologacionController {
   }
 
   @Patch(':id/desactivar')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_PPPOE)
   async desactivar(
     @Param('id', ParseIntPipe) id: number,
     @Actor() actor: ActorHttp,

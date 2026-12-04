@@ -13,6 +13,13 @@ export const ROLES_OFICINA: RolUsuario[] = [
   RolUsuario.OFICINA,
 ];
 
+/** Quienes administran PPPoE: cuentas, operaciones, homologaciones y auditoría. */
+export const ROLES_PPPOE: RolUsuario[] = [
+  RolUsuario.SUPER_ADMIN,
+  RolUsuario.ADMIN,
+  RolUsuario.COORDINADOR_OPERACIONES,
+];
+
 /** Administración: textos legales como las plantillas de contrato. */
 export const ROLES_ADMINISTRACION: RolUsuario[] = [
   RolUsuario.SUPER_ADMIN,

@@ -10,7 +10,7 @@ import {
 
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
+import { ROLES_PPPOE } from 'src/auth/roles/grupos-roles';
 import { OperacionSensible } from 'src/auth/step-up/operacion-sensible.decorator';
 
 import { PppoeCuentaProvisionamientoAdminService } from '../../application/services/pppoe-cuenta-provisionamiento-admin.service';
@@ -27,7 +27,7 @@ export class PppoeCuentaProvisionamientoController {
 
   /** Crea o recupera el acceso y la cuenta PPPoE; todavía no toca el router. */
   @Post('prealta')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_PPPOE)
   @HttpCode(HttpStatus.OK)
   async crearPrealta(
     @Body() dto: CrearPrealtaPppoeClienteManualDto,
@@ -45,7 +45,7 @@ export class PppoeCuentaProvisionamientoController {
 
   /** Primera activación en el router de una cuenta creada por alta manual. */
   @Post(':cuentaPppoeId/provisionar')
-  @Roles(...ROLES_OFICINA)
+  @Roles(...ROLES_PPPOE)
   @OperacionSensible()
   @HttpCode(HttpStatus.OK)
   async provisionar(
