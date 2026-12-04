@@ -14,6 +14,8 @@ import { CerrarDesinstalacionService } from '../services/cerrar-desinstalacion.s
 export type CompletarClienteDesinstalacionInput = {
   id: number;
   ejecutadoPorId: number;
+  /** Un técnico solo completa lo que tiene asignado; oficina completa cualquiera. */
+  soloSiEstaAsignado?: boolean;
   resultado?: string | null;
   observaciones?: string | null;
   fechaFinalizacion?: string;
@@ -25,6 +27,16 @@ export type CompletarClienteDesinstalacionInput = {
  * Cierra el trabajo físico y deja al cliente DESINSTALADO; no repite la baja
  * PPPoE (esa ya ocurrió al aprobar).
  */
+import {
+  ClienteDesinstalacionPppoeConflictoError,
+  ClienteDesinstalacionProhibidaError,
+} from '../../domain/errors/cliente-desinstalacion.errors';
+import {
+  CLIENTE_DESINSTALACION_TECNICO_REPOSITORY,
+  ClienteDesinstalacionTecnicoRepositoryPort,
+} from '../../domain/ports/cliente-desinstalacion-tecnico-repository.port';
+import { ConsultarBajaDesinstalacionService } from '../services/consultar-baja-desinstalacion.service';
+
 @Injectable()
 export class CompletarClienteDesinstalacionUseCase {
   constructor(
@@ -35,6 +47,11 @@ export class CompletarClienteDesinstalacionUseCase {
     private readonly reloj: RelojPort,
 
     private readonly cierre: CerrarDesinstalacionService,
+
+    private readonly bajas: ConsultarBajaDesinstalacionService,
+
+    @Inject(CLIENTE_DESINSTALACION_TECNICO_REPOSITORY)
+    private readonly tecnicos: ClienteDesinstalacionTecnicoRepositoryPort,
   ) {}
 
   async execute(
@@ -44,6 +61,19 @@ export class CompletarClienteDesinstalacionUseCase {
 
     if (!desinstalacion) {
       throw new ClienteDesinstalacionNoEncontradaError();
+    }
+
+    if (input.soloSiEstaAsignado) {
+      await this.exigirAsignacion(input);
+    }
+
+    if (
+      desinstalacion.isEnProceso &&
+      (await this.bajas.consultar(desinstalacion)).cuentaSinEliminar
+    ) {
+      throw new ClienteDesinstalacionPppoeConflictoError(
+        'La baja PPPoE no está confirmada. Recupere la operación antes de completar.',
+      );
     }
 
     desinstalacion.completar({
@@ -60,5 +90,21 @@ export class CompletarClienteDesinstalacionUseCase {
     return resumirDesinstalacion(
       await this.cierre.guardarCompletada(desinstalacion),
     );
+  }
+
+  private async exigirAsignacion(
+    input: CompletarClienteDesinstalacionInput,
+  ): Promise<void> {
+    const asignados = await this.tecnicos.findByDesinstalacionId(input.id);
+
+    if (
+      !asignados.some(
+        (t) => t.toPrimitives().tecnicoId === input.ejecutadoPorId,
+      )
+    ) {
+      throw new ClienteDesinstalacionProhibidaError(
+        'Solo un técnico asignado a la desinstalación puede completarla.',
+      );
+    }
   }
 }

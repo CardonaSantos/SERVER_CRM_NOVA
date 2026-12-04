@@ -56,6 +56,9 @@ import { ClienteDesinstalacionAutorizacionPresenter } from '../presenters/autori
 import { ClienteDesinstalacionPresenter } from '../presenters/cliente-desinstalacion.presenter';
 import { ClienteDesinstalacionTecnicoPresenter } from '../presenters/tecnico-desinstalacion.presenter';
 
+import { ContarClienteDesinstalacionesUseCase } from '../../application/use-cases/contar-cliente-desinstalaciones.use-case';
+import { ContarClienteDesinstalacionesQueryDto } from '../dto/contar-cliente-desinstalaciones-query.dto';
+
 @Controller('cliente-desinstalaciones')
 export class ClienteDesinstalacionController {
   constructor(
@@ -78,6 +81,7 @@ export class ClienteDesinstalacionController {
     private readonly asignarTecnico: AsignarTecnicoDesinstalacionUseCase,
     private readonly listarTecnicos: ListarTecnicosDesinstalacionUseCase,
     private readonly eliminarTecnico: EliminarTecnicoDesinstalacionUseCase,
+    private readonly contarDesinstalaciones: ContarClienteDesinstalacionesUseCase,
   ) {}
 
   // AUTORIZACIONES
@@ -151,6 +155,11 @@ export class ClienteDesinstalacionController {
     const resultado = await this.listarDesinstalaciones.execute(query);
 
     return ClienteDesinstalacionPresenter.listado(resultado);
+  }
+
+  @Get('contadores')
+  contadores(@Query() query: ContarClienteDesinstalacionesQueryDto) {
+    return this.contarDesinstalaciones.execute(query);
   }
 
   @Get('contexto-creacion/:clienteId')
@@ -233,10 +242,17 @@ export class ClienteDesinstalacionController {
   async completar(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CompletarClienteDesinstalacionDto,
+    @Actor() actor: ActorHttp,
   ) {
+    const esTecnico = (ROLES_TECNICO as string[]).includes(actor.rol);
     const desinstalacion = await this.completarDesinstalacion.execute({
       ...dto,
       id,
+      // El técnico no puede atribuir el trabajo a otro.
+      ejecutadoPorId: esTecnico
+        ? actor.usuarioId
+        : (dto.ejecutadoPorId ?? actor.usuarioId),
+      soloSiEstaAsignado: esTecnico,
     });
 
     return ClienteDesinstalacionPresenter.toHttp(desinstalacion);

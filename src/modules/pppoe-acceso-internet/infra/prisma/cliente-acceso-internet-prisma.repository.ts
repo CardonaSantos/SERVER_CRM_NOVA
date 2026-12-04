@@ -91,6 +91,22 @@ export class ClienteAccesoInternetPrismaRepository
     return ClienteAccesoInternetPrismaMapper.toDomain(record);
   }
 
+  async findOtroVigenteByClienteId(
+    clienteId: number,
+    exceptoAccesoId: number | null,
+  ): Promise<ClienteAccesoInternetEntity | null> {
+    const record = await this.db.clienteAccesoInternet.findFirst({
+      where: {
+        clienteId,
+        estado: { not: EstadoAccesoInternet.BAJA },
+        ...(exceptoAccesoId === null ? {} : { id: { not: exceptoAccesoId } }),
+      },
+      orderBy: { id: 'desc' },
+    });
+
+    return record ? ClienteAccesoInternetPrismaMapper.toDomain(record) : null;
+  }
+
   async findPppoeVigenteByClienteId(
     clienteId: number,
   ): Promise<ClienteAccesoInternetEntity | null> {

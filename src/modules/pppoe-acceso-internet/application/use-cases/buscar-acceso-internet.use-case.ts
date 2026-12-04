@@ -13,7 +13,8 @@ import {
 export type BuscarAccesoInternetInput =
   | { por: 'ID'; accesoInternetId: number }
   | { por: 'CLIENTE'; accesoInternetId: number; clienteId: number }
-  | { por: 'PPPOE_VIGENTE'; clienteId: number };
+  | { por: 'PPPOE_VIGENTE'; clienteId: number }
+  | { por: 'OTRO_VIGENTE'; clienteId: number; exceptoAccesoId: number | null };
 
 @Injectable()
 export class BuscarAccesoInternetUseCase {
@@ -42,6 +43,11 @@ export class BuscarAccesoInternetUseCase {
         });
       case 'PPPOE_VIGENTE':
         return this.accesos.findPppoeVigenteByClienteId(input.clienteId);
+      case 'OTRO_VIGENTE':
+        return this.accesos.findOtroVigenteByClienteId(
+          input.clienteId,
+          input.exceptoAccesoId,
+        );
       default: {
         const exhaustivo: never = input;
         throw new Error(`Búsqueda no soportada: ${JSON.stringify(exhaustivo)}`);

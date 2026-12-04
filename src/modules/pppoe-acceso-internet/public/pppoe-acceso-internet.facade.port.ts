@@ -45,6 +45,12 @@ export interface PppoeAccesoInternetFacadePort {
     clienteId: number,
   ): Promise<AccesoInternetReadModel | null>;
 
+  /** Otro acceso del cliente, de cualquier método, que no esté en BAJA. */
+  buscarOtroVigenteDelCliente(
+    clienteId: number,
+    exceptoAccesoId: number | null,
+  ): Promise<AccesoInternetReadModel | null>;
+
   /** Registra un acceso nuevo; siempre nace PENDIENTE. */
   crear(input: CrearAccesoInternetInput): Promise<AccesoInternetReadModel>;
   /** Acceso que ya funcionaba en el router (adopción); nace en su estado remoto. */

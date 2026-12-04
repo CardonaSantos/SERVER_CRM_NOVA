@@ -3,34 +3,21 @@ import {
   normalizarPaginacion,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
-import { EstadoDesinstalacionCliente } from '../../domain/enums/estado-desinstalacion-cliente.enum';
-import { MotivoDesinstalacionCliente } from '../../domain/enums/motivo-desinstalacion-cliente.enum';
-import { TipoDesinstalacionCliente } from '../../domain/enums/tipo-desinstalacion-cliente.enum';
 import {
   CLIENTE_DESINSTALACION_QUERY,
   ClienteDesinstalacionQueryPort,
 } from '../../domain/ports/cliente-desinstalacion-query.port';
 import { ClienteDesinstalacionListadoItem } from '../../domain/read-models/cliente-desinstalacion.read-model';
+import {
+  filtrosDeListado,
+  FiltrosDesinstalacionesInput,
+} from '../services/filtros-listado';
 
-export type ListarClienteDesinstalacionesInput = {
-  page?: number;
-  limit?: number;
-  search?: string;
-  clienteId?: number;
-  servicioInternetId?: number;
-  ticketId?: number;
-  accesoInternetId?: number;
-  solicitadoPorId?: number;
-  ejecutadoPorId?: number;
-  creadoPorId?: number;
-  estado?: EstadoDesinstalacionCliente;
-  tipo?: TipoDesinstalacionCliente;
-  motivo?: MotivoDesinstalacionCliente;
-  fechaProgramadaDesde?: string;
-  fechaProgramadaHasta?: string;
-  fechaFinalizacionDesde?: string;
-  fechaFinalizacionHasta?: string;
-};
+export type ListarClienteDesinstalacionesInput =
+  FiltrosDesinstalacionesInput & {
+    page?: number;
+    limit?: number;
+  };
 
 @Injectable()
 export class ListarClienteDesinstalacionesUseCase {
@@ -42,26 +29,8 @@ export class ListarClienteDesinstalacionesUseCase {
   execute(
     input: ListarClienteDesinstalacionesInput,
   ): Promise<ResultadoPaginado<ClienteDesinstalacionListadoItem>> {
-    const fecha = (valor?: string) => (valor ? new Date(valor) : null);
-
     return this.consultas.findMany(
-      {
-        search: input.search ?? null,
-        clienteId: input.clienteId ?? null,
-        servicioInternetId: input.servicioInternetId ?? null,
-        ticketId: input.ticketId ?? null,
-        accesoInternetId: input.accesoInternetId ?? null,
-        solicitadoPorId: input.solicitadoPorId ?? null,
-        ejecutadoPorId: input.ejecutadoPorId ?? null,
-        creadoPorId: input.creadoPorId ?? null,
-        estado: input.estado ?? null,
-        tipo: input.tipo ?? null,
-        motivo: input.motivo ?? null,
-        fechaProgramadaDesde: fecha(input.fechaProgramadaDesde),
-        fechaProgramadaHasta: fecha(input.fechaProgramadaHasta),
-        fechaFinalizacionDesde: fecha(input.fechaFinalizacionDesde),
-        fechaFinalizacionHasta: fecha(input.fechaFinalizacionHasta),
-      },
+      filtrosDeListado(input),
       normalizarPaginacion(input),
     );
   }

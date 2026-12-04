@@ -95,6 +95,16 @@ export class ClienteDesinstalacionPppoeConflictoError extends DomainError {
   }
 }
 
+/** Quien opera no puede hacerlo sobre esta desinstalación (asignación). */
+export class ClienteDesinstalacionProhibidaError extends DomainError {
+  readonly codigo = 'CLIENTE_DESINSTALACION_PROHIBIDA';
+  readonly tipo = 'PROHIBIDO';
+
+  constructor(mensaje: string) {
+    super(mensaje);
+  }
+}
+
 export class EvidenciaDesinstalacionRequeridaError extends DomainError {
   readonly codigo = 'EVIDENCIA_DESINSTALACION_REQUERIDA';
   readonly tipo = 'INVALIDO';

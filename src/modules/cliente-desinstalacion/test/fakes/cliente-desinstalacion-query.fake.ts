@@ -1,4 +1,5 @@
 import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
+import { EstadoDesinstalacionCliente } from '../../domain/enums/estado-desinstalacion-cliente.enum';
 import { ClienteDesinstalacionQueryPort } from '../../domain/ports/cliente-desinstalacion-query.port';
 import {
   ClienteDesinstalacionDetalle,
@@ -15,6 +16,16 @@ export class ClienteDesinstalacionQueryFake
 
   findDetalleById(id: number): Promise<ClienteDesinstalacionDetalle | null> {
     return Promise.resolve(this.detalles.get(id) ?? null);
+  }
+
+  conteo: Partial<Record<EstadoDesinstalacionCliente, number>> = {};
+
+  contarPorEstado(
+    filtros: ClienteDesinstalacionFiltros,
+  ): Promise<Partial<Record<EstadoDesinstalacionCliente, number>>> {
+    this.filtrosRecibidos = filtros;
+
+    return Promise.resolve(this.conteo);
   }
 
   findMany(

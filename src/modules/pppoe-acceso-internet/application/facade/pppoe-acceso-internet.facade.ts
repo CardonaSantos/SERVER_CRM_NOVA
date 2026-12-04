@@ -48,6 +48,17 @@ export class PppoeAccesoInternetFacade
     return this.buscar.execute({ por: 'PPPOE_VIGENTE', clienteId });
   }
 
+  buscarOtroVigenteDelCliente(
+    clienteId: number,
+    exceptoAccesoId: number | null,
+  ): Promise<AccesoInternetReadModel | null> {
+    return this.buscar.execute({
+      por: 'OTRO_VIGENTE',
+      clienteId,
+      exceptoAccesoId,
+    });
+  }
+
   crear(input: CrearAccesoInternetInput): Promise<AccesoInternetReadModel> {
     return this.crearAcceso.execute(input);
   }

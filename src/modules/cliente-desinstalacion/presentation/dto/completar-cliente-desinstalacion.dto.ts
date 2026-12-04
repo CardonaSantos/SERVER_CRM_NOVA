@@ -8,9 +8,11 @@ import {
 } from 'class-validator';
 
 export class CompletarClienteDesinstalacionDto {
+  /** Solo la oficina puede indicar a otro; si falta, es quien completa. */
+  @IsOptional()
   @IsInt()
   @Min(1)
-  ejecutadoPorId: number;
+  ejecutadoPorId?: number;
 
   @IsOptional()
   @IsString()

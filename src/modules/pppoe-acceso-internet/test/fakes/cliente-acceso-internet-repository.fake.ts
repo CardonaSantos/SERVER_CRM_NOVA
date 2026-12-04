@@ -45,6 +45,21 @@ export class ClienteAccesoInternetRepositoryFake
     return fila?.clienteId === params.clienteId ? this.copia(fila) : null;
   }
 
+  async findOtroVigenteByClienteId(
+    clienteId: number,
+    exceptoAccesoId: number | null,
+  ): Promise<ClienteAccesoInternetEntity | null> {
+    const otros = [...this.filas.values()]
+      .filter(
+        (a) =>
+          a.clienteId === clienteId &&
+          a.id !== exceptoAccesoId &&
+          a.estado !== EstadoAccesoInternet.BAJA,
+      )
+      .sort((a, b) => b.id! - a.id!);
+    return this.copia(otros[0]);
+  }
+
   async findPppoeVigenteByClienteId(
     clienteId: number,
   ): Promise<ClienteAccesoInternetEntity | null> {

@@ -1,5 +1,8 @@
 import { PppoeClienteCuentaFacadePort } from 'src/modules/pppoe-cliente-cuenta/public/pppoe-cliente-cuenta.facade.port';
-import { ClientePppoeCuentaReadModel } from 'src/modules/pppoe-cliente-cuenta/public/pppoe-cliente-cuenta.types';
+import {
+  ClientePppoeCuentaReadModel,
+  EstadoCuentaPppoe,
+} from 'src/modules/pppoe-cliente-cuenta/public/pppoe-cliente-cuenta.types';
 
 /** Cuentas PPPoE en memoria por acceso; solo lo que usa cliente-desinstalacion. */
 export class PppoeClienteCuentaFacadeFake
@@ -8,8 +11,12 @@ export class PppoeClienteCuentaFacadeFake
   readonly cuentas = new Map<number, ClientePppoeCuentaReadModel>();
 
   /** Una cuenta mínima: solo los campos que lee cliente-desinstalacion. */
-  sembrar(accesoInternetId: number): ClientePppoeCuentaReadModel {
+  sembrar(
+    accesoInternetId: number,
+    estado = EstadoCuentaPppoe.ACTIVA,
+  ): ClientePppoeCuentaReadModel {
     const cuenta = {
+      estado,
       id: 900 + accesoInternetId,
       empresaId: 1,
       accesoInternetId,

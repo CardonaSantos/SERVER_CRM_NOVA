@@ -18,9 +18,8 @@ import {
 } from '../../domain/ports/cliente-desinstalacion-repository.port';
 
 /**
- * Guarda una desinstalación recién completada y, en la misma transacción, deja
- * al cliente DESINSTALADO (sin importar el tipo de desinstalación: todas dan de
- * baja su PPPoE). Si conserva otro acceso vigente, el cliente no cambia.
+ * Retira al cliente cuando su servicio se da de baja (sin importar el tipo de
+ * desinstalación) y guarda en la misma transacción la que queda completada.
  */
 @Injectable()
 export class CerrarDesinstalacionService {
@@ -40,23 +39,38 @@ export class CerrarDesinstalacionService {
   ): Promise<ClienteDesinstalacionEntity> {
     return this.unidad.ejecutar(async () => {
       const guardada = await this.desinstalaciones.save(desinstalacion);
-      const props = guardada.toPrimitives();
-
-      const vigente = await this.accesos.buscarPppoeVigenteDelCliente(
-        props.clienteId,
+      await this.retirarCliente(
+        guardada,
+        guardada.toPrimitives().fechaFinalizacion!,
       );
-      if (vigente && vigente.id !== props.accesoInternetId) return guardada;
-
-      await this.clientes.marcarDesinstalado({
-        empresaId: props.empresaId,
-        clienteId: props.clienteId,
-        fecha: props.fechaFinalizacion!,
-        cambiadoPorId: props.ejecutadoPorId,
-        motivo: props.motivo ?? null,
-        descripcion: `Desinstalación ${props.id} (${props.tipo}) completada.`,
-      });
 
       return guardada;
+    });
+  }
+
+  /**
+   * Deja al cliente DESINSTALADO en la fecha del corte, salvo que conserve otro
+   * acceso vigente. Repetirlo conserva la primera fecha.
+   */
+  async retirarCliente(
+    desinstalacion: ClienteDesinstalacionEntity,
+    fecha: Date,
+  ): Promise<void> {
+    const props = desinstalacion.toPrimitives();
+
+    const otro = await this.accesos.buscarOtroVigenteDelCliente(
+      props.clienteId,
+      props.accesoInternetId ?? null,
+    );
+    if (otro) return;
+
+    await this.clientes.marcarDesinstalado({
+      empresaId: props.empresaId,
+      clienteId: props.clienteId,
+      fecha,
+      cambiadoPorId: props.ejecutadoPorId,
+      motivo: props.motivo ?? null,
+      descripcion: `Desinstalación ${props.id} (${props.tipo}): servicio dado de baja.`,
     });
   }
 }

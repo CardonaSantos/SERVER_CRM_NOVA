@@ -47,6 +47,9 @@ import { ClienteDesinstalacionPrismaRepository } from './infra/prisma/cliente-de
 import { ClienteDesinstalacionTecnicoPrismaRepository } from './infra/prisma/cliente-desinstalacion-tecnico-prisma.repository';
 import { ClienteDesinstalacionController } from './presentation/http/cliente-desinstalacion.controller';
 
+import { ConsultarBajaDesinstalacionService } from './application/services/consultar-baja-desinstalacion.service';
+import { ContarClienteDesinstalacionesUseCase } from './application/use-cases/contar-cliente-desinstalaciones.use-case';
+
 @Module({
   imports: [
     AuthModule,
@@ -63,6 +66,7 @@ import { ClienteDesinstalacionController } from './presentation/http/cliente-des
     // Casos de uso
     CrearClienteDesinstalacionUseCase,
     ListarClienteDesinstalacionesUseCase,
+    ContarClienteDesinstalacionesUseCase,
     ObtenerClienteDesinstalacionUseCase,
     ObtenerContextoCreacionDesinstalacionUseCase,
     ActualizarClienteDesinstalacionUseCase,
@@ -82,6 +86,7 @@ import { ClienteDesinstalacionController } from './presentation/http/cliente-des
     EliminarTecnicoDesinstalacionUseCase,
     // Services
     CerrarDesinstalacionService,
+    ConsultarBajaDesinstalacionService,
     ValidarAccesoDesinstalacionService,
     ValidarAutorizacionDesinstalacionService,
     // Adaptadores

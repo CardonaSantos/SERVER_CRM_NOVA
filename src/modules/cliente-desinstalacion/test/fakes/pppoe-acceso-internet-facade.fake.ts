@@ -64,6 +64,32 @@ export class PppoeAccesoInternetFacadeFake
     return Promise.resolve(vigentes[vigentes.length - 1] ?? null);
   }
 
+  buscarOtroVigenteDelCliente(
+    clienteId: number,
+    exceptoAccesoId: number | null,
+  ): Promise<AccesoInternetReadModel | null> {
+    const otro = [...this.accesos.values()].find(
+      (a) =>
+        a.clienteId === clienteId &&
+        a.id !== exceptoAccesoId &&
+        a.estado !== EstadoAccesoInternet.BAJA,
+    );
+
+    return Promise.resolve(otro ?? null);
+  }
+
+  cambiarEstado(
+    input: Parameters<PppoeAccesoInternetFacadePort['cambiarEstado']>[0],
+  ): Promise<AccesoInternetReadModel> {
+    const acceso = {
+      ...this.accesos.get(input.accesoInternetId)!,
+      estado: EstadoAccesoInternet.BAJA,
+    };
+    this.accesos.set(acceso.id, acceso);
+
+    return Promise.resolve(acceso);
+  }
+
   buscarDelCliente(params: {
     accesoInternetId: number;
     clienteId: number;

@@ -1,3 +1,8 @@
+import {
+  PPPOE_ACCESO_INTERNET,
+  PppoeAccesoInternetFacadePort,
+} from 'src/modules/pppoe-acceso-internet/public/pppoe-acceso-internet.facade.port';
+import { MetodoAutenticacionInternet } from 'src/modules/pppoe-acceso-internet/public/pppoe-acceso-internet.types';
 import { Inject, Injectable } from '@nestjs/common';
 import { RELOJ, RelojPort } from 'src/common/reloj/reloj.port';
 import {
@@ -38,6 +43,7 @@ import {
   REAUTENTICACION_OPERADOR,
   ReautenticacionOperadorPort,
 } from '../ports/reautenticacion-operador.port';
+import { ClienteDesinstalacionEntity } from '../../domain/entities/cliente-desinstalacion.entity';
 import { CerrarDesinstalacionService } from '../services/cerrar-desinstalacion.service';
 import { ValidarAccesoDesinstalacionService } from '../services/validar-acceso-desinstalacion.service';
 
@@ -56,10 +62,12 @@ export type AprobarAutorizacionDesinstalacionResult = {
 
 /**
  * Aprueba la baja: reautentica, deja la autorización APROBADA y la
- * desinstalación EN_PROCESO (juntas, en una transacción), elimina el secret
- * PPPoE en el router y, si la cuenta quedó ELIMINADA, completa la
- * desinstalación y deja al cliente DESINSTALADO. Si el router falla, queda EN_PROCESO y la operación PPPoE se
- * recupera desde su propio flujo; nunca se completa de más.
+ * desinstalación EN_PROCESO (juntas, en una transacción) y corta el servicio:
+ * elimina el secret PPPoE en el router o, en un acceso sin PPPoE, lo da de baja.
+ * El cliente queda DESINSTALADO. Si hay equipo por retirar la desinstalación
+ * sigue EN_PROCESO hasta completarla; si no, queda COMPLETADA. Si el router
+ * falla, queda EN_PROCESO y la operación PPPoE se recupera desde su propio
+ * flujo; nunca se completa de más.
  */
 @Injectable()
 export class AprobarAutorizacionDesinstalacionUseCase {
@@ -88,6 +96,9 @@ export class AprobarAutorizacionDesinstalacionUseCase {
     private readonly reloj: RelojPort,
 
     private readonly cierre: CerrarDesinstalacionService,
+
+    @Inject(PPPOE_ACCESO_INTERNET)
+    private readonly accesos: PppoeAccesoInternetFacadePort,
   ) {}
 
   async execute(
@@ -130,16 +141,19 @@ export class AprobarAutorizacionDesinstalacionUseCase {
       );
     }
 
-    await this.validarAcceso.validar({
+    const acceso = await this.validarAcceso.validar({
       clienteId: props.clienteId,
       accesoInternetId: props.accesoInternetId,
     });
 
-    const cuentaPppoe = await this.cuentasPppoe.buscarPorAccesoInternet(
-      props.accesoInternetId,
-    );
+    // Un acceso sin PPPoE se da de baja sin tocar ningún router.
+    const usaPppoe =
+      acceso.metodoAutenticacion === MetodoAutenticacionInternet.PPPOE;
+    const cuentaPppoe = usaPppoe
+      ? await this.cuentasPppoe.buscarPorAccesoInternet(props.accesoInternetId)
+      : null;
 
-    if (!cuentaPppoe || cuentaPppoe.id === null) {
+    if (usaPppoe && (!cuentaPppoe || cuentaPppoe.id === null)) {
       throw new ClienteDesinstalacionPppoeConflictoError(
         'El acceso de internet no tiene una cuenta PPPoE asociada.',
       );
@@ -170,43 +184,80 @@ export class AprobarAutorizacionDesinstalacionUseCase {
       await this.desinstalaciones.save(desinstalacion);
     });
 
-    const baja = await this.pppoe.eliminarSecret({
-      empresaId: props.empresaId,
-      cuentaPppoeId: cuentaPppoe.id,
-      desinstalacionId: autorizacion.desinstalacionId,
-      instalacionId: null,
-      claveIdempotencia: `desinstalacion:${autorizacion.desinstalacionId}:eliminar-secret:v1`,
-      motivo:
-        props.motivo !== null && props.motivo !== undefined
-          ? `Desinstalación ${autorizacion.desinstalacionId} autorizada por motivo ${props.motivo}.`
-          : `Eliminación definitiva del acceso PPPoE durante la desinstalación ${autorizacion.desinstalacionId}.`,
-      actor: {
-        origen: OrigenOperacionPppoe.OPERADOR,
-        iniciadoPorId: input.autorizadoPorId,
-      },
-    });
+    let resultado = 'Baja sin PPPoE confirmada.';
 
-    // No se completa si la cuenta no terminó efectivamente ELIMINADA.
-    if (baja.estadoCuenta !== EstadoCuentaPppoe.ELIMINADA) {
-      throw new ClienteDesinstalacionPppoeConflictoError(
-        'La baja PPPoE no terminó con la cuenta eliminada.',
+    if (cuentaPppoe) {
+      const baja = await this.pppoe.eliminarSecret({
+        empresaId: props.empresaId,
+        cuentaPppoeId: cuentaPppoe.id as number,
+        desinstalacionId: autorizacion.desinstalacionId,
+        instalacionId: null,
+        claveIdempotencia: `desinstalacion:${autorizacion.desinstalacionId}:eliminar-secret:v1`,
+        motivo:
+          props.motivo !== null && props.motivo !== undefined
+            ? `Desinstalación ${autorizacion.desinstalacionId} autorizada por motivo ${props.motivo}.`
+            : `Eliminación definitiva del acceso PPPoE durante la desinstalación ${autorizacion.desinstalacionId}.`,
+        actor: {
+          origen: OrigenOperacionPppoe.OPERADOR,
+          iniciadoPorId: input.autorizadoPorId,
+        },
+      });
+
+      // No se sigue si la cuenta no terminó efectivamente ELIMINADA.
+      if (baja.estadoCuenta !== EstadoCuentaPppoe.ELIMINADA) {
+        throw new ClienteDesinstalacionPppoeConflictoError(
+          'La baja PPPoE no terminó con la cuenta eliminada.',
+        );
+      }
+
+      resultado = `Baja PPPoE confirmada. Operación PPPoE ${baja.operacionId}.`;
+    } else {
+      await this.accesos.cambiarEstado({
+        accesoInternetId: acceso.id,
+        transicion: 'DAR_DE_BAJA',
+        fecha: ahora,
+      });
+    }
+
+    const cerrada = await this.cerrarOEsperarEquipo(
+      desinstalacion,
+      input.autorizadoPorId,
+      resultado,
+    );
+
+    return {
+      autorizacion: resumirAutorizacion(autorizacion),
+      desinstalacion: resumirDesinstalacion(cerrada),
+    };
+  }
+
+  /**
+   * Si hay equipo por retirar queda EN_PROCESO hasta que alguien la complete e
+   * indique si lo recuperó; el cliente sale de la facturación igual, porque su
+   * servicio ya está cortado.
+   */
+  private async cerrarOEsperarEquipo(
+    desinstalacion: ClienteDesinstalacionEntity,
+    operadorId: number,
+    resultado: string,
+  ): Promise<ClienteDesinstalacionEntity> {
+    const ahora = this.reloj.ahora();
+
+    if (desinstalacion.toPrimitives().requiereRetiroEquipo) {
+      await this.unidad.ejecutar(() =>
+        this.cierre.retirarCliente(desinstalacion, ahora),
       );
+      return desinstalacion;
     }
 
     desinstalacion.completar({
-      ejecutadoPorId: input.autorizadoPorId,
-      fechaFinalizacion: this.reloj.ahora(),
-      resultado: `Baja PPPoE confirmada. Operación PPPoE ${baja.operacionId}.`,
-      // Eliminar el acceso PPPoE no prueba que el equipo se haya recuperado.
+      ejecutadoPorId: operadorId,
+      fechaFinalizacion: ahora,
+      resultado,
       equipoRecuperado: false,
       conforme: null,
     });
 
-    const completada = await this.cierre.guardarCompletada(desinstalacion);
-
-    return {
-      autorizacion: resumirAutorizacion(autorizacion),
-      desinstalacion: resumirDesinstalacion(completada),
-    };
+    return this.cierre.guardarCompletada(desinstalacion);
   }
 }

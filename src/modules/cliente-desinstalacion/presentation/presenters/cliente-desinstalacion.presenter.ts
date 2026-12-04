@@ -13,6 +13,8 @@ import {
 import { SubirEvidenciaDesinstalacionResult } from '../../application/use-cases/subir-evidencia-desinstalacion.use-case';
 import { ContextoCreacionDesinstalacion } from '../../domain/read-models/contexto-creacion-desinstalacion.read-model';
 import { ClienteDesinstalacionTecnicoPresenter } from './tecnico-desinstalacion.presenter';
+import { calcularAcciones } from '../../domain/policies/acciones-desinstalacion.policy';
+import { estadoDeBaja } from '../../domain/policies/baja-desinstalacion.policy';
 
 export class ClienteDesinstalacionPresenter {
   /**
@@ -233,8 +235,19 @@ export class ClienteDesinstalacionPresenter {
    * Presenta el detalle completo de una desinstalación.
    */
   static detalleToHttp(detalle: ClienteDesinstalacionDetalle) {
+    const acceso = detalle.accesoInternet;
+
     return {
       ...this.listadoItemToHttp(detalle),
+
+      bajaConfirmada: estadoDeBaja(acceso?.estado, acceso?.cuentaPppoe?.estado)
+        .confirmada,
+
+      acciones: calcularAcciones({
+        estado: detalle.desinstalacion.estado,
+        acceso,
+        ultimaAutorizacion: detalle.ultimaAutorizacion,
+      }),
 
       tecnicos: detalle.tecnicos.map((tecnico) =>
         this.tecnicoDetalleToHttp(tecnico),

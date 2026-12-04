@@ -19,6 +19,8 @@ export type MarcarFallidaClienteDesinstalacionInput = {
   fechaFinalizacion?: string;
 };
 
+import { ConsultarBajaDesinstalacionService } from '../services/consultar-baja-desinstalacion.service';
+
 @Injectable()
 export class MarcarFallidaClienteDesinstalacionUseCase {
   constructor(
@@ -27,6 +29,8 @@ export class MarcarFallidaClienteDesinstalacionUseCase {
 
     @Inject(RELOJ)
     private readonly reloj: RelojPort,
+
+    private readonly bajas: ConsultarBajaDesinstalacionService,
   ) {}
 
   async execute(
@@ -37,6 +41,8 @@ export class MarcarFallidaClienteDesinstalacionUseCase {
     if (!desinstalacion) {
       throw new ClienteDesinstalacionNoEncontradaError();
     }
+
+    await this.bajas.exigirSinBajaConfirmada(desinstalacion);
 
     desinstalacion.marcarFallida({
       motivo: input.motivo ?? null,

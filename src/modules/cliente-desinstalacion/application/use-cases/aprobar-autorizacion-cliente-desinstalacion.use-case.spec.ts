@@ -45,13 +45,14 @@ describe('AprobarAutorizacionDesinstalacionUseCase', () => {
   let clientes: ClienteFacadeFake;
 
   /** Desinstalación PROGRAMADA (id 100) con su acceso, su cuenta y una autorización pendiente (id 1). */
-  function armar() {
+  function armar(requiereRetiroEquipo = false) {
     accesoId = accesos.sembrar({
       tecnologia: TecnologiaAccesoInternet.FIBRA_GPON,
       metodoAutenticacion: MetodoAutenticacionInternet.PPPOE,
     }).id;
     desinstalaciones.sembrar(EstadoDesinstalacionCliente.PROGRAMADA, {
       accesoInternetId: accesoId,
+      requiereRetiroEquipo,
     });
     autorizaciones.sembrar(100);
     cuentas.sembrar(accesoId);
@@ -84,6 +85,7 @@ describe('AprobarAutorizacionDesinstalacionUseCase', () => {
         clientes as unknown as ClienteFacadePort,
         unidad,
       ),
+      accesos as unknown as PppoeAccesoInternetFacadePort,
     );
   });
 
@@ -238,6 +240,42 @@ describe('AprobarAutorizacionDesinstalacionUseCase', () => {
       ClienteDesinstalacionAccesoInvalidoError,
     );
     expect(motor.peticiones).toHaveLength(0);
+  });
+
+  it('con equipo por retirar corta el servicio y queda EN_PROCESO', async () => {
+    armar(true);
+
+    const r = await useCase.execute(INPUT);
+
+    expect(motor.peticiones).toHaveLength(1);
+    expect(r.desinstalacion.estado).toBe(
+      EstadoDesinstalacionCliente.EN_PROCESO,
+    );
+    expect(clientes.desinstalados).toEqual([
+      expect.objectContaining({ clienteId: 7, fecha: AHORA }),
+    ]);
+  });
+
+  it('un acceso sin PPPoE se da de baja sin tocar el router', async () => {
+    const acceso = accesos.sembrar({
+      tecnologia: TecnologiaAccesoInternet.FIBRA_GPON,
+      metodoAutenticacion: MetodoAutenticacionInternet.IP_ESTATICA,
+    });
+    desinstalaciones.sembrar(EstadoDesinstalacionCliente.PROGRAMADA, {
+      accesoInternetId: acceso.id,
+      requiereRetiroEquipo: false,
+    });
+    autorizaciones.sembrar(100);
+
+    const r = await useCase.execute(INPUT);
+
+    expect(motor.peticiones).toHaveLength(0);
+    expect(accesos.accesos.get(acceso.id)?.estado).toBe(
+      EstadoAccesoInternet.BAJA,
+    );
+    expect(r.desinstalacion.estado).toBe(
+      EstadoDesinstalacionCliente.COMPLETADA,
+    );
   });
 
   it('sin acceso asociado no se puede aprobar', async () => {

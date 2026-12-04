@@ -34,4 +34,10 @@ export interface ClienteAccesoInternetRepositoryPort {
   findPppoeVigenteByClienteId(
     clienteId: number,
   ): Promise<ClienteAccesoInternetEntity | null>;
+
+  /** Otro acceso del cliente, de cualquier método, que no esté en BAJA. */
+  findOtroVigenteByClienteId(
+    clienteId: number,
+    exceptoAccesoId: number | null,
+  ): Promise<ClienteAccesoInternetEntity | null>;
 }

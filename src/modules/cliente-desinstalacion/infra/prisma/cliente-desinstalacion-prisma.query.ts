@@ -514,6 +514,8 @@ type DetalleRecord = Prisma.ClienteDesinstalacionGetPayload<{
  * ============================================================
  */
 
+import { EstadoDesinstalacionCliente } from '../../domain/enums/estado-desinstalacion-cliente.enum';
+
 @Injectable()
 export class ClienteDesinstalacionPrismaQuery
   implements ClienteDesinstalacionQueryPort
@@ -549,6 +551,18 @@ export class ClienteDesinstalacionPrismaQuery
    * FIND MANY
    * ==========================================================
    */
+
+  async contarPorEstado(
+    filters: ClienteDesinstalacionFiltros,
+  ): Promise<Partial<Record<EstadoDesinstalacionCliente, number>>> {
+    const grupos = await this.prisma.clienteDesinstalacion.groupBy({
+      by: ['estado'],
+      where: this.buildWhere({ ...filters, estado: null }),
+      _count: { _all: true },
+    });
+
+    return Object.fromEntries(grupos.map((g) => [g.estado, g._count._all]));
+  }
 
   async findMany(
     filters: ClienteDesinstalacionFiltros,
