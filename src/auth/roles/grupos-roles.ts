@@ -19,6 +19,12 @@ export const ROLES_ADMINISTRACION: RolUsuario[] = [
   RolUsuario.ADMIN,
 ];
 
+/** Cobranza y corte por mora: verla y operarla. */
+export const ROLES_COBRANZA: RolUsuario[] = [
+  ...ROLES_ADMINISTRACION,
+  RolUsuario.COORDINADOR_OPERACIONES,
+];
+
 /** Configuración de la instalación (datos de la empresa). */
 export const ROLES_SUPER_ADMIN: RolUsuario[] = [RolUsuario.SUPER_ADMIN];
 

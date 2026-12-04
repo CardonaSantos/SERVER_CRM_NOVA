@@ -161,14 +161,14 @@ para el estado completo la pantalla vuelve a pedir el recurso por HTTP.
 - **UI:** volver a pedir la lista de chats y el chat abierto.
 
 ### `cobranza:caso-cambiado`
-- **Para:** todos menos el técnico.
+- **Para:** `SUPER_ADMIN`, `ADMIN` y `COORDINADOR_OPERACIONES` (`cobranza #5`).
 - **Cuándo:** se cancela a mano un caso de mora. Lo que cambia la jornada (abrir y cerrar casos)
   no se emite caso por caso: la pantalla lo ve al volver a pedir la lista.
 - **Datos:** `{ casoId: number; clienteId: number }`.
 - **UI:** volver a pedir el caso y, si está abierta, la ficha del cliente.
 
 ### `cobranza:lote-cambiado`
-- **Para:** todos menos el técnico.
+- **Para:** `SUPER_ADMIN`, `ADMIN` y `COORDINADOR_OPERACIONES` (`cobranza #5`).
 - **Cuándo:** la jornada arma un lote de corte (simulado o real).
 - **Datos:** `{ loteId: number }`.
 - **UI:** volver a pedir la lista de lotes y el lote abierto.

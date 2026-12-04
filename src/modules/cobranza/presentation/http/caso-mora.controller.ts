@@ -11,7 +11,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
+import { ROLES_COBRANZA } from 'src/auth/roles/grupos-roles';
 import { CancelarCasoMoraUseCase } from '../../application/use-cases/cancelar-caso-mora.use-case';
 import { ListarCasosMoraUseCase } from '../../application/use-cases/listar-casos-mora.use-case';
 import { ObtenerCasoMoraUseCase } from '../../application/use-cases/obtener-caso-mora.use-case';
@@ -19,7 +19,7 @@ import { CancelarCasoMoraDto } from '../dto/cancelar-caso-mora.dto';
 import { ListarCasosMoraQueryDto } from '../dto/listar-casos-mora-query.dto';
 import { CasoMoraPresenter } from '../presenters/caso-mora.presenter';
 
-/** Casos de mora: todos los roles menos el técnico (C29). */
+/** Casos de mora: super admin, admin y coordinador (C35). */
 @ApiTags('cobranza')
 @Controller('cobranza/casos-mora')
 export class CasoMoraController {
@@ -30,7 +30,7 @@ export class CasoMoraController {
   ) {}
 
   @Get()
-  @Roles(...ROLES_SIN_TECNICO)
+  @Roles(...ROLES_COBRANZA)
   async listado(@Query() query: ListarCasosMoraQueryDto) {
     return CasoMoraPresenter.listado(
       await this.listar.execute({
@@ -50,7 +50,7 @@ export class CasoMoraController {
   }
 
   @Get(':id')
-  @Roles(...ROLES_SIN_TECNICO)
+  @Roles(...ROLES_COBRANZA)
   async detalle(@Param('id', ParseIntPipe) id: number) {
     return CasoMoraPresenter.detalle(await this.obtener.execute(id));
   }
@@ -58,7 +58,7 @@ export class CasoMoraController {
   /** Cancela un caso abierto; si sigue moroso, mañana se abre otro con aviso y gracia completos. */
   @Post(':id/cancelar')
   @HttpCode(200)
-  @Roles(...ROLES_SIN_TECNICO)
+  @Roles(...ROLES_COBRANZA)
   async cancelarCaso(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: CancelarCasoMoraDto,

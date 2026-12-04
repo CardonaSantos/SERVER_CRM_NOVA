@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
+import { ROLES_COBRANZA, ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import {
   NOTIFICACION,
   NotificacionFacadePort,
@@ -10,7 +10,7 @@ import {
 } from 'src/modules/notificacion/public/notificacion.types';
 import { AvisosOficinaPort } from '../../application/ports/avisos-oficina.port';
 
-/** A todos menos el técnico (C29). */
+/** El corte, a quienes llevan la cobranza (C35); la reconexión sin factura, a todos menos el técnico (C29). */
 @Injectable()
 export class AvisosOficinaNotificacionAdapter implements AvisosOficinaPort {
   private readonly logger = new Logger(AvisosOficinaNotificacionAdapter.name);
@@ -35,7 +35,7 @@ export class AvisosOficinaNotificacionAdapter implements AvisosOficinaPort {
             ? SeveridadNotificacion.ALERTA
             : SeveridadNotificacion.INFO,
         referencia: { tipo: 'LoteCorte', id: datos.loteId },
-        destino: { roles: ROLES_SIN_TECNICO },
+        destino: { roles: ROLES_COBRANZA },
       });
     } catch {
       this.logger.warn(`Sin aviso del lote ${datos.loteId} a la oficina`);
