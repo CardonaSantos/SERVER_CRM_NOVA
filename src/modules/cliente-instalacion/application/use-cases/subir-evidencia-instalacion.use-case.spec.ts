@@ -6,6 +6,7 @@ import {
 import { TipoEvidenciaClienteOperacion } from '../../domain/enums/tipo-evidencia-cliente-operacion.enum';
 import {
   ClienteInstalacionNoEncontradaError,
+  ClienteInstalacionProhibidaError,
   EvidenciaInstalacionRequeridaError,
 } from '../../domain/errors/cliente-instalacion.errors';
 import { AlmacenamientoMediaFake } from '../../test/fakes/almacenamiento-media.fake';
@@ -41,6 +42,7 @@ describe('SubirEvidenciaInstalacionUseCase', () => {
     instalacionId: 100,
     empresaId: 1,
     subidoPorId: 3,
+    soloSiEstaAsignado: false,
     file: archivo(),
     tipo: TipoEvidenciaClienteOperacion.ANTES,
     ...extra,
@@ -83,6 +85,13 @@ describe('SubirEvidenciaInstalacionUseCase', () => {
     await expect(useCase.execute(input({ file: undefined }))).rejects.toThrow(
       EvidenciaInstalacionRequeridaError,
     );
+    expect(almacenamiento.subidas).toHaveLength(0);
+  });
+
+  it('un técnico no asignado no sube nada', async () => {
+    await expect(
+      useCase.execute(input({ soloSiEstaAsignado: true, subidoPorId: 99 })),
+    ).rejects.toThrow(ClienteInstalacionProhibidaError);
     expect(almacenamiento.subidas).toHaveLength(0);
   });
 

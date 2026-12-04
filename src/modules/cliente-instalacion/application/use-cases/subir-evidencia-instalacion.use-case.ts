@@ -21,6 +21,7 @@ import {
   CLIENTE_INSTALACION_REPOSITORY,
   ClienteInstalacionRepositoryPort,
 } from '../../domain/ports/cliente-instalacion-repository.port';
+import { exigirAsignacionInstalacion } from '../services/exigir-asignacion-instalacion';
 
 export type ArchivoEvidencia = {
   buffer: Buffer;
@@ -33,6 +34,8 @@ export type SubirEvidenciaInstalacionInput = {
   /** La tabla de media exige empresa al insertar; sale del usuario autenticado. */
   empresaId: number;
   subidoPorId: number;
+  /** Un técnico solo sube a sus instalaciones; oficina, a cualquiera. */
+  soloSiEstaAsignado: boolean;
   file: ArchivoEvidencia | undefined;
   tipo: TipoEvidenciaClienteOperacion;
   descripcion?: string | null;
@@ -73,6 +76,15 @@ export class SubirEvidenciaInstalacionUseCase {
 
     if (!instalacion) {
       throw new ClienteInstalacionNoEncontradaError();
+    }
+
+    if (input.soloSiEstaAsignado) {
+      await exigirAsignacionInstalacion(
+        this.instalaciones,
+        input.instalacionId,
+        input.subidoPorId,
+        'Solo un técnico asignado a la instalación puede subirle evidencias.',
+      );
     }
 
     const media = await this.almacenamiento.subirMedia({

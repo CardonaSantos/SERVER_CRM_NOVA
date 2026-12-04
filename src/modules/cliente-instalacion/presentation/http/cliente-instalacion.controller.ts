@@ -102,6 +102,7 @@ export class ClienteInstalacionController {
   }
 
   @Post(':instalacionId/credenciales-pppoe/revelar')
+  @Roles(...ROLES_OFICINA, ...ROLES_TECNICO)
   @HttpCode(HttpStatus.OK)
   async revelarCredencialesPppoe(
     @Param('instalacionId', ParseIntPipe) instalacionId: number,
@@ -110,6 +111,7 @@ export class ClienteInstalacionController {
     const resultado = await this.revelarCredenciales.execute({
       instalacionId,
       operadorId: actor.usuarioId,
+      soloSiEstaAsignado: (ROLES_TECNICO as string[]).includes(actor.rol),
       operadorNombre: actor.nombre,
       ipOrigen: actor.ip,
       userAgent: actor.userAgent,
@@ -266,6 +268,7 @@ export class ClienteInstalacionController {
   }
 
   @Post(':id/evidencias/upload')
+  @Roles(...ROLES_OFICINA, ...ROLES_TECNICO)
   @UseInterceptors(FileInterceptor('file'))
   async subirEvidenciaInstalacion(
     @Param('id', ParseIntPipe) id: number,
@@ -277,6 +280,7 @@ export class ClienteInstalacionController {
       instalacionId: id,
       empresaId: actor.empresaId,
       subidoPorId: actor.usuarioId,
+      soloSiEstaAsignado: (ROLES_TECNICO as string[]).includes(actor.rol),
       file,
       tipo: dto.tipo,
       descripcion: dto.descripcion ?? null,
