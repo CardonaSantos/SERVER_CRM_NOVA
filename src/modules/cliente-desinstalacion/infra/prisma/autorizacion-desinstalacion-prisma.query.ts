@@ -20,7 +20,11 @@ export class AutorizacionDesinstalacionPrismaQuery
   async findPendientes(
     paginacion: Paginacion,
   ): Promise<ResultadoPaginado<AutorizacionDesinstalacionPendiente>> {
-    const where: Prisma.ClienteDesinstalacionAutorizacionWhereInput = {};
+    // Solo lo que todavía puede responderse: cancelar la desinstalación no toca su solicitud.
+    const where: Prisma.ClienteDesinstalacionAutorizacionWhereInput = {
+      estado: 'PENDIENTE',
+      desinstalacion: { estado: 'PROGRAMADA' },
+    };
 
     const [total, records] = await this.prisma.$transaction([
       this.prisma.clienteDesinstalacionAutorizacion.count({
