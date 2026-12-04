@@ -26,6 +26,7 @@ export class LoteCortePresenter {
       renglones: {
         total: l.renglones.total,
         porEstado: { ...l.renglones.porEstado },
+        montoVencido: l.renglones.montoVencido,
       },
       creadoPorId: l.creadoPorId,
       creadoPor: l.creadoPor && {

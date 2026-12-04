@@ -23,6 +23,18 @@ export type CasoMoraFiltros = {
 
 export type Referencia = { id: number; nombre: string };
 
+export type FiltrosContadoresCasos = Pick<
+  CasoMoraFiltros,
+  'zonaId' | 'clienteId' | 'simulados' | 'desde' | 'hasta' | 'search'
+>;
+
+export type CifraCasos = { cantidad: number; montoVencido: number };
+
+export type ContadoresCasos = {
+  porEstado: Record<EstadoCasoMora, CifraCasos>;
+  total: CifraCasos;
+};
+
 export type CasoMoraListItem = {
   id: number;
   cliente: Referencia;

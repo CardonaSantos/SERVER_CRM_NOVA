@@ -12,6 +12,8 @@ export class ConteoRenglonesResponseDto {
   total: number;
   /** Cuántos hay en cada estado (todos los estados, con 0 si no hay) */
   porEstado: Record<EstadoRenglonCorte, number>;
+  /** Suma vencida de quienes no se excluyeron ni se omitieron */
+  montoVencido: number;
 }
 
 export class LoteCorteResponseDto {
@@ -118,4 +120,13 @@ export class LoteCorteDetalleResponseDto extends LoteCorteResponseDto {
   detalleRenglones: RenglonCorteResponseDto[];
   /** Bitácora, del más antiguo al más nuevo */
   eventos: EventoLoteCorteResponseDto[];
+}
+
+export class ContadoresLotesResponseDto {
+  /** Lotes por estado (todos, con 0 si no hay) */
+  porEstado: Record<EstadoLoteCorte, number>;
+  /** Todos los estados */
+  total: number;
+  /** `false`: el corte está apagado en el servidor y aprobar no corta */
+  corteActivo: boolean;
 }

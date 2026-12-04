@@ -137,7 +137,7 @@ describe('DTO y presenters de cobranza', () => {
       origen: OrigenLoteCorte.CRON,
       modo: ModoLoteCorte.SIMULACION,
       estado: EstadoLoteCorte.COMPLETADO,
-      renglones: { total: 3, porEstado },
+      renglones: { total: 3, porEstado, montoVencido: 0 },
       creadoPorId: null,
       creadoPor: null,
       aprobadoPorId: null,

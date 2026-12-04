@@ -9,6 +9,9 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { ContarLotesCorteUseCase } from '../../application/use-cases/contar-lotes-corte.use-case';
+import { ContarLotesCorteQueryDto } from '../dto/contar-lotes-corte-query.dto';
+import { ContadoresLotesResponseDto } from '../dto/lote-corte-response.dto';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { ROLES_COBRANZA } from 'src/auth/roles/grupos-roles';
@@ -33,12 +36,27 @@ import { LoteCortePresenter } from '../presenters/lote-corte.presenter';
 export class LoteCorteController {
   constructor(
     private readonly listar: ListarLotesCorteUseCase,
+    private readonly contar: ContarLotesCorteUseCase,
     private readonly obtener: ObtenerLoteCorteUseCase,
     private readonly aprobarLote: AprobarLoteCorteUseCase,
     private readonly cancelarLote: CancelarLoteCorteUseCase,
     private readonly excluirRenglon: ExcluirRenglonCorteUseCase,
     private readonly reintentarRenglon: ReintentarRenglonCorteUseCase,
   ) {}
+
+  /** Lotes por estado y si el corte está encendido. */
+  @Get('contadores')
+  @Roles(...ROLES_COBRANZA)
+  contadores(
+    @Query() query: ContarLotesCorteQueryDto,
+  ): Promise<ContadoresLotesResponseDto> {
+    return this.contar.execute({
+      modo: query.modo,
+      zonaId: query.zonaId,
+      desde: query.desde,
+      hasta: query.hasta,
+    });
+  }
 
   @Get()
   @Roles(...ROLES_COBRANZA)

@@ -3,8 +3,12 @@ import {
   CasoMoraDetalle,
   CasoMoraFiltros,
   CasoMoraListItem,
+  ContadoresCasos,
+  FiltrosContadoresCasos,
 } from '../read-models/caso-mora.read-model';
 import {
+  ContadoresLotes,
+  FiltrosContadoresLotes,
   LoteCorteDetalle,
   LoteCorteFiltros,
   LoteCorteListItem,
@@ -18,6 +22,10 @@ export interface CobranzaQueryPort {
     filtros: CasoMoraFiltros,
     paginacion: Paginacion,
   ): Promise<ResultadoPaginado<CasoMoraListItem>>;
+
+  contarCasos(filtros: FiltrosContadoresCasos): Promise<ContadoresCasos>;
+
+  contarLotes(filtros: FiltrosContadoresLotes): Promise<ContadoresLotes>;
 
   findCaso(id: number): Promise<CasoMoraDetalle | null>;
 

@@ -79,3 +79,17 @@ export class CasoMoraDetalleResponseDto extends CasoMoraResponseDto {
   /** Lotes en los que estuvo, del más nuevo al más antiguo */
   renglones: RenglonDeCasoResponseDto[];
 }
+
+export class CifraCasosResponseDto {
+  /** Casos */
+  cantidad: number;
+  /** Suma vencida al abrirlos */
+  montoVencido: number;
+}
+
+export class ContadoresCasosResponseDto {
+  /** Por estado (todos, con 0 si no hay) */
+  porEstado: Record<EstadoCasoMora, CifraCasosResponseDto>;
+  /** Todos los estados */
+  total: CifraCasosResponseDto;
+}

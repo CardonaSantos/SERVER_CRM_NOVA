@@ -34,12 +34,16 @@ import {
   CasoMoraFiltros,
   CasoMoraListItem,
   Referencia,
+  ContadoresCasos,
+  FiltrosContadoresCasos,
 } from '../../domain/read-models/caso-mora.read-model';
 import {
   ConteoRenglones,
   LoteCorteDetalle,
   LoteCorteFiltros,
   LoteCorteListItem,
+  ContadoresLotes,
+  FiltrosContadoresLotes,
 } from '../../domain/read-models/lote-corte.read-model';
 import { CobranzaPrismaMapper } from './cobranza-prisma.mapper';
 
@@ -104,6 +108,15 @@ const SELECT_LOTE = {
 type CasoRecord = Prisma.CasoMoraGetPayload<{ select: typeof SELECT_CASO }>;
 type LoteRecord = Prisma.LoteCorteGetPayload<{ select: typeof SELECT_LOTE }>;
 
+/** Quien sale del lote sin cortarse no cuenta en su monto. */
+const SIN_COBRAR: readonly EstadoRenglonCorte[] = [
+  EstadoRenglonCorte.EXCLUIDO,
+  EstadoRenglonCorte.OMITIDO_PAGADO,
+  EstadoRenglonCorte.OMITIDO_NO_APLICA,
+];
+
+const aCentavos = (monto: number) => Math.round(monto * 100) / 100;
+
 @Injectable()
 export class CobranzaPrismaQuery implements CobranzaQueryPort {
   constructor(private readonly prisma: PrismaService) {}
@@ -126,6 +139,55 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
     ]);
 
     return crearResultadoPaginado(records.map(aCaso), total, paginacion);
+  }
+
+  async contarCasos(filtros: FiltrosContadoresCasos): Promise<ContadoresCasos> {
+    const grupos = await this.prisma.casoMora.groupBy({
+      by: ['estado'],
+      where: this.whereCasos(filtros),
+      _count: { _all: true },
+      _sum: { montoVencido: true },
+    });
+    const porEstado = Object.fromEntries(
+      Object.values(EstadoCasoMora).map((e) => [
+        e,
+        { cantidad: 0, montoVencido: 0 },
+      ]),
+    ) as ContadoresCasos['porEstado'];
+    for (const g of grupos) {
+      porEstado[g.estado as EstadoCasoMora] = {
+        cantidad: g._count._all,
+        montoVencido: aCentavos(Number(g._sum.montoVencido ?? 0)),
+      };
+    }
+    const cifras = Object.values(porEstado);
+
+    return {
+      porEstado,
+      total: {
+        cantidad: cifras.reduce((n, c) => n + c.cantidad, 0),
+        montoVencido: aCentavos(cifras.reduce((n, c) => n + c.montoVencido, 0)),
+      },
+    };
+  }
+
+  async contarLotes(filtros: FiltrosContadoresLotes): Promise<ContadoresLotes> {
+    const grupos = await this.prisma.loteCorte.groupBy({
+      by: ['estado'],
+      where: this.whereLotes(filtros),
+      _count: { _all: true },
+    });
+    const porEstado = Object.fromEntries(
+      Object.values(EstadoLoteCorte).map((e) => [e, 0]),
+    ) as ContadoresLotes['porEstado'];
+    for (const g of grupos) {
+      porEstado[g.estado as EstadoLoteCorte] = g._count._all;
+    }
+
+    return {
+      porEstado,
+      total: grupos.reduce((n, g) => n + g._count._all, 0),
+    };
   }
 
   async findCaso(id: number): Promise<CasoMoraDetalle | null> {
@@ -266,8 +328,9 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
       ...r.eventos.map((e) => e.usuarioId),
     ]);
     const conteo = vacio();
-    for (const g of r.renglones)
-      sumar(conteo, g.estado as EstadoRenglonCorte, 1);
+    for (const g of r.renglones) {
+      sumar(conteo, g.estado as EstadoRenglonCorte, 1, Number(g.montoVencido));
+    }
 
     return {
       ...aLote(r, conteo, quien),
@@ -379,10 +442,16 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
       by: ['loteCorteId', 'estado'],
       where: { loteCorteId: { in: loteIds } },
       _count: { _all: true },
+      _sum: { montoVencido: true },
     });
     for (const g of grupos) {
       const conteo = conteos.get(g.loteCorteId) ?? vacio();
-      sumar(conteo, g.estado as EstadoRenglonCorte, g._count._all);
+      sumar(
+        conteo,
+        g.estado as EstadoRenglonCorte,
+        g._count._all,
+        Number(g._sum.montoVencido ?? 0),
+      );
       conteos.set(g.loteCorteId, conteo);
     }
     return conteos;
@@ -441,16 +510,20 @@ function vacio(): ConteoRenglones {
   const porEstado = Object.fromEntries(
     Object.values(EstadoRenglonCorte).map((e) => [e, 0]),
   ) as Record<EstadoRenglonCorte, number>;
-  return { total: 0, porEstado };
+  return { total: 0, porEstado, montoVencido: 0 };
 }
 
 function sumar(
   conteo: ConteoRenglones,
   estado: EstadoRenglonCorte,
   cantidad: number,
+  monto: number,
 ): void {
   conteo.total += cantidad;
   conteo.porEstado[estado] += cantidad;
+  if (!SIN_COBRAR.includes(estado)) {
+    conteo.montoVencido = aCentavos(conteo.montoVencido + monto);
+  }
 }
 
 function nombreCliente(c: { nombre: string; apellidos: string | null }) {

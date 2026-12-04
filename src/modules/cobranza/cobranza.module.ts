@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ContarCasosMoraUseCase } from './application/use-cases/contar-casos-mora.use-case';
+import { ContarLotesCorteUseCase } from './application/use-cases/contar-lotes-corte.use-case';
 import { AuthModule } from 'src/auth/auth.module';
 import { MensajeriaClienteModule } from 'src/modules/mensajeria-cliente/mensajeria-cliente.module';
 import { TareasProgramadasModule } from 'src/modules/tareas-programadas/tareas-programadas.module';
@@ -71,6 +73,8 @@ import { LoteCorteController } from './presentation/http/lote-corte.controller';
     ArmarLoteCorteUseCase,
     CancelarCasoMoraUseCase,
     ListarCasosMoraUseCase,
+    ContarCasosMoraUseCase,
+    ContarLotesCorteUseCase,
     ObtenerCasoMoraUseCase,
     ListarLotesCorteUseCase,
     ObtenerLoteCorteUseCase,

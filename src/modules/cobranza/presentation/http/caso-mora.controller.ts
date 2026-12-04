@@ -9,6 +9,9 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { ContarCasosMoraUseCase } from '../../application/use-cases/contar-casos-mora.use-case';
+import { ContarCasosMoraQueryDto } from '../dto/contar-casos-mora-query.dto';
+import { ContadoresCasosResponseDto } from '../dto/caso-mora-response.dto';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_COBRANZA } from 'src/auth/roles/grupos-roles';
@@ -25,9 +28,25 @@ import { CasoMoraPresenter } from '../presenters/caso-mora.presenter';
 export class CasoMoraController {
   constructor(
     private readonly listar: ListarCasosMoraUseCase,
+    private readonly contar: ContarCasosMoraUseCase,
     private readonly obtener: ObtenerCasoMoraUseCase,
     private readonly cancelar: CancelarCasoMoraUseCase,
   ) {}
+
+  @Get('contadores')
+  @Roles(...ROLES_COBRANZA)
+  contadores(
+    @Query() query: ContarCasosMoraQueryDto,
+  ): Promise<ContadoresCasosResponseDto> {
+    return this.contar.execute({
+      zonaId: query.zonaId,
+      clienteId: query.clienteId,
+      simulados: query.simulados,
+      desde: query.desde,
+      hasta: query.hasta,
+      search: query.search,
+    });
+  }
 
   @Get()
   @Roles(...ROLES_COBRANZA)

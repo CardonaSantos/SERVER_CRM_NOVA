@@ -23,6 +23,18 @@ export type LoteCorteFiltros = {
 export type ConteoRenglones = {
   total: number;
   porEstado: Record<EstadoRenglonCorte, number>;
+  /** Suma vencida de los clientes que no se excluyeron ni se omitieron. */
+  montoVencido: number;
+};
+
+export type FiltrosContadoresLotes = Pick<
+  LoteCorteFiltros,
+  'modo' | 'zonaId' | 'desde' | 'hasta'
+>;
+
+export type ContadoresLotes = {
+  porEstado: Record<EstadoLoteCorte, number>;
+  total: number;
 };
 
 export type LoteCorteListItem = {
