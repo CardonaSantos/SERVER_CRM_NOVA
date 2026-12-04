@@ -87,6 +87,13 @@ export type ClienteInstalacionDetalle = {
   cuentaPppoe: {
     id: number;
   } | null;
+  /** El acceso a internet de la instalación; sin él no hay PPPoE que preparar. */
+  acceso: {
+    accesoInternetId: number;
+    tecnologia: string;
+    metodoAutenticacion: string;
+    estado: string;
+  } | null;
 };
 
 export type ClienteInstalacionTicketResumen = {

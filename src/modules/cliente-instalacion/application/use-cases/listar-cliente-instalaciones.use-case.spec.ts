@@ -1,6 +1,7 @@
 import { EstadoInstalacionCliente } from '../../domain/enums/estado-instalacion-cliente.enum';
 import { ClienteInstalacionDatosInvalidosError } from '../../domain/errors/cliente-instalacion.errors';
 import { ClienteInstalacionQueryFake } from '../../test/fakes/cliente-instalacion-query.fake';
+import { ContarClienteInstalacionesUseCase } from './contar-cliente-instalaciones.use-case';
 import { ListarClienteInstalacionesUseCase } from './listar-cliente-instalaciones.use-case';
 import { ListarMisInstalacionesAsignadasUseCase } from './listar-mis-instalaciones-asignadas.use-case';
 
@@ -25,6 +26,21 @@ describe('ListarClienteInstalacionesUseCase', () => {
       fechaProgramadaHasta: null,
     });
     expect(r).toMatchObject({ page: 1, limit: 100, total: 0 });
+  });
+});
+
+describe('ContarClienteInstalacionesUseCase', () => {
+  it('completa los estados sin instalaciones y suma el total', async () => {
+    const consultas = new ClienteInstalacionQueryFake();
+    consultas.conteo = { PROGRAMADA: 2, COMPLETADA: 3 };
+
+    const r = await new ContarClienteInstalacionesUseCase(consultas).execute({
+      tecnicoId: 9,
+    });
+
+    expect(consultas.filtrosRecibidos?.tecnicoId).toBe(9);
+    expect(r.total).toBe(5);
+    expect(r.porEstado.CANCELADA).toBe(0);
   });
 });
 

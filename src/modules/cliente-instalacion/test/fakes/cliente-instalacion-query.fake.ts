@@ -8,6 +8,7 @@ import {
   ClienteInstalacionListItem,
 } from '../../domain/read-models/cliente-instalacion-listado.read-model';
 import { ClienteInstalacionTechnicalDetail } from '../../domain/read-models/instalacion-tecnica.read-model';
+import { EstadoInstalacionCliente } from '../../domain/enums/estado-instalacion-cliente.enum';
 
 /** Consultas con respuestas preparadas por la prueba; guarda los filtros que recibe. */
 export class ClienteInstalacionQueryFake
@@ -31,6 +32,16 @@ export class ClienteInstalacionQueryFake
     this.paginacionRecibida = paginacion;
 
     return Promise.resolve({ items: [], total: 0, ...paginacion });
+  }
+
+  conteo: Partial<Record<EstadoInstalacionCliente, number>> = {};
+
+  contarPorEstado(
+    filtros: ClienteInstalacionFiltros,
+  ): Promise<Partial<Record<EstadoInstalacionCliente, number>>> {
+    this.filtrosRecibidos = filtros;
+
+    return Promise.resolve(this.conteo);
   }
 
   findAsignadasAlTecnico(

@@ -13,6 +13,7 @@ import {
   ClienteInstalacionEvidenciaDetalle,
   ClienteInstalacionTecnicoDetalle,
 } from '../../domain/read-models/cliente-instalacion-detalle.read-model';
+import { calcularAccionesOficina } from '../../domain/policies/acciones-oficina-instalacion.policy';
 import {
   ClienteInstalacionAssignedListItem,
   ClienteInstalacionListItem,
@@ -249,9 +250,15 @@ export class ClienteInstalacionPresenter {
 
         direccion: detalle.cliente.direccion ?? null,
       },
-      cuentaPppoe: {
-        id: detalle.cuentaPppoe.id,
-      },
+      cuentaPppoe: detalle.cuentaPppoe ? { id: detalle.cuentaPppoe.id } : null,
+
+      acceso: detalle.acceso ? { ...detalle.acceso } : null,
+
+      acciones: calcularAccionesOficina(
+        detalle.instalacion.estado,
+        detalle.acceso,
+        Boolean(detalle.cuentaPppoe),
+      ),
 
       servicioInternet: detalle.servicioInternet
         ? {

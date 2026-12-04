@@ -17,6 +17,7 @@ import {
 } from '../../domain/read-models/cliente-instalacion-listado.read-model';
 import { ClienteInstalacionTechnicalDetail } from '../../domain/read-models/instalacion-tecnica.read-model';
 import { TipoEvidenciaClienteOperacion } from '../../domain/enums/tipo-evidencia-cliente-operacion.enum';
+import { EstadoInstalacionCliente } from '../../domain/enums/estado-instalacion-cliente.enum';
 import { RolTecnicoOperacionCliente } from '../../domain/enums/rol-tecnico-operacion-cliente.enum';
 import { ClienteInstalacionPrismaMapper } from './cliente-instalacion-prisma.mapper';
 
@@ -26,10 +27,21 @@ export class ClienteInstalacionPrismaQuery
 {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findMany(
+  async contarPorEstado(
     filters: ClienteInstalacionFiltros,
-    paginacion: Paginacion,
-  ): Promise<ResultadoPaginado<ClienteInstalacionListItem>> {
+  ): Promise<Partial<Record<EstadoInstalacionCliente, number>>> {
+    const grupos = await this.prisma.clienteInstalacion.groupBy({
+      by: ['estado'],
+      where: this.filtrosDe(filters),
+      _count: { _all: true },
+    });
+
+    return Object.fromEntries(grupos.map((g) => [g.estado, g._count._all]));
+  }
+
+  private filtrosDe(
+    filters: ClienteInstalacionFiltros,
+  ): Prisma.ClienteInstalacionWhereInput {
     const where: Prisma.ClienteInstalacionWhereInput = {};
     if (filters.clienteId) {
       where.clienteId = filters.clienteId;
@@ -158,6 +170,15 @@ export class ClienteInstalacionPrismaQuery
         },
       ];
     }
+
+    return where;
+  }
+
+  async findMany(
+    filters: ClienteInstalacionFiltros,
+    paginacion: Paginacion,
+  ): Promise<ResultadoPaginado<ClienteInstalacionListItem>> {
+    const where = this.filtrosDe(filters);
     const [records, total] = await this.prisma.$transaction([
       this.prisma.clienteInstalacion.findMany({
         where,
@@ -300,6 +321,10 @@ export class ClienteInstalacionPrismaQuery
           select: {
             accesoInternet: {
               select: {
+                id: true,
+                tecnologia: true,
+                metodoAutenticacion: true,
+                estado: true,
                 cuentaPppoe: {
                   select: {
                     id: true,
@@ -537,6 +562,17 @@ export class ClienteInstalacionPrismaQuery
       cuentaPppoe: record.clienteInstalacionAcceso?.accesoInternet.cuentaPppoe
         ? {
             id: record.clienteInstalacionAcceso.accesoInternet.cuentaPppoe.id,
+          }
+        : null,
+      acceso: record.clienteInstalacionAcceso
+        ? {
+            accesoInternetId: record.clienteInstalacionAcceso.accesoInternet.id,
+            tecnologia:
+              record.clienteInstalacionAcceso.accesoInternet.tecnologia,
+            metodoAutenticacion:
+              record.clienteInstalacionAcceso.accesoInternet
+                .metodoAutenticacion,
+            estado: record.clienteInstalacionAcceso.accesoInternet.estado,
           }
         : null,
       ticket: record.ticket

@@ -45,6 +45,13 @@ export class FiltrarClienteInstalacionesDto {
   @Transform(toNumber)
   clienteId?: number;
 
+  /** Instalaciones donde participa ese técnico, con cualquier rol. */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Transform(toNumber)
+  tecnicoId?: number;
+
   @IsOptional()
   @IsInt()
   @Min(1)

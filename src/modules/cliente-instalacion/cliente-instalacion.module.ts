@@ -15,6 +15,7 @@ import { CancelarClienteInstalacionUseCase } from './application/use-cases/cance
 import { CompletarClienteInstalacionUseCase } from './application/use-cases/completar-cliente-instalacion.use-case';
 import { CrearClienteInstalacionUseCase } from './application/use-cases/crear-cliente-instalacion.use-case';
 import { IniciarClienteInstalacionUseCase } from './application/use-cases/iniciar-cliente-instalacion.use-case';
+import { ContarClienteInstalacionesUseCase } from './application/use-cases/contar-cliente-instalaciones.use-case';
 import { ListarClienteInstalacionesUseCase } from './application/use-cases/listar-cliente-instalaciones.use-case';
 import { ListarMisInstalacionesAsignadasUseCase } from './application/use-cases/listar-mis-instalaciones-asignadas.use-case';
 import { ObtenerClienteInstalacionUseCase } from './application/use-cases/obtener-cliente-instalacion.use-case';
@@ -49,6 +50,7 @@ import { ClienteInstalacionController } from './presentation/http/cliente-instal
     // Casos de uso
     CrearClienteInstalacionUseCase,
     ListarClienteInstalacionesUseCase,
+    ContarClienteInstalacionesUseCase,
     ListarMisInstalacionesAsignadasUseCase,
     ObtenerClienteInstalacionUseCase,
     ObtenerDetalleTecnicoInstalacionUseCase,

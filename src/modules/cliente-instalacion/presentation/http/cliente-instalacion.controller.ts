@@ -23,6 +23,7 @@ import { ActivarPppoeInstalacionUseCase } from '../../application/use-cases/acti
 import { ActualizarClienteInstalacionUseCase } from '../../application/use-cases/actualizar-cliente-instalacion.use-case';
 import { CancelarClienteInstalacionUseCase } from '../../application/use-cases/cancelar-cliente-instalacion.use-case';
 import { CompletarClienteInstalacionUseCase } from '../../application/use-cases/completar-cliente-instalacion.use-case';
+import { ContarClienteInstalacionesUseCase } from '../../application/use-cases/contar-cliente-instalaciones.use-case';
 import { CrearClienteInstalacionUseCase } from '../../application/use-cases/crear-cliente-instalacion.use-case';
 import { IniciarClienteInstalacionUseCase } from '../../application/use-cases/iniciar-cliente-instalacion.use-case';
 import { ListarClienteInstalacionesUseCase } from '../../application/use-cases/listar-cliente-instalaciones.use-case';
@@ -37,6 +38,7 @@ import { ActivarPppoeInstalacionDto } from '../dto/activar-pppoe-instalacion.dto
 import { ActualizarClienteInstalacionDto } from '../dto/actualizar-cliente-instalacion.dto';
 import { CancelarClienteInstalacionDto } from '../dto/cancelar-cliente-instalacion.dto';
 import { CompletarClienteInstalacionDto } from '../dto/completar-cliente-instalacion.dto';
+import { ContarClienteInstalacionesQueryDto } from '../dto/contar-cliente-instalaciones-query.dto';
 import { CrearClienteInstalacionDto } from '../dto/crear-cliente-instalacion.dto';
 import { IniciarInstalacionClienteDto } from '../dto/iniciar-cliente-instalacion.dto';
 import { FiltrarClienteInstalacionesDto } from '../dto/listar-cliente-instalaciones-query.dto';
@@ -63,6 +65,7 @@ export class ClienteInstalacionController {
     private readonly reintentarPrealta: ReintentarPrealtaPppoeInstalacionUseCase,
     private readonly activarPppoe: ActivarPppoeInstalacionUseCase,
     private readonly revelarCredenciales: RevelarCredencialesPppoeInstalacionUseCase,
+    private readonly contarInstalaciones: ContarClienteInstalacionesUseCase,
   ) {}
 
   @Post()
@@ -125,6 +128,11 @@ export class ClienteInstalacionController {
     const resultado = await this.listarInstalaciones.execute(query);
 
     return ClienteInstalacionPresenter.listado(resultado);
+  }
+
+  @Get('contadores')
+  contadores(@Query() query: ContarClienteInstalacionesQueryDto) {
+    return this.contarInstalaciones.execute(query);
   }
 
   /**
