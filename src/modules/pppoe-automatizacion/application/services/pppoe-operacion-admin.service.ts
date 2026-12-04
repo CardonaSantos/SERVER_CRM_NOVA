@@ -14,12 +14,18 @@ import {
   PPPOE_OPERACION,
   PppoeOperacionFacadePort,
   ListarPppoeOperacionesInput,
+  ContadoresPppoeOperaciones,
 } from 'src/modules/pppoe-operacion/public/pppoe-operacion.facade.port';
 import {
+  EstadoOperacionPppoe,
   PppoeOperacionDetalle,
   PppoeOperacionListItem,
   PppoeOperacionReadModel,
 } from 'src/modules/pppoe-operacion/public/pppoe-operacion.types';
+import {
+  AccionesOperacionPppoe,
+  accionesDeOperacion,
+} from '../../domain/policies/acciones-operacion-pppoe.policy';
 import { ResultadoPaginado } from 'src/common/hexagonal/paginacion';
 
 /** Operación del listado administrativo, con su contexto de eliminación. */
@@ -30,6 +36,7 @@ export type PppoeOperacionAdminItem = PppoeOperacionListItem & {
 /** Detalle administrativo de una operación, con su contexto de eliminación. */
 export type PppoeOperacionAdminDetalle = PppoeOperacionDetalle & {
   contextoEliminacion: ContextoEliminacionPppoe | null;
+  acciones: AccionesOperacionPppoe;
 };
 import {
   ProvisionamientoPppoeDatosInvalidosError,
@@ -203,7 +210,14 @@ export class PppoeOperacionAdminService {
     };
   }
 
-  /** Detalle con pasos y reintentos, más el contexto de eliminación. */
+  /** Cuántas operaciones hay en cada estado con los demás filtros. */
+  contar(
+    input: ListarPppoeOperacionesInput,
+  ): Promise<ContadoresPppoeOperaciones> {
+    return this.operaciones.contar(input);
+  }
+
+  /** Detalle con pasos y reintentos, el contexto de eliminación y las acciones. */
   async obtenerDetalle(params: {
     operacionId: number;
   }): Promise<PppoeOperacionAdminDetalle> {
@@ -211,10 +225,41 @@ export class PppoeOperacionAdminService {
       operacionId: params.operacionId,
     });
 
+    const contextoEliminacion = resolverContextoEliminacion(operacion);
+
     return {
       ...operacion,
-      contextoEliminacion: resolverContextoEliminacion(operacion),
+      contextoEliminacion,
+      acciones: await this.resolverAcciones(operacion, contextoEliminacion),
     };
+  }
+
+  private async resolverAcciones(
+    operacion: PppoeOperacionDetalle,
+    contextoEliminacion: ContextoEliminacionPppoe | null,
+  ): Promise<AccionesOperacionPppoe> {
+    const [ultimoIntento, enCurso] = await Promise.all([
+      this.operaciones.buscar({
+        por: 'ULTIMO_INTENTO',
+        operacionRaizId: operacion.reintentoDeId ?? operacion.id,
+      }),
+      this.operaciones.listar({
+        cuentaPppoeId: operacion.cuentaPppoeId,
+        estados: [
+          EstadoOperacionPppoe.PENDIENTE,
+          EstadoOperacionPppoe.AUTORIZADA,
+          EstadoOperacionPppoe.EJECUTANDO,
+        ],
+        limit: 1,
+      }),
+    ]);
+
+    return accionesDeOperacion({
+      estado: operacion.estado,
+      contextoEliminacion,
+      esUltimoIntento: ultimoIntento?.id === operacion.id,
+      cuentaOcupada: enCurso.meta.total > 0,
+    });
   }
 
   /**

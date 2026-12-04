@@ -14,8 +14,11 @@ import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
 import { OperacionSensible } from 'src/auth/step-up/operacion-sensible.decorator';
+import { limitesDeFiltroDeFechas } from 'src/common/reloj/limites-de-filtro';
 
 import { PppoeOperacionAdminService } from '../../application/services/pppoe-operacion-admin.service';
+import { ProvisionamientoPppoeDatosInvalidosError } from '../../domain/errors/pppoe-automatizacion.errors';
+import { ContarPppoeOperacionesQueryDto } from '../dto/contar-pppoe-operaciones-query.dto';
 import { AutorizarPppoeOperacionDto } from '../dto/autorizar-pppoe-operacion.dto';
 import { CancelarPppoeOperacionDto } from '../dto/cancelar-pppoe-operacion.dto';
 import { ListarPppoeOperacionesQueryDto } from '../dto/listar-pppoe-operaciones-query.dto';
@@ -30,29 +33,20 @@ export class PppoeOperacionAdminController {
   @Get()
   async listar(@Query() query: ListarPppoeOperacionesQueryDto) {
     const resultado = await this.adminService.listar({
+      ...filtros(query),
       page: query.page,
       limit: query.limit,
-      search: query.search,
-      cuentaPppoeId: query.cuentaPppoeId,
-      mikrotikRouterId: query.mikrotikRouterId,
-      perfilHomologacionId: query.perfilHomologacionId,
-      instalacionId: query.instalacionId,
-      desinstalacionId: query.desinstalacionId,
-      iniciadoPorId: query.iniciadoPorId,
-      reautenticadoPorId: query.reautenticadoPorId,
-      reintentoDeId: query.reintentoDeId,
-      tipos: query.tipos,
-      origenes: query.origenes,
-      canales: query.canales,
       estados: query.estados,
-      requiereReautenticacion: query.requiereReautenticacion,
-      numeroIntento: query.numeroIntento,
-      fechaDesde: query.fechaDesde ? new Date(query.fechaDesde) : undefined,
-      fechaHasta: query.fechaHasta ? new Date(query.fechaHasta) : undefined,
       ordenPor: query.ordenPor,
       ordenDireccion: query.ordenDireccion,
     });
     return PppoeOperacionPresenter.listado(resultado);
+  }
+
+  /** Operaciones por estado, con los demás filtros de la lista. */
+  @Get('contadores')
+  contadores(@Query() query: ContarPppoeOperacionesQueryDto) {
+    return this.adminService.contar(filtros(query));
   }
 
   @Get(':operacionId')
@@ -142,6 +136,34 @@ export class PppoeOperacionAdminController {
     });
     return PppoeOperacionPresenter.detalle(resultado);
   }
+}
+
+/** Los filtros comunes de la lista y sus contadores; `YYYY-MM-DD` es el día en Guatemala. */
+function filtros(query: ContarPppoeOperacionesQueryDto) {
+  const rango = limitesDeFiltroDeFechas(
+    query.fechaDesde,
+    query.fechaHasta,
+    (mensaje) => new ProvisionamientoPppoeDatosInvalidosError(mensaje),
+  );
+
+  return {
+    search: query.search,
+    cuentaPppoeId: query.cuentaPppoeId,
+    mikrotikRouterId: query.mikrotikRouterId,
+    perfilHomologacionId: query.perfilHomologacionId,
+    instalacionId: query.instalacionId,
+    desinstalacionId: query.desinstalacionId,
+    iniciadoPorId: query.iniciadoPorId,
+    reautenticadoPorId: query.reautenticadoPorId,
+    reintentoDeId: query.reintentoDeId,
+    tipos: query.tipos,
+    origenes: query.origenes,
+    canales: query.canales,
+    requiereReautenticacion: query.requiereReautenticacion,
+    numeroIntento: query.numeroIntento,
+    fechaDesde: rango.desde,
+    fechaHasta: rango.hasta,
+  };
 }
 
 /** Sin nombre: las respuestas lo resuelven por operadorId. */

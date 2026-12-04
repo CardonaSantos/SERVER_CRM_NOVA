@@ -7,7 +7,10 @@ import type { CrearPppoeOperacionUseCaseInput } from '../application/use-cases/c
 import type { CrearReintentoPppoeOperacionUseCaseInput } from '../application/use-cases/crear-reintento-pppoe-operacion.use-case';
 import type { FinalizarPppoeOperacionUseCaseInput } from '../application/use-cases/finalizar-pppoe-operacion.use-case';
 import type { IniciarPppoeOperacionUseCaseInput } from '../application/use-cases/iniciar-pppoe-operacion.use-case';
-import type { ListarPppoeOperacionesUseCaseInput } from '../application/use-cases/listar-pppoe-operaciones.use-case';
+import type {
+  ContadoresPppoeOperaciones,
+  ListarPppoeOperacionesUseCaseInput,
+} from '../application/use-cases/listar-pppoe-operaciones.use-case';
 import type { ObtenerDetallePppoeOperacionUseCaseInput } from '../application/use-cases/obtener-detalle-pppoe-operacion.use-case';
 import type {
   PppoeOperacionAgregadoReadModel,
@@ -21,6 +24,7 @@ import type {
 export const PPPOE_OPERACION = Symbol('PPPOE_OPERACION');
 
 export type {
+  ContadoresPppoeOperaciones,
   ActualizarPasoPppoeOperacionUseCaseInput as ActualizarPasoPppoeOperacionInput,
   AutorizarPppoeOperacionUseCaseInput as AutorizarPppoeOperacionInput,
   BuscarAgregadoPppoeOperacionUseCaseInput as BuscarAgregadoPppoeOperacionInput,
@@ -82,6 +86,10 @@ export interface PppoeOperacionFacadePort {
   listar(
     input: ListarPppoeOperacionesUseCaseInput,
   ): Promise<PppoeOperacionPaginatedResult>;
+  /** Cuántas hay en cada estado; ignora el filtro de estados. */
+  contar(
+    input: ListarPppoeOperacionesUseCaseInput,
+  ): Promise<ContadoresPppoeOperaciones>;
   obtenerDetalle(
     input: ObtenerDetallePppoeOperacionUseCaseInput,
   ): Promise<PppoeOperacionDetalle>;

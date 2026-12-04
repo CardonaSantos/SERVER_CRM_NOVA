@@ -127,6 +127,10 @@ export type ClientePppoeCuentaDetalleInstalacion = {
 };
 
 export type ClientePppoeCuentaDetalleUltimaOperacion = {
+  instalacionId: number | null;
+
+  desinstalacionId: number | null;
+
   id: number;
 
   tipo: TipoOperacionPppoe;
@@ -290,6 +294,10 @@ export type ClientePppoeCuentaDetalleOperacionAccion =
     operacionId: number | null;
   };
 
+/** Reintentar una baja manual vuelve a pedir la contraseña. */
+export type ClientePppoeCuentaDetalleReintentoAccion =
+  ClientePppoeCuentaDetalleOperacionAccion & { requiereContrasena: boolean };
+
 /**
  * Capacidades calculadas por backend para la cuenta.
  *
@@ -308,7 +316,10 @@ export type ClientePppoeCuentaDetalleAcciones = {
 
   reactivar: ClientePppoeCuentaDetalleAccion;
 
-  reintentarOperacion: ClientePppoeCuentaDetalleOperacionAccion;
+  /** Baja definitiva sin desinstalación: solo activa o suspendida. */
+  darDeBaja: ClientePppoeCuentaDetalleAccion;
+
+  reintentarOperacion: ClientePppoeCuentaDetalleReintentoAccion;
 
   recuperarOperacion: ClientePppoeCuentaDetalleOperacionAccion;
 };

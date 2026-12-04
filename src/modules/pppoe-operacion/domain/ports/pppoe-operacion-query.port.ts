@@ -1,3 +1,4 @@
+import { EstadoOperacionPppoe } from '../enums/pppoe-operacion.enum';
 import {
   PppoeOperacionDetalle,
   PppoeOperacionFindManyFilters,
@@ -25,6 +26,11 @@ export type BuscarPppoeOperacionDetalleParams = {
  * No devuelve entidades de dominio.
  */
 export interface PppoeOperacionQueryPort {
+  /** Cuántas hay en cada estado; ignora el filtro de estados. */
+  contarPorEstado(
+    filters: PppoeOperacionFindManyFilters,
+  ): Promise<Partial<Record<EstadoOperacionPppoe, number>>>;
+
   /**
    * Devuelve operaciones paginadas desde servidor.
    *

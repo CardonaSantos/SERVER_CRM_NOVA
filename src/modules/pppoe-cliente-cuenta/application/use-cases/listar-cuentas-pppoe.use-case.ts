@@ -12,6 +12,7 @@ import {
   ClientePppoeCuentaQueryPort,
 } from '../../domain/ports/cliente-pppoe-cuenta-query.port';
 import {
+  ClientePppoeCuentaFiltros,
   ClientePppoeCuentaListItem,
   OrigenCuentaPppoe,
 } from '../../domain/read-models/cliente-pppoe-cuenta-listado.read-model';
@@ -32,6 +33,25 @@ export type ListarCuentasPppoeInput = {
   origen?: OrigenCuentaPppoe;
 };
 
+export type ContadoresCuentasPppoe = {
+  porEstado: Record<EstadoCuentaPppoe, number>;
+  total: number;
+};
+
+/** Los filtros comunes de la lista y sus contadores. */
+function filtrosDe(input: ListarCuentasPppoeInput): ClientePppoeCuentaFiltros {
+  return {
+    search: input.search?.trim() || null,
+    clienteId: input.clienteId ?? null,
+    servicioInternetId: input.servicioInternetId ?? null,
+    mikrotikRouterId: input.mikrotikRouterId ?? null,
+    perfilHomologacionId: input.perfilHomologacionId ?? null,
+    estadoCuenta: input.estadoCuenta ?? null,
+    estadoAcceso: input.estadoAcceso ?? null,
+    origen: input.origen ?? null,
+  };
+}
+
 @Injectable()
 export class ListarCuentasPppoeUseCase {
   constructor(
@@ -43,17 +63,24 @@ export class ListarCuentasPppoeUseCase {
     input: ListarCuentasPppoeInput,
   ): Promise<ResultadoPaginado<ClientePppoeCuentaListItem>> {
     return this.consulta.findMany(
-      {
-        search: input.search?.trim() || null,
-        clienteId: input.clienteId ?? null,
-        servicioInternetId: input.servicioInternetId ?? null,
-        mikrotikRouterId: input.mikrotikRouterId ?? null,
-        perfilHomologacionId: input.perfilHomologacionId ?? null,
-        estadoCuenta: input.estadoCuenta ?? null,
-        estadoAcceso: input.estadoAcceso ?? null,
-        origen: input.origen ?? null,
-      },
+      filtrosDe(input),
       normalizarPaginacion(input, { limitePorDefecto: LIMITE_POR_DEFECTO }),
     );
+  }
+
+  /** Cuántas hay en cada estado con los demás filtros de la lista. */
+  async contar(
+    input: Omit<ListarCuentasPppoeInput, 'page' | 'limit' | 'estadoCuenta'>,
+  ): Promise<ContadoresCuentasPppoe> {
+    const conteo = await this.consulta.contarPorEstado(filtrosDe(input));
+    const porEstado = {} as Record<EstadoCuentaPppoe, number>;
+    let total = 0;
+
+    for (const estado of Object.values(EstadoCuentaPppoe)) {
+      porEstado[estado] = conteo[estado] ?? 0;
+      total += porEstado[estado];
+    }
+
+    return { porEstado, total };
   }
 }

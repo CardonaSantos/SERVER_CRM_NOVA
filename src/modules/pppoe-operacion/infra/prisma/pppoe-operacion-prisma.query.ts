@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 
 import { PrismaService } from 'src/prisma/prisma.service';
 
+import { EstadoOperacionPppoe } from '../../domain/enums/pppoe-operacion.enum';
 import {
   BuscarPppoeOperacionDetalleParams,
   PppoeOperacionQueryPort,
@@ -65,6 +66,23 @@ export class PppoeOperacionPrismaQuery implements PppoeOperacionQueryPort {
         totalPages: Math.ceil(total / filters.limit),
       },
     };
+  }
+
+  async contarPorEstado(
+    filters: PppoeOperacionFindManyFilters,
+  ): Promise<Partial<Record<EstadoOperacionPppoe, number>>> {
+    const grupos = await this.prisma.pppoeOperacion.groupBy({
+      by: ['estado'],
+      where: this.buildFindManyWhere({ ...filters, estados: null }),
+      _count: { _all: true },
+    });
+
+    return Object.fromEntries(
+      grupos.map((g) => [
+        PppoeOperacionPrismaEnumMapper.estadoOperacionToDomain(g.estado),
+        g._count._all,
+      ]),
+    );
   }
 
   /**

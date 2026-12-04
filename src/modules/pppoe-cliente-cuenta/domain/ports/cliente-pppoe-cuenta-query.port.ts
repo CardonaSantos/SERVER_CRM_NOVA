@@ -1,5 +1,6 @@
 import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
 
+import { EstadoCuentaPppoe } from '../enums/estado-cuenta-pppoe.enum';
 import { ClientePppoeCuentaDetalleReadModel } from '../read-models/cliente-pppoe-cuenta-detalle.read-model';
 import {
   ClientePppoeCuentaFiltros,
@@ -14,6 +15,11 @@ export interface ClientePppoeCuentaQueryPort {
     filtros: ClientePppoeCuentaFiltros,
     paginacion: Paginacion,
   ): Promise<ResultadoPaginado<ClientePppoeCuentaListItem>>;
+
+  /** Cuántas hay en cada estado; ignora el filtro de estado. */
+  contarPorEstado(
+    filtros: ClientePppoeCuentaFiltros,
+  ): Promise<Partial<Record<EstadoCuentaPppoe, number>>>;
 
   findDetailById(
     cuentaPppoeId: number,

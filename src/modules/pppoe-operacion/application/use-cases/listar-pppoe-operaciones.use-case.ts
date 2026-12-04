@@ -66,6 +66,11 @@ export type ListarPppoeOperacionesUseCaseInput = {
   ordenDireccion?: 'asc' | 'desc';
 };
 
+export type ContadoresPppoeOperaciones = {
+  porEstado: Record<EstadoOperacionPppoe, number>;
+  total: number;
+};
+
 /**
  * Devuelve el listado paginado de operaciones PPPoE.
  */
@@ -88,6 +93,24 @@ export class ListarPppoeOperacionesUseCase {
     const filters = this.normalizeFilters(input);
 
     return this.query.findPaginated(filters);
+  }
+
+  /** Cuántas hay en cada estado con los demás filtros de la lista. */
+  async contar(
+    input: ListarPppoeOperacionesUseCaseInput,
+  ): Promise<ContadoresPppoeOperaciones> {
+    const conteo = await this.query.contarPorEstado(
+      this.normalizeFilters(input),
+    );
+    const porEstado = {} as Record<EstadoOperacionPppoe, number>;
+    let total = 0;
+
+    for (const estado of Object.values(EstadoOperacionPppoe)) {
+      porEstado[estado] = conteo[estado] ?? 0;
+      total += porEstado[estado];
+    }
+
+    return { porEstado, total };
   }
 
   private normalizeFilters(

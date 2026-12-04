@@ -107,6 +107,7 @@ export class PppoeOperacionFacadeFake implements PppoeOperacionFacadePort {
   cancelar = noUsado;
   crearReintento = noUsado;
   listar = noUsado;
+  contar = noUsado;
   obtenerDetalle = noUsado;
 }
 

@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 
-import { EstadoOperacionPppoe } from 'src/modules/pppoe-operacion/public/pppoe-operacion.types';
+import {
+  EstadoOperacionPppoe,
+  TipoOperacionPppoe,
+} from 'src/modules/pppoe-operacion/public/pppoe-operacion.types';
 
 import { EstadoCuentaPppoe } from '../../domain/enums/estado-cuenta-pppoe.enum';
 import { CuentaPppoeNoEncontradaError } from '../../domain/errors/pppoe-cliente-cuenta.errors';
@@ -18,6 +21,7 @@ import {
   ClientePppoeCuentaDetalleInstalacion,
   ClientePppoeCuentaDetalleOperacionAccion,
   ClientePppoeCuentaDetalleReadModel,
+  ClientePppoeCuentaDetalleReintentoAccion,
   ClientePppoeCuentaDetalleResult,
 } from '../../domain/read-models/cliente-pppoe-cuenta-detalle.read-model';
 
@@ -55,7 +59,12 @@ export class ObtenerDetalleCuentaPppoeUseCase {
 
         reactivar: this.resolveReactivar(detalle),
 
-        reintentarOperacion: this.resolveReintentar(detalle),
+        darDeBaja: this.resolveDarDeBaja(detalle),
+
+        reintentarOperacion: this.conContrasena(
+          detalle,
+          this.resolveReintentar(detalle),
+        ),
 
         recuperarOperacion: this.resolveRecuperar(detalle),
       },
@@ -364,6 +373,46 @@ export class ObtenerDetalleCuentaPppoeUseCase {
       habilitada: true,
 
       motivo: null,
+    };
+  }
+
+  private resolveDarDeBaja(
+    detalle: ClientePppoeCuentaDetalleReadModel,
+  ): ClientePppoeCuentaDetalleAccion {
+    const bloqueoOperacion = this.resolveOperationBlockReason(detalle);
+
+    if (bloqueoOperacion) {
+      return { habilitada: false, motivo: bloqueoOperacion };
+    }
+
+    if (
+      detalle.estadoCuenta !== EstadoCuentaPppoe.ACTIVA &&
+      detalle.estadoCuenta !== EstadoCuentaPppoe.SUSPENDIDA
+    ) {
+      return {
+        habilitada: false,
+        motivo:
+          'Solo una cuenta PPPoE activa o suspendida puede darse de baja.',
+      };
+    }
+
+    return { habilitada: true, motivo: null };
+  }
+
+  /** Una baja manual (sin instalación ni desinstalación) vuelve a pedir contraseña. */
+  private conContrasena(
+    detalle: ClientePppoeCuentaDetalleReadModel,
+    accion: ClientePppoeCuentaDetalleOperacionAccion,
+  ): ClientePppoeCuentaDetalleReintentoAccion {
+    const operacion = detalle.ultimaOperacion;
+
+    return {
+      ...accion,
+      requiereContrasena:
+        accion.habilitada &&
+        operacion?.tipo === TipoOperacionPppoe.ELIMINAR_SECRET &&
+        operacion.instalacionId === null &&
+        operacion.desinstalacionId === null,
     };
   }
 

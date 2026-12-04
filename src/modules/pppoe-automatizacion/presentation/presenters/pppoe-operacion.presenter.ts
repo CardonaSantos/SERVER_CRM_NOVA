@@ -177,6 +177,7 @@ export class PppoeOperacionPresenter {
       ...PppoeOperacionPresenter.item(d),
       pasos: d.pasos.map(paso),
       reintentos: d.reintentos.map(reintento),
+      acciones: d.acciones,
     };
   }
 }

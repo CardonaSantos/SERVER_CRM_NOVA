@@ -52,6 +52,7 @@ import {
   IniciarPppoeOperacionUseCaseInput,
 } from '../use-cases/iniciar-pppoe-operacion.use-case';
 import {
+  ContadoresPppoeOperaciones,
   ListarPppoeOperacionesUseCase,
   ListarPppoeOperacionesUseCaseInput,
 } from '../use-cases/listar-pppoe-operaciones.use-case';
@@ -152,6 +153,12 @@ export class PppoeOperacionFacade implements PppoeOperacionFacadePort {
     input: ListarPppoeOperacionesUseCaseInput,
   ): Promise<PppoeOperacionPaginatedResult> {
     return this.listarOperaciones.execute(input);
+  }
+
+  contar(
+    input: ListarPppoeOperacionesUseCaseInput,
+  ): Promise<ContadoresPppoeOperaciones> {
+    return this.listarOperaciones.contar(input);
   }
 
   obtenerDetalle(

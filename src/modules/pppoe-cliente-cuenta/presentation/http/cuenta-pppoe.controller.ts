@@ -15,6 +15,7 @@ import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { ConsultarCredencialesPppoeCuentaUseCase } from '../../application/use-cases/consultar-credenciales-pppoe-cuenta.use-case';
 import { ListarCuentasPppoeUseCase } from '../../application/use-cases/listar-cuentas-pppoe.use-case';
 import { ObtenerDetalleCuentaPppoeUseCase } from '../../application/use-cases/obtener-detalle-cuenta-pppoe.use-case';
+import { ContarCuentasPppoeQueryDto } from '../dto/contar-cuentas-pppoe-query.dto';
 import { ListarCuentasPppoeQueryDto } from '../dto/listar-cuentas-pppoe-query.dto';
 import { CuentaPppoePresenter } from '../presenters/cuenta-pppoe.presenter';
 
@@ -42,6 +43,12 @@ export class CuentaPppoeController {
       origen: query.origen,
     });
     return CuentaPppoePresenter.listado(resultado);
+  }
+
+  /** Cuentas por estado, con los demás filtros de la lista. */
+  @Get('contadores')
+  contadores(@Query() query: ContarCuentasPppoeQueryDto) {
+    return this.listarCuentas.contar(query);
   }
 
   /**

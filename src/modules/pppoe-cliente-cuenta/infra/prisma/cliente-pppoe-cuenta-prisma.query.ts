@@ -292,6 +292,20 @@ export class ClientePppoeCuentaPrismaQuery
     );
   }
 
+  async contarPorEstado(
+    filtros: ClientePppoeCuentaFiltros,
+  ): Promise<Partial<Record<EstadoCuentaPppoe, number>>> {
+    const grupos = await this.prisma.clientePppoeCuenta.groupBy({
+      by: ['estado'],
+      where: this.construirWhere({ ...filtros, estadoCuenta: null }),
+      _count: { _all: true },
+    });
+
+    return Object.fromEntries(
+      grupos.map((g) => [this.estadoCuentaFromPrisma(g.estado), g._count._all]),
+    );
+  }
+
   async findDetailById(
     cuentaPppoeId: number,
   ): Promise<ClientePppoeCuentaDetalleReadModel | null> {
@@ -506,6 +520,10 @@ export class ClientePppoeCuentaPrismaQuery
             estado: true,
 
             reintentoDeId: true,
+
+            instalacionId: true,
+
+            desinstalacionId: true,
 
             numeroIntento: true,
 
@@ -747,6 +765,10 @@ export class ClientePppoeCuentaPrismaQuery
             estado: this.estadoOperacionFromPrisma(ultimaOperacion.estado),
 
             reintentoDeId: ultimaOperacion.reintentoDeId,
+
+            instalacionId: ultimaOperacion.instalacionId,
+
+            desinstalacionId: ultimaOperacion.desinstalacionId,
 
             numeroIntento: ultimaOperacion.numeroIntento,
 
