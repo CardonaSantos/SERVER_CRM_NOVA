@@ -33,6 +33,7 @@ import {
   CasoMoraDetalle,
   CasoMoraFiltros,
   CasoMoraListItem,
+  Referencia,
 } from '../../domain/read-models/caso-mora.read-model';
 import {
   ConteoRenglones,
@@ -149,8 +150,11 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
     });
     if (!r) return null;
 
+    const quien = await this.usuarios([r.cerradoPorId]);
+
     return {
       ...aCaso(r),
+      cerradoPor: quien(r.cerradoPorId),
       facturaMasAntiguaId: r.facturaMasAntiguaId,
       cerradoPorId: r.cerradoPorId,
       comentarioCierre: r.comentarioCierre,
@@ -183,9 +187,12 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
       this.prisma.loteCorte.count({ where }),
     ]);
     const conteos = await this.contarRenglones(records.map((r) => r.id));
+    const quien = await this.usuarios(
+      records.flatMap((r) => [r.creadoPorId, r.aprobadoPorId]),
+    );
 
     return crearResultadoPaginado(
-      records.map((r) => aLote(r, conteos.get(r.id))),
+      records.map((r) => aLote(r, conteos.get(r.id), quien)),
       total,
       paginacion,
     );
@@ -250,14 +257,24 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
         })
       ).map((m) => [m.id, m.nombre]),
     );
+    const quien = await this.usuarios([
+      r.creadoPorId,
+      r.aprobadoPorId,
+      r.ejecutadoPorId,
+      r.canceladoPorId,
+      ...r.renglones.map((g) => g.excluidoPorId),
+      ...r.eventos.map((e) => e.usuarioId),
+    ]);
     const conteo = vacio();
     for (const g of r.renglones)
       sumar(conteo, g.estado as EstadoRenglonCorte, 1);
 
     return {
-      ...aLote(r, conteo),
+      ...aLote(r, conteo, quien),
       ejecutadoPorId: r.ejecutadoPorId,
+      ejecutadoPor: quien(r.ejecutadoPorId),
       canceladoPorId: r.canceladoPorId,
+      canceladoPor: quien(r.canceladoPorId),
       motivoCancelacion: r.motivoCancelacion,
       detalleRenglones: r.renglones.map((g) => ({
         id: g.id,
@@ -280,6 +297,7 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
         errorCodigo: g.errorCodigo,
         errorMensaje: g.errorMensaje,
         excluidoPorId: g.excluidoPorId,
+        excluidoPor: quien(g.excluidoPorId),
         excluidoEn: g.excluidoEn,
         motivoExclusion: g.motivoExclusion,
       })),
@@ -288,10 +306,24 @@ export class CobranzaPrismaQuery implements CobranzaQueryPort {
         tipo: e.tipo as TipoEventoLoteCorte,
         renglonCorteId: e.renglonCorteId,
         usuarioId: e.usuarioId,
+        usuario: quien(e.usuarioId),
         detalle: esObjeto(e.detalle) ? e.detalle : null,
         creadoEn: e.creadoEn,
       })),
     };
+  }
+
+  /** Los nombres de quienes figuran por id, en una sola consulta (solo lectura, estándar §4.7). */
+  private async usuarios(ids: readonly (number | null)[]): Promise<Quien> {
+    const unicos = [...new Set(ids.filter((v): v is number => v !== null))];
+    const lista = unicos.length
+      ? await this.prisma.usuario.findMany({
+          where: { id: { in: unicos } },
+          select: { id: true, nombre: true },
+        })
+      : [];
+    const porId = new Map(lista.map((u) => [u.id, u]));
+    return (id) => (id === null ? null : (porId.get(id) ?? null));
   }
 
   private whereCasos(f: CasoMoraFiltros): Prisma.CasoMoraWhereInput {
@@ -378,9 +410,12 @@ function aCaso(r: CasoRecord): CasoMoraListItem {
   };
 }
 
+type Quien = (id: number | null) => Referencia | null;
+
 function aLote(
   r: LoteRecord,
   conteo: ConteoRenglones | undefined,
+  quien: Quien,
 ): LoteCorteListItem {
   return {
     id: r.id,
@@ -391,7 +426,9 @@ function aLote(
     estado: r.estado as EstadoLoteCorte,
     renglones: conteo ?? vacio(),
     creadoPorId: r.creadoPorId,
+    creadoPor: quien(r.creadoPorId),
     aprobadoPorId: r.aprobadoPorId,
+    aprobadoPor: quien(r.aprobadoPorId),
     aprobadoEn: r.aprobadoEn,
     ejecucionIniciadaEn: r.ejecucionIniciadaEn,
     ejecucionTerminadaEn: r.ejecucionTerminadaEn,

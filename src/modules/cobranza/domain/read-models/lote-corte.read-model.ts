@@ -35,7 +35,9 @@ export type LoteCorteListItem = {
   estado: EstadoLoteCorte;
   renglones: ConteoRenglones;
   creadoPorId: number | null;
+  creadoPor: Referencia | null;
   aprobadoPorId: number | null;
+  aprobadoPor: Referencia | null;
   aprobadoEn: Date | null;
   ejecucionIniciadaEn: Date | null;
   ejecucionTerminadaEn: Date | null;
@@ -58,6 +60,7 @@ export type RenglonCorteItem = {
   errorCodigo: string | null;
   errorMensaje: string | null;
   excluidoPorId: number | null;
+  excluidoPor: Referencia | null;
   excluidoEn: Date | null;
   motivoExclusion: string | null;
 };
@@ -67,6 +70,7 @@ export type EventoLoteCorteItem = {
   tipo: TipoEventoLoteCorte;
   renglonCorteId: number | null;
   usuarioId: number | null;
+  usuario: Referencia | null;
   /** Conteos o motivo; sin datos personales. */
   detalle: Record<string, unknown> | null;
   creadoEn: Date;
@@ -74,7 +78,9 @@ export type EventoLoteCorteItem = {
 
 export type LoteCorteDetalle = LoteCorteListItem & {
   ejecutadoPorId: number | null;
+  ejecutadoPor: Referencia | null;
   canceladoPorId: number | null;
+  canceladoPor: Referencia | null;
   motivoCancelacion: string | null;
   /** Por cliente, en el orden en que se armaron. */
   detalleRenglones: RenglonCorteItem[];

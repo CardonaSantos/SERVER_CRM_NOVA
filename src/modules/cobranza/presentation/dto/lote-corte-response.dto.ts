@@ -31,8 +31,12 @@ export class LoteCorteResponseDto {
   renglones: ConteoRenglonesResponseDto;
   /** Quien lo creó; null si fue la jornada */
   creadoPorId: number | null;
+  /** Su nombre */
+  creadoPor: ReferenciaResponseDto | null;
   /** Quien lo aprobó; null si nació aprobado (zona automática) */
   aprobadoPorId: number | null;
+  /** Su nombre */
+  aprobadoPor: ReferenciaResponseDto | null;
   /** Cuándo se aprobó (ISO 8601) */
   aprobadoEn: string | null;
   /** Inicio de la ejecución (ISO 8601) */
@@ -74,6 +78,8 @@ export class RenglonCorteResponseDto {
   errorMensaje: string | null;
   /** Quien lo excluyó */
   excluidoPorId: number | null;
+  /** Su nombre */
+  excluidoPor: ReferenciaResponseDto | null;
   /** Cuándo se excluyó (ISO 8601) */
   excluidoEn: string | null;
   /** Por qué se excluyó */
@@ -89,6 +95,8 @@ export class EventoLoteCorteResponseDto {
   renglonCorteId: number | null;
   /** Quien lo hizo; null si fue la jornada */
   usuarioId: number | null;
+  /** Su nombre */
+  usuario: ReferenciaResponseDto | null;
   /** Conteos o motivo */
   detalle: Record<string, unknown> | null;
   /** Cuándo (ISO 8601) */
@@ -98,8 +106,12 @@ export class EventoLoteCorteResponseDto {
 export class LoteCorteDetalleResponseDto extends LoteCorteResponseDto {
   /** Quien lo ejecutó */
   ejecutadoPorId: number | null;
+  /** Su nombre */
+  ejecutadoPor: ReferenciaResponseDto | null;
   /** Quien lo canceló */
   canceladoPorId: number | null;
+  /** Su nombre */
+  canceladoPor: ReferenciaResponseDto | null;
   /** Por qué se canceló */
   motivoCancelacion: string | null;
   /** Un renglón por cliente, en el orden en que se armó */

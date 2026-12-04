@@ -72,6 +72,8 @@ export class CasoMoraDetalleResponseDto extends CasoMoraResponseDto {
   facturaMasAntiguaId: number | null;
   /** Quien lo cerró; null si fue la jornada */
   cerradoPorId: number | null;
+  /** Su nombre */
+  cerradoPor: ReferenciaResponseDto | null;
   /** Motivo escrito al cancelarlo */
   comentarioCierre: string | null;
   /** Lotes en los que estuvo, del más nuevo al más antiguo */

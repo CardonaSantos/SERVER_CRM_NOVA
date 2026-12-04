@@ -46,6 +46,7 @@ export type CasoMoraListItem = {
 export type CasoMoraDetalle = CasoMoraListItem & {
   facturaMasAntiguaId: number | null;
   cerradoPorId: number | null;
+  cerradoPor: Referencia | null;
   comentarioCierre: string | null;
   /** Lotes en los que estuvo, del más nuevo al más antiguo. */
   renglones: {

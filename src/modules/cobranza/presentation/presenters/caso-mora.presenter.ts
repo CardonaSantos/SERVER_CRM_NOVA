@@ -49,6 +49,10 @@ export class CasoMoraPresenter {
       ...CasoMoraPresenter.item(c),
       facturaMasAntiguaId: c.facturaMasAntiguaId,
       cerradoPorId: c.cerradoPorId,
+      cerradoPor: c.cerradoPor && {
+        id: c.cerradoPor.id,
+        nombre: c.cerradoPor.nombre,
+      },
       comentarioCierre: c.comentarioCierre,
       renglones: c.renglones.map((r) => ({
         id: r.id,

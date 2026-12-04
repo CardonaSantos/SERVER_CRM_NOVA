@@ -28,7 +28,15 @@ export class LoteCortePresenter {
         porEstado: { ...l.renglones.porEstado },
       },
       creadoPorId: l.creadoPorId,
+      creadoPor: l.creadoPor && {
+        id: l.creadoPor.id,
+        nombre: l.creadoPor.nombre,
+      },
       aprobadoPorId: l.aprobadoPorId,
+      aprobadoPor: l.aprobadoPor && {
+        id: l.aprobadoPor.id,
+        nombre: l.aprobadoPor.nombre,
+      },
       aprobadoEn: iso(l.aprobadoEn),
       ejecucionIniciadaEn: iso(l.ejecucionIniciadaEn),
       ejecucionTerminadaEn: iso(l.ejecucionTerminadaEn),
@@ -47,7 +55,15 @@ export class LoteCortePresenter {
     return {
       ...LoteCortePresenter.item(l),
       ejecutadoPorId: l.ejecutadoPorId,
+      ejecutadoPor: l.ejecutadoPor && {
+        id: l.ejecutadoPor.id,
+        nombre: l.ejecutadoPor.nombre,
+      },
       canceladoPorId: l.canceladoPorId,
+      canceladoPor: l.canceladoPor && {
+        id: l.canceladoPor.id,
+        nombre: l.canceladoPor.nombre,
+      },
       motivoCancelacion: l.motivoCancelacion,
       detalleRenglones: l.detalleRenglones.map((r) => ({
         id: r.id,
@@ -64,6 +80,10 @@ export class LoteCortePresenter {
         errorCodigo: r.errorCodigo,
         errorMensaje: r.errorMensaje,
         excluidoPorId: r.excluidoPorId,
+        excluidoPor: r.excluidoPor && {
+          id: r.excluidoPor.id,
+          nombre: r.excluidoPor.nombre,
+        },
         excluidoEn: iso(r.excluidoEn),
         motivoExclusion: r.motivoExclusion,
       })),
@@ -72,6 +92,7 @@ export class LoteCortePresenter {
         tipo: e.tipo,
         renglonCorteId: e.renglonCorteId,
         usuarioId: e.usuarioId,
+        usuario: e.usuario && { id: e.usuario.id, nombre: e.usuario.nombre },
         detalle: e.detalle,
         creadoEn: e.creadoEn.toISOString(),
       })),
