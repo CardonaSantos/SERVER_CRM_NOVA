@@ -31,6 +31,7 @@ import { COMUNICACION_QUERY } from './domain/ports/comunicacion-query.port';
 import { COMUNICACION_REPOSITORY } from './domain/ports/comunicacion-repository.port';
 import { DESTINATARIO_QUERY } from './domain/ports/destinatario-query.port';
 import { mensajeriaConfigProvider } from './infra/config/mensajeria-config.provider';
+import { tarifasWhatsappProvider } from './infra/config/tarifas-whatsapp.provider';
 import { MetaGraphAdapter } from './infra/meta/meta-graph.adapter';
 import { ProveedorMensajesMetaAdapter } from './infra/meta/proveedor-mensajes-meta.adapter';
 import { ProveedorPlantillasMetaAdapter } from './infra/meta/proveedor-plantillas-meta.adapter';
@@ -103,6 +104,7 @@ import { MENSAJERIA_CLIENTE } from './public/mensajeria-cliente.facade.port';
     },
     { provide: COMUNICACION_QUERY, useClass: ComunicacionPrismaQuery },
     mensajeriaConfigProvider,
+    tarifasWhatsappProvider,
     {
       provide: MENSAJERIA_CLIENTE_EVENTOS,
       useClass: MensajeriaClienteEventosWebsocketAdapter,

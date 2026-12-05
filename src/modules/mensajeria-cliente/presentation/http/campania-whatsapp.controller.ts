@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Param,
   ParseIntPipe,
   Post,
@@ -14,6 +15,10 @@ import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
 import { PaginacionQueryDto } from 'src/common/http/paginacion-query.dto';
+import {
+  TARIFAS_WHATSAPP,
+  TarifasWhatsapp,
+} from '../../application/ports/tarifas-whatsapp.port';
 import { CrearCampaniaUseCase } from '../../application/use-cases/crear-campania.use-case';
 import { ListarCampaniasUseCase } from '../../application/use-cases/listar-campanias.use-case';
 import { ListarEnviosCampaniaUseCase } from '../../application/use-cases/listar-envios-campania.use-case';
@@ -21,6 +26,7 @@ import { ObtenerCampaniaUseCase } from '../../application/use-cases/obtener-camp
 import { ReanudarCampaniaUseCase } from '../../application/use-cases/reanudar-campania.use-case';
 import { EnviarCampaniaDto } from '../dto/enviar-campania.dto';
 import { ListarEnviosCampaniaQueryDto } from '../dto/listar-envios-campania-query.dto';
+import { TarifasCampaniaResponseDto } from '../dto/tarifas-campania-response.dto';
 import { CampaniaPresenter } from '../presenters/campania.presenter';
 
 @ApiTags('whatsapp-campaigns')
@@ -33,7 +39,18 @@ export class CampaniaWhatsappController {
     private readonly obtenerCampania: ObtenerCampaniaUseCase,
     private readonly listarEnvios: ListarEnviosCampaniaUseCase,
     private readonly reanudarCampania: ReanudarCampaniaUseCase,
+    @Inject(TARIFAS_WHATSAPP) private readonly tarifas: TarifasWhatsapp,
   ) {}
+
+  /** Precios aproximados para estimar una campaña antes de enviarla. */
+  @Get('tarifas')
+  obtenerTarifas(): TarifasCampaniaResponseDto {
+    return {
+      moneda: 'USD',
+      marketing: this.tarifas.marketing,
+      servicio: this.tarifas.servicio,
+    };
+  }
 
   /** Registra la campaña y responde; el envío sigue en segundo plano. */
   @Post('send-massive-message')
