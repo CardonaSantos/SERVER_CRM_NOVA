@@ -40,7 +40,7 @@ export class AgregarContactoClienteUseCase {
     private readonly unidad: UnidadDeTrabajoPort,
   ) {}
 
-  execute(
+  async execute(
     input: AgregarContactoClienteInput,
   ): Promise<ContactoClienteReadModel> {
     const datos = normalizarContacto(input.contacto);
