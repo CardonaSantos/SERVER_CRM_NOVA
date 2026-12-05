@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
 import { PaginacionQueryDto } from 'src/common/http/paginacion-query.dto';
 import { CrearCampaniaUseCase } from '../../application/use-cases/crear-campania.use-case';
 import { ListarCampaniasUseCase } from '../../application/use-cases/listar-campanias.use-case';
@@ -23,6 +25,7 @@ import { CampaniaPresenter } from '../presenters/campania.presenter';
 
 @ApiTags('whatsapp-campaigns')
 @Controller('whatsapp-campaigns')
+@Roles(...ROLES_OFICINA)
 export class CampaniaWhatsappController {
   constructor(
     private readonly crearCampania: CrearCampaniaUseCase,

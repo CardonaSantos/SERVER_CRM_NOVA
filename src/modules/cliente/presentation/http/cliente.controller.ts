@@ -13,7 +13,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
+import { ROLES_OFICINA, ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ActualizarContactoClienteUseCase } from '../../application/use-cases/actualizar-contacto-cliente.use-case';
 import { AgregarContactoClienteUseCase } from '../../application/use-cases/agregar-contacto-cliente.use-case';
 import { ListarContactosClienteUseCase } from '../../application/use-cases/listar-contactos-cliente.use-case';
@@ -134,6 +134,7 @@ export class ClienteController {
 
   /** Destinatarios posibles de una campaña. */
   @Get('whatsapp-campaing')
+  @Roles(...ROLES_OFICINA)
   async paraCampania(@Query() query: ListarClientesCampaniaQueryDto) {
     return ClienteListadoPresenter.campania(
       await this.listarParaCampania.execute({

@@ -12,6 +12,11 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import {
+  ROLES_ADMINISTRACION,
+  ROLES_OFICINA,
+} from 'src/auth/roles/grupos-roles';
 import { CrearPlantillaImagenUseCase } from '../../application/use-cases/crear-plantilla-imagen.use-case';
 import { CrearPlantillaUseCase } from '../../application/use-cases/crear-plantilla.use-case';
 import { EliminarPlantillaUseCase } from '../../application/use-cases/eliminar-plantilla.use-case';
@@ -29,6 +34,7 @@ const IDIOMA_POR_DEFECTO = 'es';
 
 @ApiTags('whatsapp-template')
 @Controller('whatsapp-template')
+@Roles(...ROLES_OFICINA)
 export class PlantillaWhatsappController {
   constructor(
     private readonly listarPlantillas: ListarPlantillasUseCase,
@@ -55,6 +61,7 @@ export class PlantillaWhatsappController {
 
   /** Envía una plantilla a revisión. */
   @Post()
+  @Roles(...ROLES_ADMINISTRACION)
   crear(@Body() dto: CrearPlantillaDto) {
     return this.crearPlantilla.execute({
       name: dto.name,
@@ -66,6 +73,7 @@ export class PlantillaWhatsappController {
 
   /** Plantilla de servicio con imagen opcional. */
   @Post('utility/image')
+  @Roles(...ROLES_ADMINISTRACION)
   crearConImagen(@Body() dto: CrearPlantillaImagenDto) {
     return this.crearPlantillaImagen.execute({
       name: dto.name,
@@ -79,6 +87,7 @@ export class PlantillaWhatsappController {
 
   /** Sube la imagen de ejemplo de un encabezado (campo `file`). */
   @Post('media-handle')
+  @Roles(...ROLES_ADMINISTRACION)
   @UseInterceptors(
     FileInterceptor('file', { limits: { fileSize: TAMANO_MAXIMO_IMAGEN } }),
   )
@@ -97,6 +106,7 @@ export class PlantillaWhatsappController {
 
   /** Borra la plantilla en todos sus idiomas. */
   @Delete('meta/name/:name')
+  @Roles(...ROLES_ADMINISTRACION)
   async eliminar(@Param('name') name: string, @Actor() actor: ActorHttp) {
     const { nombre } = await this.eliminarPlantilla.execute({
       usuarioId: actor.usuarioId,
