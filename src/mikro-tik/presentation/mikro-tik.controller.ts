@@ -9,6 +9,11 @@ import {
   Post,
 } from '@nestjs/common';
 
+import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_PPPOE } from 'src/auth/roles/grupos-roles';
+import { OperacionSensible } from 'src/auth/step-up/operacion-sensible.decorator';
+
 import { CreateMikroTikDto } from '../dto/create-mikro-tik.dto';
 
 import { UpdateMikroTikDto } from '../dto/update-mikro-tik.dto';
@@ -44,6 +49,7 @@ export class MikroTikController {
   ) {}
 
   @Post()
+  @Roles(...ROLES_PPPOE)
   create(
     @Body()
     dto: CreateMikroTikDto,
@@ -65,21 +71,28 @@ export class MikroTikController {
   }
 
   @Patch(':id')
+  @Roles(...ROLES_PPPOE)
+  @OperacionSensible()
   update(
     @Param('id', ParseIntPipe)
     id: number,
 
     @Body()
     dto: UpdateMikroTikDto,
+
+    @Actor() actor: ActorHttp,
   ) {
     return this.actualizarMikrotikRouter.execute({
       id,
 
       ...dto,
+
+      usuarioId: actor.usuarioId,
     });
   }
 
   @Patch(':id/desactivar')
+  @Roles(...ROLES_PPPOE)
   desactivar(
     @Param('id', ParseIntPipe)
     id: number,
@@ -88,6 +101,7 @@ export class MikroTikController {
   }
 
   @Patch(':id/reactivar')
+  @Roles(...ROLES_PPPOE)
   reactivar(
     @Param('id', ParseIntPipe)
     id: number,
@@ -96,6 +110,7 @@ export class MikroTikController {
   }
 
   @Delete(':id')
+  @Roles(...ROLES_PPPOE)
   deleteById(
     @Param('id', ParseIntPipe)
     id: number,

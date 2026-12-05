@@ -1,13 +1,17 @@
 import { Module } from '@nestjs/common';
 
+import { AuthModule } from 'src/auth/auth.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
 
 import { MikrotikRouterCredentialsModule } from 'src/modules/mikrotik-router-credentials/mikrotik-router-credentials.module';
 
 import { MikroTikController } from './presentation/mikro-tik.controller';
 
+import { ReautenticacionAuthAdapter } from './infra/auth/reautenticacion-auth.adapter';
+
 import {
   MIKROTIK_ROUTER_CONNECTION_CONTEXT,
+  MIKROTIK_ROUTER_REAUTENTICACION,
   MIKROTIK_ROUTER_REPOSITORY,
 } from './infra/tokens/mikrotik-router.tokens';
 
@@ -44,7 +48,7 @@ const useCases = [
 ];
 
 @Module({
-  imports: [PrismaModule, MikrotikRouterCredentialsModule],
+  imports: [AuthModule, PrismaModule, MikrotikRouterCredentialsModule],
 
   controllers: [MikroTikController],
 
@@ -52,6 +56,12 @@ const useCases = [
     MikrotikRouterPrismaRepository,
 
     ...useCases,
+
+    {
+      provide: MIKROTIK_ROUTER_REAUTENTICACION,
+
+      useClass: ReautenticacionAuthAdapter,
+    },
 
     {
       provide: MIKROTIK_ROUTER_REPOSITORY,

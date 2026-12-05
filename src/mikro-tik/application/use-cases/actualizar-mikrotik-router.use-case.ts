@@ -2,17 +2,21 @@ import {
   ConflictException,
   Inject,
   Injectable,
-  Logger,
   NotFoundException,
 } from '@nestjs/common';
-
-import { createHash } from 'node:crypto';
 
 import { UpdateMikroTikDto } from '../../dto/update-mikro-tik.dto';
 
 import { MikrotikRouterRepositoryPort } from '../../domain/ports/mikrotik-router-repository.port';
 
-import { MIKROTIK_ROUTER_REPOSITORY } from '../../infra/tokens/mikrotik-router.tokens';
+import {
+  MIKROTIK_ROUTER_REAUTENTICACION,
+  MIKROTIK_ROUTER_REPOSITORY,
+} from '../../infra/tokens/mikrotik-router.tokens';
+
+import { ReautenticacionOperadorPort } from '../ports/reautenticacion-operador.port';
+
+import { MikrotikRouterEntity } from '../../domain/entities/mikrotik-router-entity';
 
 import {
   MikrotikRouterPublicoReadModel,
@@ -26,18 +30,21 @@ import {
 
 export type ActualizarMikrotikRouterCommand = UpdateMikroTikDto & {
   id: number;
+  /** Quien hace el cambio. */
+  usuarioId: number;
 };
 
 @Injectable()
 export class ActualizarMikrotikRouterUseCase {
-  private readonly logger = new Logger(ActualizarMikrotikRouterUseCase.name);
-
   constructor(
     @Inject(MIKROTIK_ROUTER_REPOSITORY)
     private readonly repository: MikrotikRouterRepositoryPort,
 
     @Inject(MIKROTIK_ROUTER_SECRET_CIPHER)
     private readonly secretCipher: MikrotikRouterSecretCipherPort,
+
+    @Inject(MIKROTIK_ROUTER_REAUTENTICACION)
+    private readonly reautenticacion: ReautenticacionOperadorPort,
   ) {}
 
   async execute(
@@ -58,6 +65,17 @@ export class ActualizarMikrotikRouterUseCase {
     if (!router.activo) {
       throw new ConflictException(
         `El router MikroTik ${command.id} se encuentra retirado y no puede modificarse.`,
+      );
+    }
+
+    /*
+     * Cambiar a dónde o con qué se conecta el CRM exige la contraseña de
+     * quien lo hace: con otro host, la credencial del router viajaría allá.
+     */
+    if (this.cambiaConexion(router, command)) {
+      await this.reautenticacion.confirmar(
+        command.usuarioId,
+        command.contrasenaActual ?? '',
       );
     }
 
@@ -98,34 +116,10 @@ export class ActualizarMikrotikRouterUseCase {
      * sustituirla. Esto permite actualizar incluso routers
      * que todavía contienen un passwordEnc legacy.
      */
-    let passwordEnc: string | undefined;
-
-    if (command.password !== undefined) {
-      passwordEnc = await this.secretCipher.encrypt(command.password);
-
-      /**
-       * Test inmediato:
-       *
-       * nueva
-       *   -> encrypt
-       *   -> decrypt
-       *   -> debe ser exactamente igual.
-       */
-      const roundTripPassword = await this.secretCipher.decrypt(passwordEnc);
-
-      this.logger.debug(
-        [
-          `[MK PASSWORD ENCRYPT] router=${command.id}`,
-          `inputFingerprint=${this.fingerprint(command.password)}`,
-          `roundTripFingerprint=${this.fingerprint(roundTripPassword)}`,
-          `roundTripOk=${roundTripPassword === command.password}`,
-        ].join(' | '),
-      );
-    } else {
-      this.logger.debug(
-        `[MK PASSWORD] router=${command.id} | password=no-enviada | credencial=conservada`,
-      );
-    }
+    const passwordEnc =
+      command.password !== undefined
+        ? await this.secretCipher.encrypt(command.password)
+        : undefined;
 
     /**
      * ==========================================================
@@ -161,36 +155,19 @@ export class ActualizarMikrotikRouterUseCase {
      */
     const updated = await this.repository.update(router);
 
-    /**
-     * ==========================================================
-     * VERIFICAR LO REALMENTE GUARDADO
-     * ==========================================================
-     *
-     * Solo tiene sentido cuando acabamos de sustituir
-     * la contraseña.
-     */
-    if (command.password !== undefined && updated.passwordEnc) {
-      const storedPlainPassword = await this.secretCipher.decrypt(
-        updated.passwordEnc,
-      );
-
-      this.logger.debug(
-        [
-          `[MK PASSWORD PERSISTED] router=${command.id}`,
-          `inputFingerprint=${this.fingerprint(command.password)}`,
-          `storedFingerprint=${this.fingerprint(storedPlainPassword)}`,
-          `storedEqualsInput=${storedPlainPassword === command.password}`,
-        ].join(' | '),
-      );
-    }
-
     return toMikrotikRouterPublico(updated);
   }
 
-  private fingerprint(value: string): string {
-    return createHash('sha256')
-      .update(value, 'utf8')
-      .digest('hex')
-      .slice(0, 12);
+  private cambiaConexion(
+    router: MikrotikRouterEntity,
+    command: ActualizarMikrotikRouterCommand,
+  ): boolean {
+    return (
+      command.password !== undefined ||
+      (command.host !== undefined && command.host.trim() !== router.host) ||
+      (command.usuario !== undefined &&
+        command.usuario.trim() !== router.usuario) ||
+      (command.sshPort !== undefined && command.sshPort !== router.sshPort)
+    );
   }
 }

@@ -52,4 +52,10 @@ export class UpdateMikroTikDto {
   @IsInt()
   @Min(1)
   oltId?: number | null;
+
+  /** Obligatoria al cambiar host, puerto, usuario o contraseña del router. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(512)
+  contrasenaActual?: string;
 }
