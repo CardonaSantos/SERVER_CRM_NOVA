@@ -104,3 +104,36 @@ export class CreditoPlanInvalidoError extends DomainError {
     super(detalle);
   }
 }
+
+export class CreditoExpedienteNoEncontradoError extends DomainError {
+  readonly codigo = 'CREDITO_EXPEDIENTE_NO_ENCONTRADO';
+  readonly tipo = 'NO_ENCONTRADO';
+  constructor() {
+    super('El cliente todavía no tiene expediente.');
+  }
+}
+
+export class CreditoArchivoNoEncontradoError extends DomainError {
+  readonly codigo = 'CREDITO_ARCHIVO_NO_ENCONTRADO';
+  readonly tipo = 'NO_ENCONTRADO';
+  constructor() {
+    super('El archivo no existe en el expediente.');
+  }
+}
+
+/** Un archivo del expediente no cumple las reglas: el mensaje dice cuál. */
+export class CreditoArchivoInvalidoError extends DomainError {
+  readonly codigo = 'CREDITO_ARCHIVO_INVALIDO';
+  readonly tipo = 'INVALIDO';
+  constructor(detalle: string) {
+    super(detalle);
+  }
+}
+
+export class CreditoExpedienteLlenoError extends DomainError {
+  readonly codigo = 'CREDITO_EXPEDIENTE_LLENO';
+  readonly tipo = 'CONFLICTO';
+  constructor(maximo: number) {
+    super(`El expediente admite hasta ${maximo} archivos.`);
+  }
+}

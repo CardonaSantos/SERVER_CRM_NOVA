@@ -43,3 +43,11 @@ export enum ClasificacionCliente {
   RIESGO_ALTO = 'RIESGO_ALTO',
   NO_APROBABLE = 'NO_APROBABLE',
 }
+
+export enum TipoArchivoExpediente {
+  DPI = 'DPI',
+  CASA = 'CASA',
+  NEGOCIO = 'NEGOCIO',
+  RECIBO_LUZ = 'RECIBO_LUZ',
+  OTRO = 'OTRO',
+}

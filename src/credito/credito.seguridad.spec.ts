@@ -9,10 +9,11 @@ import {
 import { CAMPO_CONTRASENA } from 'src/auth/step-up/step-up.interceptor';
 
 import { ContratoController } from './contrato/presentation/contrato.controller';
-import { CreditoClienteExpedienteController } from './credito-cliente-expediente/presentation/credito-cliente-expediente.controller';
+import { ExpedienteCreditoController } from '../modules/credito/presentation/http/expediente-credito.controller';
 import { CuotasPagoController } from './cuotas-pago/presentation/cuotas-pago.controller';
 import { CrearCreditoDto } from '../modules/credito/presentation/dto/crear-credito.dto';
 import {
+  CreditoClienteExpedienteController,
   CreditoController,
   CreditoCuotasController,
 } from './presentation/credito.controller';
@@ -42,6 +43,7 @@ describe('Créditos: quién puede hacer qué', () => {
       PlantillaLegalController,
       ContratoController,
       CreditoClienteExpedienteController,
+      ExpedienteCreditoController,
     ]) {
       expect(Reflect.getMetadata(ROLES_PERMITIDOS, c)).toEqual(ROLES_CREDITO);
     }
@@ -77,9 +79,12 @@ describe('Créditos: quién puede hacer qué', () => {
   it('escribir contratos y borrar archivos del expediente es de oficina; editar plantillas, de administración', () => {
     expect(rolesDe(ContratoController, 'create')).toEqual(ROLES_OFICINA);
     expect(rolesDe(ContratoController, 'deleteById')).toEqual(ROLES_OFICINA);
-    expect(
-      rolesDe(CreditoClienteExpedienteController, 'deleteExpediente'),
-    ).toEqual(ROLES_OFICINA);
+    expect(rolesDe(ExpedienteCreditoController, 'quitarExpediente')).toEqual(
+      ROLES_OFICINA,
+    );
+    expect(rolesDe(ExpedienteCreditoController, 'quitarArchivo')).toEqual(
+      ROLES_OFICINA,
+    );
     for (const m of ['create', 'update', 'activar', 'desactivar']) {
       expect(rolesDe(PlantillaLegalController, m)).toEqual(
         ROLES_ADMINISTRACION,
@@ -93,9 +98,15 @@ describe('Créditos: quién puede hacer qué', () => {
     }
     expect(tieneGuard(ContratoController, 'deleteAll')).toBe(true);
     expect(tieneGuard(CreditoCuotasController, 'create')).toBe(true);
-    expect(
-      tieneGuard(CreditoClienteExpedienteController, 'getAllArchivos'),
-    ).toBe(true);
+    for (const m of [
+      'uploadArchivos',
+      'getAllArchivos',
+      'getExpedientePorCredito',
+      'deleteAllArchivos',
+      'deleteExpediente',
+    ]) {
+      expect(tieneGuard(CreditoClienteExpedienteController, m)).toBe(true);
+    }
   });
 
   it('quién registra el crédito sale de la sesión: el cuerpo ya no lo acepta', () => {

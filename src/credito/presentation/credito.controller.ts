@@ -1,4 +1,4 @@
-import { Controller, Delete, Post } from '@nestjs/common';
+import { Controller, Delete, Get, Post } from '@nestjs/common';
 
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_CREDITO } from 'src/auth/roles/grupos-roles';
@@ -26,6 +26,44 @@ export class CreditoCuotasController {
   @Post()
   @EndpointRetirado()
   create() {
+    return undefined;
+  }
+}
+
+/**
+ * Expediente del cliente: ahora en `/credito/cliente/:clienteId/expediente`
+ * (`src/modules/credito`). Estas rutas responden 410.
+ */
+@Controller('credito-cliente-expediente')
+@Roles(...ROLES_CREDITO)
+export class CreditoClienteExpedienteController {
+  @Post(':clienteId/archivos')
+  @EndpointRetirado()
+  uploadArchivos() {
+    return undefined;
+  }
+
+  @Get()
+  @EndpointRetirado()
+  getAllArchivos() {
+    return undefined;
+  }
+
+  @Get(':creditoId/expediente')
+  @EndpointRetirado()
+  getExpedientePorCredito() {
+    return undefined;
+  }
+
+  @Delete('delete-all-archivo')
+  @EndpointRetirado()
+  deleteAllArchivos() {
+    return undefined;
+  }
+
+  @Delete(':id')
+  @EndpointRetirado()
+  deleteExpediente() {
     return undefined;
   }
 }
