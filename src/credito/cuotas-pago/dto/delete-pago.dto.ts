@@ -1,12 +1,14 @@
-import { Transform, Type } from 'class-transformer';
-import { IsInt } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsString, MaxLength } from 'class-validator';
 
 export class DeletePagoCuotaDto {
   @Type(() => Number)
   @IsInt()
   pagoCuotaId: number;
 
-  @Type(() => Number)
-  @IsInt()
-  userId: number;
+  /** La contraseña de quien elimina el pago (sin ella, 401). */
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  contrasenaActual: string;
 }

@@ -1,3 +1,6 @@
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_CREDITO, ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
+import { EndpointRetirado } from 'src/common/endpoint-retirado/endpoint-retirado.decorator';
 import {
   Controller,
   Get,
@@ -16,12 +19,14 @@ import { CreateContratoDto } from '../dto/create-contrato.dto';
 import { UpdateContratoDto } from '../dto/update-contrato.dto';
 
 @Controller('contrato')
+@Roles(...ROLES_CREDITO)
 export class ContratoController {
   private readonly logger = new Logger(ContratoService.name);
 
   constructor(private readonly contratoService: ContratoService) {}
 
   @Post()
+  @Roles(...ROLES_OFICINA)
   @UsePipes(
     new ValidationPipe({
       whitelist: false,
@@ -45,7 +50,9 @@ export class ContratoController {
     return await this.contratoService.findById(id);
   }
 
+  /** Borraba todos los contratos con cualquier sesión: retirado. */
   @Delete('delete/all')
+  @EndpointRetirado()
   @UsePipes(
     new ValidationPipe({
       whitelist: false,
@@ -58,6 +65,7 @@ export class ContratoController {
   }
 
   @Delete('delete/:id')
+  @Roles(...ROLES_OFICINA)
   @UsePipes(
     new ValidationPipe({
       whitelist: false,

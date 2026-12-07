@@ -32,6 +32,12 @@ export const ROLES_COBRANZA: RolUsuario[] = [
   RolUsuario.COORDINADOR_OPERACIONES,
 ];
 
+/** Créditos: verlos, registrarlos y cobrar sus cuotas. El técnico y la tienda no los ven. */
+export const ROLES_CREDITO: RolUsuario[] = [
+  ...ROLES_OFICINA,
+  RolUsuario.COBRADOR,
+];
+
 /** Configuración de la instalación (datos de la empresa). */
 export const ROLES_SUPER_ADMIN: RolUsuario[] = [RolUsuario.SUPER_ADMIN];
 

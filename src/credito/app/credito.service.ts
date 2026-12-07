@@ -16,7 +16,7 @@ export class CreditoService {
     private readonly creditoRepo: CreditoRepository,
   ) {}
 
-  async create(dto: CrearCreditoDto) {
+  async create(dto: CrearCreditoDto, usuarioId: number) {
     const engancheMonto =
       dto.engancheMonto && dto.engancheMonto.trim() !== ''
         ? new Decimal(dto.engancheMonto)
@@ -50,7 +50,7 @@ export class CreditoService {
         montoCapital: montoCapital,
         origenCredito: dto.origenCredito,
         plazoCuotas: dto.plazoCuotas,
-        creadoPorId: dto.creadoPorId,
+        creadoPorId: usuarioId,
         observaciones: dto.observaciones,
       });
 

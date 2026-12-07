@@ -1,3 +1,8 @@
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import {
+  ROLES_ADMINISTRACION,
+  ROLES_CREDITO,
+} from 'src/auth/roles/grupos-roles';
 import {
   Controller,
   Get,
@@ -17,10 +22,12 @@ import { UpdatePlantillaLegalDto } from '../dto/update-plantilla-legal.dto';
 import { TipoPlantillaLegal } from '@prisma/client';
 
 @Controller('plantillas-legales')
+@Roles(...ROLES_CREDITO)
 export class PlantillaLegalController {
   constructor(private readonly service: PlantillaLegalService) {}
 
   @Post()
+  @Roles(...ROLES_ADMINISTRACION)
   @UsePipes(
     new ValidationPipe({
       whitelist: true,
@@ -59,6 +66,7 @@ export class PlantillaLegalController {
   }
 
   @Patch(':id')
+  @Roles(...ROLES_ADMINISTRACION)
   @UsePipes(
     new ValidationPipe({
       whitelist: true,
@@ -74,11 +82,13 @@ export class PlantillaLegalController {
   }
 
   @Patch(':id/activar')
+  @Roles(...ROLES_ADMINISTRACION)
   activar(@Param('id', ParseIntPipe) id: number) {
     return this.service.activar(id);
   }
 
   @Patch(':id/desactivar')
+  @Roles(...ROLES_ADMINISTRACION)
   desactivar(@Param('id', ParseIntPipe) id: number) {
     return this.service.desactivar(id);
   }

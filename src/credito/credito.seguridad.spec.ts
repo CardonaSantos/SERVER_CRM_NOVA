@@ -1,0 +1,97 @@
+import { RolUsuario } from '@prisma/client';
+
+import { ROLES_PERMITIDOS } from 'src/auth/decoradores/roles.decorator';
+import {
+  ROLES_ADMINISTRACION,
+  ROLES_CREDITO,
+  ROLES_OFICINA,
+} from 'src/auth/roles/grupos-roles';
+import { CAMPO_CONTRASENA } from 'src/auth/step-up/step-up.interceptor';
+
+import { ContratoController } from './contrato/presentation/contrato.controller';
+import { CreditoClienteExpedienteController } from './credito-cliente-expediente/presentation/credito-cliente-expediente.controller';
+import { CreditoCuotasController } from './credito-cuotas/presentation/credito-cuotas.controller';
+import { CuotasPagoController } from './cuotas-pago/presentation/cuotas-pago.controller';
+import { CrearCreditoDto } from './dto/create-credito.dto';
+import { CreditoController } from './presentation/credito.controller';
+import { PlantillaLegalController } from './plantilla-legal/presentation/plantilla-legal.controller';
+import { VerifyCustomerController } from './verify-customer/presentation/verify-customer.controller';
+
+type Clase = { prototype: object };
+const metodoDe = (c: Clase, metodo: string): object =>
+  (c.prototype as Record<string, object>)[metodo];
+
+const rolesDe = (c: Clase, metodo: string): RolUsuario[] | undefined =>
+  Reflect.getMetadata(ROLES_PERMITIDOS, metodoDe(c, metodo)) ??
+  Reflect.getMetadata(ROLES_PERMITIDOS, c);
+
+/** Un guard de `@UseGuards` en el método: así se reconoce `@EndpointRetirado()`. */
+const tieneGuard = (c: Clase, metodo: string): boolean =>
+  (Reflect.getMetadata('__guards__', metodoDe(c, metodo)) ?? []).length > 0;
+
+describe('Créditos: quién puede hacer qué', () => {
+  it('los controladores de créditos exigen un rol (nada queda abierto a cualquier sesión)', () => {
+    for (const c of [
+      CreditoController,
+      CuotasPagoController,
+      VerifyCustomerController,
+      PlantillaLegalController,
+      ContratoController,
+      CreditoClienteExpedienteController,
+    ]) {
+      expect(Reflect.getMetadata(ROLES_PERMITIDOS, c)).toEqual(ROLES_CREDITO);
+    }
+  });
+
+  it('el técnico y la tienda no ven créditos; el cobrador sí', () => {
+    expect(ROLES_CREDITO).toContain(RolUsuario.COBRADOR);
+    expect(ROLES_CREDITO).not.toContain(RolUsuario.TECNICO);
+    expect(ROLES_CREDITO).not.toContain(RolUsuario.TIENDA);
+  });
+
+  it('eliminar un pago es de administración y pide la contraseña', () => {
+    expect(rolesDe(CuotasPagoController, 'deletePagoCuota')).toEqual(
+      ROLES_ADMINISTRACION,
+    );
+    expect(
+      Reflect.getMetadata(
+        CAMPO_CONTRASENA,
+        CuotasPagoController.prototype.deletePagoCuota,
+      ),
+    ).toBe('contrasenaActual');
+  });
+
+  it('cobrar una cuota y una mora siguen para quienes cobran', () => {
+    expect(rolesDe(CuotasPagoController, 'createPagoCuota')).toEqual(
+      ROLES_CREDITO,
+    );
+    expect(rolesDe(CuotasPagoController, 'pagoMoraCuota')).toEqual(
+      ROLES_CREDITO,
+    );
+  });
+
+  it('escribir contratos y borrar archivos del expediente es de oficina; editar plantillas, de administración', () => {
+    expect(rolesDe(ContratoController, 'create')).toEqual(ROLES_OFICINA);
+    expect(rolesDe(ContratoController, 'deleteById')).toEqual(ROLES_OFICINA);
+    expect(
+      rolesDe(CreditoClienteExpedienteController, 'deleteExpediente'),
+    ).toEqual(ROLES_OFICINA);
+    for (const m of ['create', 'update', 'activar', 'desactivar']) {
+      expect(rolesDe(PlantillaLegalController, m)).toEqual(
+        ROLES_ADMINISTRACION,
+      );
+    }
+  });
+
+  it('las rutas peligrosas o vacías quedan retiradas (410)', () => {
+    expect(tieneGuard(ContratoController, 'deleteAll')).toBe(true);
+    expect(tieneGuard(CreditoCuotasController, 'create')).toBe(true);
+    expect(
+      tieneGuard(CreditoClienteExpedienteController, 'getAllArchivos'),
+    ).toBe(true);
+  });
+
+  it('quién registra el crédito sale de la sesión: el cuerpo ya no lo acepta', () => {
+    expect(Object.keys(new CrearCreditoDto())).not.toContain('creadoPorId');
+  });
+});

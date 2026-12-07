@@ -16,7 +16,12 @@ import { CreditoService } from '../app/credito.service';
 import { CrearCreditoDto } from '../dto/create-credito.dto';
 import { GetCreditosQueryDto } from '../dto/get-creditos-query.dto';
 
+import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_CREDITO } from 'src/auth/roles/grupos-roles';
+
 @Controller('credito')
+@Roles(...ROLES_CREDITO)
 export class CreditoController {
   private readonly logger = new Logger(CreditoController.name);
   constructor(private readonly creditoService: CreditoService) {}
@@ -34,8 +39,9 @@ export class CreditoController {
       transform: true,
     }),
   )
-  create(@Body() dto: CrearCreditoDto) {
-    return this.creditoService.create(dto);
+  create(@Body() dto: CrearCreditoDto, @Actor() actor: ActorHttp) {
+    // Quién lo registra sale de la sesión, no del cuerpo.
+    return this.creditoService.create(dto, actor.usuarioId);
   }
 
   /**

@@ -15,7 +15,7 @@ export class CuotasPagoService {
     private readonly creditoRepository: CuotaPagoRepository,
   ) {}
 
-  async registrarPago(dto: CreateCuotasPagoDto) {
+  async registrarPago(dto: CreateCuotasPagoDto, usuarioId: number) {
     this.logger.log(
       `CuotasPagoService.registrarPago:\n${JSON.stringify(dto, null, 2)}`,
     );
@@ -33,7 +33,7 @@ export class CuotasPagoService {
       credito,
       cuota: resultado.cuota,
       monto: resultado.montoAplicado,
-      dto,
+      dto: { ...dto, userId: usuarioId },
     });
   }
 
@@ -51,7 +51,10 @@ export class CuotasPagoService {
     });
   }
 
-  async papagoMoraCuotay(dto: PayMoraCuotaDto) {
-    return await this.creditoRepository.payMoraCuota(dto);
+  async papagoMoraCuotay(dto: PayMoraCuotaDto, usuarioId: number) {
+    return await this.creditoRepository.payMoraCuota({
+      ...dto,
+      userId: usuarioId,
+    });
   }
 }

@@ -10,7 +10,11 @@ import {
 } from '@nestjs/common';
 import { VerifyCustomerService } from '../app/verify-customer.service';
 
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_CREDITO } from 'src/auth/roles/grupos-roles';
+
 @Controller('verify-customer')
+@Roles(...ROLES_CREDITO)
 export class VerifyCustomerController {
   constructor(private readonly verifyCustomerService: VerifyCustomerService) {}
 

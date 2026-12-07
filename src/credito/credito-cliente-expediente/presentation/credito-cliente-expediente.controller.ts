@@ -1,3 +1,5 @@
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_CREDITO, ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
 import { EndpointRetirado } from 'src/common/endpoint-retirado/endpoint-retirado.decorator';
 import {
   Controller,
@@ -19,6 +21,7 @@ import { UploadArchivosDto } from '../dto/create-credito-cliente-expediente.dto'
 import { FilesInterceptor } from '@nestjs/platform-express';
 
 @Controller('credito-cliente-expediente')
+@Roles(...ROLES_CREDITO)
 export class CreditoClienteExpedienteController {
   private readonly logger = new Logger(CreditoClienteExpedienteController.name);
   constructor(
@@ -58,7 +61,9 @@ export class CreditoClienteExpedienteController {
     );
   }
 
+  /** Listaba los expedientes de todos los clientes con las direcciones de sus archivos: retirado. */
   @Get('')
+  @EndpointRetirado()
   async getAllArchivos() {
     return this.creditoClienteExpedienteService.getAllArchivos();
   }
@@ -79,6 +84,7 @@ export class CreditoClienteExpedienteController {
   }
 
   @Delete(':id')
+  @Roles(...ROLES_OFICINA)
   async deleteExpediente(@Param('id', ParseIntPipe) id: number) {
     return this.creditoClienteExpedienteService.deleteExpediente(id);
   }

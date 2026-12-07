@@ -12,10 +12,6 @@ export class CreateCuotasPagoDto {
   @IsInt()
   cuotaId: number;
 
-  @Type(() => Number)
-  @IsInt()
-  userId: number;
-
   //   @Transform(({ value }) => Number(value))
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
@@ -40,3 +36,8 @@ export class CreateCuotasPagoDto {
   @IsString()
   observacion?: string;
 }
+
+/** Lo que recibe el repositorio: el cuerpo más quien cobra, que sale de la sesión. */
+export type CreateCuotasPagoConUsuario = CreateCuotasPagoDto & {
+  userId: number;
+};

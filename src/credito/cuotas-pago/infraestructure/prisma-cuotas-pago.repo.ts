@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CuotaPagoRepository } from '../domain/cuota-pago.repository';
-import { CreateCuotasPagoDto } from '../dto/create-cuotas-pago.dto';
+import { CreateCuotasPagoConUsuario } from '../dto/create-cuotas-pago.dto';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { throwFatalError } from 'src/Utils/CommonFatalError';
 import { Credito } from 'src/credito/entities/credito.entity';
@@ -15,7 +15,7 @@ import { EstadoCredito } from '@prisma/client';
 import { dayjs } from 'src/Utils/dayjs.config';
 import { TZ } from 'src/Utils/tzgt';
 import { CreditoMapper } from 'src/credito/infraestructure/toPersistence';
-import { PayMoraCuotaDto } from '../dto/pay-mora-cuota.dto';
+import { PayMoraCuotaConUsuario } from '../dto/pay-mora-cuota.dto';
 
 @Injectable()
 export class PrismaCuotasPago implements CuotaPagoRepository {
@@ -26,7 +26,7 @@ export class PrismaCuotasPago implements CuotaPagoRepository {
     credito: Credito;
     cuota: CuotaCredito;
     monto: Decimal;
-    dto: CreateCuotasPagoDto;
+    dto: CreateCuotasPagoConUsuario;
   }) {
     const fechaPago = params.dto.fechaPago
       ? dayjs(params.dto.fechaPago).tz(TZ).toDate()
@@ -170,7 +170,7 @@ export class PrismaCuotasPago implements CuotaPagoRepository {
     return CreditoMapper.toDomain(pagoCuota.cuota.credito);
   }
 
-  async payMoraCuota(dto: PayMoraCuotaDto): Promise<void> {
+  async payMoraCuota(dto: PayMoraCuotaConUsuario): Promise<void> {
     const { moraId, userId } = dto;
 
     await this.prisma.$transaction(async (tx) => {

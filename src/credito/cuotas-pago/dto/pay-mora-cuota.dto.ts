@@ -5,8 +5,7 @@ export class PayMoraCuotaDto {
   @Type(() => Number)
   @IsInt()
   moraId: number;
-
-  @Type(() => Number)
-  @IsInt()
-  userId: number;
 }
+
+/** Lo que recibe el repositorio: el cuerpo más quien cobra, que sale de la sesión. */
+export type PayMoraCuotaConUsuario = PayMoraCuotaDto & { userId: number };

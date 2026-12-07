@@ -44,10 +44,6 @@ export class CrearCreditoDto {
   @IsDateString()
   fechaInicio: Date;
 
-  @IsInt()
-  @IsPositive()
-  creadoPorId: number;
-
   // --- NUEVOS CAMPOS ---
 
   @IsString() // O usa @IsEnum si creas un enum en backend para esto
