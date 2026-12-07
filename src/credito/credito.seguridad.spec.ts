@@ -8,16 +8,18 @@ import {
 } from 'src/auth/roles/grupos-roles';
 import { CAMPO_CONTRASENA } from 'src/auth/step-up/step-up.interceptor';
 
-import { ContratoController } from './contrato/presentation/contrato.controller';
+import { ContratoCreditoController } from '../modules/credito/presentation/http/contrato-credito.controller';
+import { PlantillaLegalController } from '../modules/credito/presentation/http/plantilla-legal.controller';
 import { ExpedienteCreditoController } from '../modules/credito/presentation/http/expediente-credito.controller';
 import { CuotasPagoController } from './cuotas-pago/presentation/cuotas-pago.controller';
 import { CrearCreditoDto } from '../modules/credito/presentation/dto/crear-credito.dto';
 import {
+  ContratoRetiradoController,
   CreditoClienteExpedienteController,
   CreditoController,
   CreditoCuotasController,
+  PlantillaLegalRetiradaController,
 } from './presentation/credito.controller';
-import { PlantillaLegalController } from './plantilla-legal/presentation/plantilla-legal.controller';
 import { CreditoController as CreditoLecturaController } from '../modules/credito/presentation/http/credito.controller';
 import { CreditoPagosController } from '../modules/credito/presentation/http/credito-pagos.controller';
 
@@ -41,8 +43,10 @@ describe('Créditos: quién puede hacer qué', () => {
       CreditoLecturaController,
       CreditoPagosController,
       PlantillaLegalController,
-      ContratoController,
+      ContratoCreditoController,
       CreditoClienteExpedienteController,
+      ContratoRetiradoController,
+      PlantillaLegalRetiradaController,
       ExpedienteCreditoController,
     ]) {
       expect(Reflect.getMetadata(ROLES_PERMITIDOS, c)).toEqual(ROLES_CREDITO);
@@ -77,15 +81,24 @@ describe('Créditos: quién puede hacer qué', () => {
   });
 
   it('escribir contratos y borrar archivos del expediente es de oficina; editar plantillas, de administración', () => {
-    expect(rolesDe(ContratoController, 'create')).toEqual(ROLES_OFICINA);
-    expect(rolesDe(ContratoController, 'deleteById')).toEqual(ROLES_OFICINA);
+    expect(rolesDe(ContratoCreditoController, 'crearContrato')).toEqual(
+      ROLES_OFICINA,
+    );
+    expect(rolesDe(ContratoCreditoController, 'eliminarContrato')).toEqual(
+      ROLES_OFICINA,
+    );
     expect(rolesDe(ExpedienteCreditoController, 'quitarExpediente')).toEqual(
       ROLES_OFICINA,
     );
     expect(rolesDe(ExpedienteCreditoController, 'quitarArchivo')).toEqual(
       ROLES_OFICINA,
     );
-    for (const m of ['create', 'update', 'activar', 'desactivar']) {
+    for (const m of [
+      'crearPlantilla',
+      'actualizarPlantilla',
+      'activar',
+      'desactivar',
+    ]) {
       expect(rolesDe(PlantillaLegalController, m)).toEqual(
         ROLES_ADMINISTRACION,
       );
@@ -96,7 +109,16 @@ describe('Créditos: quién puede hacer qué', () => {
     for (const m of ['createPagoCuota', 'deletePagoCuota', 'pagoMoraCuota']) {
       expect(tieneGuard(CuotasPagoController, m)).toBe(true);
     }
-    expect(tieneGuard(ContratoController, 'deleteAll')).toBe(true);
+    for (const m of [
+      'create',
+      'findById',
+      'findMany',
+      'deleteAll',
+      'deleteById',
+    ]) {
+      expect(tieneGuard(ContratoRetiradoController, m)).toBe(true);
+    }
+    expect(tieneGuard(PlantillaLegalRetiradaController, 'getHTML')).toBe(true);
     expect(tieneGuard(CreditoCuotasController, 'create')).toBe(true);
     for (const m of [
       'uploadArchivos',

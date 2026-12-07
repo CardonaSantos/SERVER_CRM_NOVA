@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 
-import { ContratoModule } from './contrato/contrato.module';
 import { CreditoCronModule } from './credito-cron/credito-cron.module';
 import { CuotasPagoModule } from './cuotas-pago/cuotas-pago.module';
-import { PlantillaLegalModule } from './plantilla-legal/plantilla-legal.module';
 import {
   CreditoClienteExpedienteController,
   CreditoController,
+  ContratoRetiradoController,
   CreditoCuotasController,
+  PlantillaLegalRetiradaController,
 } from './presentation/credito.controller';
 import { VerifyCustomerModule } from './verify-customer/verify-customer.module';
 
@@ -17,13 +17,9 @@ import { VerifyCustomerModule } from './verify-customer/verify-customer.module';
     CreditoController,
     CreditoCuotasController,
     CreditoClienteExpedienteController,
+    ContratoRetiradoController,
+    PlantillaLegalRetiradaController,
   ],
-  imports: [
-    CreditoCronModule,
-    CuotasPagoModule,
-    VerifyCustomerModule,
-    ContratoModule,
-    PlantillaLegalModule,
-  ],
+  imports: [CreditoCronModule, CuotasPagoModule, VerifyCustomerModule],
 })
 export class CreditoModule {}

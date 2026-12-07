@@ -67,3 +67,49 @@ export class CreditoClienteExpedienteController {
     return undefined;
   }
 }
+
+/** Ahora en `/credito/:id/contrato` y `/credito/:id/documento`. Responden 410. */
+@Controller('contrato')
+@Roles(...ROLES_CREDITO)
+export class ContratoRetiradoController {
+  @Post()
+  @EndpointRetirado()
+  create() {
+    return undefined;
+  }
+
+  @Post(':id')
+  @EndpointRetirado()
+  findById() {
+    return undefined;
+  }
+
+  @Get()
+  @EndpointRetirado()
+  findMany() {
+    return undefined;
+  }
+
+  @Delete('delete/all')
+  @EndpointRetirado()
+  deleteAll() {
+    return undefined;
+  }
+
+  @Delete('delete/:id')
+  @EndpointRetirado()
+  deleteById() {
+    return undefined;
+  }
+}
+
+/** La vista previa ahora es `GET /credito/:id/documento?plantillaId=`. */
+@Controller('plantillas-legales')
+@Roles(...ROLES_CREDITO)
+export class PlantillaLegalRetiradaController {
+  @Get(':creditoId/:plantillaId')
+  @EndpointRetirado()
+  getHTML() {
+    return undefined;
+  }
+}

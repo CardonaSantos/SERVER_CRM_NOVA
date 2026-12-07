@@ -10,6 +10,20 @@ import { GuardarExpedienteUseCase } from './application/use-cases/guardar-expedi
 import { ObtenerExpedienteUseCase } from './application/use-cases/obtener-expediente.use-case';
 import { SubirArchivosExpedienteUseCase } from './application/use-cases/subir-archivos-expediente.use-case';
 import { EXPEDIENTE_ALMACEN } from './application/ports/expediente-almacen.port';
+import {
+  ActualizarPlantillaLegalUseCase,
+  CambiarEstadoPlantillaLegalUseCase,
+  CrearPlantillaLegalUseCase,
+  ListarPlantillasLegalesUseCase,
+  ListarVariablesDocumentoUseCase,
+  ObtenerPlantillaLegalUseCase,
+} from './application/use-cases/plantillas-legales.use-cases';
+import {
+  CrearContratoCreditoUseCase,
+  EliminarContratoCreditoUseCase,
+  GenerarDocumentoCreditoUseCase,
+  ObtenerContratoCreditoUseCase,
+} from './application/use-cases/documento-credito.use-cases';
 import { EliminarPagoCreditoUseCase } from './application/use-cases/eliminar-pago-credito.use-case';
 import { PagarMoraCreditoUseCase } from './application/use-cases/pagar-mora-credito.use-case';
 import { RegistrarPagoCreditoUseCase } from './application/use-cases/registrar-pago-credito.use-case';
@@ -21,21 +35,30 @@ import { CALIFICACION_QUERY } from './domain/ports/calificacion-query.port';
 import { CREDITO_COBRO_REPOSITORY } from './domain/ports/credito-cobro-repository.port';
 import { CREDITO_REPOSITORY } from './domain/ports/credito-repository.port';
 import { EXPEDIENTE_REPOSITORY } from './domain/ports/expediente-repository.port';
+import { CONTRATO_REPOSITORY } from './domain/ports/contrato-repository.port';
+import { DOCUMENTO_CREDITO_QUERY } from './domain/ports/documento-credito-query.port';
+import { PLANTILLA_LEGAL_REPOSITORY } from './domain/ports/plantilla-legal-repository.port';
 import { CREDITO_QUERY } from './domain/ports/credito-query.port';
 import { ExpedienteAlmacenAdapter } from './infra/almacenamiento/expediente-almacen.adapter';
 import { ExpedientePrismaRepository } from './infra/prisma/expediente-prisma.repository';
+import { ContratoPrismaRepository } from './infra/prisma/contrato-prisma.repository';
+import { DocumentoCreditoPrismaQuery } from './infra/prisma/documento-credito-prisma.query';
+import { PlantillaLegalPrismaRepository } from './infra/prisma/plantilla-legal-prisma.repository';
 import { CalificacionPrismaQuery } from './infra/prisma/calificacion-prisma.query';
 import { CreditoCobroPrismaRepository } from './infra/prisma/credito-cobro-prisma.repository';
 import { CreditoPrismaRepository } from './infra/prisma/credito-prisma.repository';
 import { CreditoPrismaQuery } from './infra/prisma/credito-prisma.query';
+import { ContratoCreditoController } from './presentation/http/contrato-credito.controller';
+import { PlantillaLegalController } from './presentation/http/plantilla-legal.controller';
 import { ExpedienteCreditoController } from './presentation/http/expediente-credito.controller';
 import { CreditoPagosController } from './presentation/http/credito-pagos.controller';
 import { CreditoController } from './presentation/http/credito.controller';
 
 /**
- * Créditos: lectura (lista, contadores, detalle, calificación), alta y cobros
- * (pagos y moras) alta y expediente del cliente. Contrato y plantillas siguen en
- * `src/credito` mientras se refactorizan.
+ * Créditos: lectura (lista, contadores, detalle, calificación), alta, cobros
+ * (pagos y moras), expediente del cliente, plantillas legales y contrato.
+ * En `src/credito` queda lo ya retirado (410), la calificación que usa el
+ * módulo cliente y la tarea diaria de mora.
  */
 @Module({
   imports: [PrismaModule, AlmacenamientoMediaModule],
@@ -43,6 +66,8 @@ import { CreditoController } from './presentation/http/credito.controller';
     CreditoController,
     CreditoPagosController,
     ExpedienteCreditoController,
+    ContratoCreditoController,
+    PlantillaLegalController,
   ],
   providers: [
     ListarCreditosUseCase,
@@ -50,6 +75,25 @@ import { CreditoController } from './presentation/http/credito.controller';
     ObtenerCreditoUseCase,
     CalificarClienteUseCase,
     CrearCreditoUseCase,
+    ListarPlantillasLegalesUseCase,
+    ObtenerPlantillaLegalUseCase,
+    CrearPlantillaLegalUseCase,
+    ActualizarPlantillaLegalUseCase,
+    CambiarEstadoPlantillaLegalUseCase,
+    ListarVariablesDocumentoUseCase,
+    GenerarDocumentoCreditoUseCase,
+    ObtenerContratoCreditoUseCase,
+    CrearContratoCreditoUseCase,
+    EliminarContratoCreditoUseCase,
+    {
+      provide: PLANTILLA_LEGAL_REPOSITORY,
+      useClass: PlantillaLegalPrismaRepository,
+    },
+    { provide: CONTRATO_REPOSITORY, useClass: ContratoPrismaRepository },
+    {
+      provide: DOCUMENTO_CREDITO_QUERY,
+      useClass: DocumentoCreditoPrismaQuery,
+    },
     ObtenerExpedienteUseCase,
     GuardarExpedienteUseCase,
     SubirArchivosExpedienteUseCase,

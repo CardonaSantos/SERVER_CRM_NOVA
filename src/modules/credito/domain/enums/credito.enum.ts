@@ -51,3 +51,8 @@ export enum TipoArchivoExpediente {
   RECIBO_LUZ = 'RECIBO_LUZ',
   OTRO = 'OTRO',
 }
+
+export enum TipoPlantillaLegal {
+  CONTRATO = 'CONTRATO',
+  PAGARE = 'PAGARE',
+}

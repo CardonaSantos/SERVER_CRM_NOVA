@@ -137,3 +137,51 @@ export class CreditoExpedienteLlenoError extends DomainError {
     super(`El expediente admite hasta ${maximo} archivos.`);
   }
 }
+
+export class PlantillaLegalNoEncontradaError extends DomainError {
+  readonly codigo = 'PLANTILLA_LEGAL_NO_ENCONTRADA';
+  readonly tipo = 'NO_ENCONTRADO';
+  constructor() {
+    super('Plantilla legal no encontrada.');
+  }
+}
+
+export class PlantillaLegalVariablesDesconocidasError extends DomainError {
+  readonly codigo = 'PLANTILLA_LEGAL_VARIABLES_DESCONOCIDAS';
+  readonly tipo = 'INVALIDO';
+  constructor(claves: string[]) {
+    super(`La plantilla usa variables que no existen: ${claves.join(', ')}.`);
+  }
+}
+
+export class PlantillaLegalNoEsContratoError extends DomainError {
+  readonly codigo = 'PLANTILLA_LEGAL_NO_ES_CONTRATO';
+  readonly tipo = 'CONFLICTO';
+  constructor() {
+    super('Solo una plantilla de contrato puede generar el contrato.');
+  }
+}
+
+export class PlantillaLegalInactivaError extends DomainError {
+  readonly codigo = 'PLANTILLA_LEGAL_INACTIVA';
+  readonly tipo = 'CONFLICTO';
+  constructor() {
+    super('La plantilla está desactivada.');
+  }
+}
+
+export class CreditoContratoNoEncontradoError extends DomainError {
+  readonly codigo = 'CREDITO_CONTRATO_NO_ENCONTRADO';
+  readonly tipo = 'NO_ENCONTRADO';
+  constructor() {
+    super('El crédito todavía no tiene contrato.');
+  }
+}
+
+export class CreditoContratoYaExisteError extends DomainError {
+  readonly codigo = 'CREDITO_CONTRATO_YA_EXISTE';
+  readonly tipo = 'CONFLICTO';
+  constructor() {
+    super('El crédito ya tiene contrato: bórralo para generar otro.');
+  }
+}
