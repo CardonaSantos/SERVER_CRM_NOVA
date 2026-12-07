@@ -87,3 +87,20 @@ export class CreditoMoraYaPagadaError extends DomainError {
     super('Esa mora ya está pagada.');
   }
 }
+
+export class CreditoEngancheInvalidoError extends DomainError {
+  readonly codigo = 'CREDITO_ENGANCHE_INVALIDO';
+  readonly tipo = 'INVALIDO';
+  constructor() {
+    super('El enganche debe ser menor que el monto del crédito.');
+  }
+}
+
+/** El plan de cuotas no cuadra: el mensaje dice qué falló. */
+export class CreditoPlanInvalidoError extends DomainError {
+  readonly codigo = 'CREDITO_PLAN_INVALIDO';
+  readonly tipo = 'INVALIDO';
+  constructor(detalle: string) {
+    super(detalle);
+  }
+}

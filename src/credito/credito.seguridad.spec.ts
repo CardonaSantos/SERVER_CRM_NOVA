@@ -10,10 +10,12 @@ import { CAMPO_CONTRASENA } from 'src/auth/step-up/step-up.interceptor';
 
 import { ContratoController } from './contrato/presentation/contrato.controller';
 import { CreditoClienteExpedienteController } from './credito-cliente-expediente/presentation/credito-cliente-expediente.controller';
-import { CreditoCuotasController } from './credito-cuotas/presentation/credito-cuotas.controller';
 import { CuotasPagoController } from './cuotas-pago/presentation/cuotas-pago.controller';
-import { CrearCreditoDto } from './dto/create-credito.dto';
-import { CreditoController } from './presentation/credito.controller';
+import { CrearCreditoDto } from '../modules/credito/presentation/dto/crear-credito.dto';
+import {
+  CreditoController,
+  CreditoCuotasController,
+} from './presentation/credito.controller';
 import { PlantillaLegalController } from './plantilla-legal/presentation/plantilla-legal.controller';
 import { CreditoController as CreditoLecturaController } from '../modules/credito/presentation/http/credito.controller';
 import { CreditoPagosController } from '../modules/credito/presentation/http/credito-pagos.controller';

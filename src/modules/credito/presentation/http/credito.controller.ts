@@ -1,23 +1,31 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 
+import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_CREDITO } from 'src/auth/roles/grupos-roles';
 
 import { CalificarClienteUseCase } from '../../application/use-cases/calificar-cliente.use-case';
+import { CrearCreditoUseCase } from '../../application/use-cases/crear-credito.use-case';
 import { ContarCreditosUseCase } from '../../application/use-cases/contar-creditos.use-case';
 import { ListarCreditosUseCase } from '../../application/use-cases/listar-creditos.use-case';
 import { ObtenerCreditoUseCase } from '../../application/use-cases/obtener-credito.use-case';
+import { CrearCreditoDto } from '../dto/crear-credito.dto';
 import {
   ContarCreditosQueryDto,
   ListarCreditosQueryDto,
 } from '../dto/listar-creditos-query.dto';
 import { CreditoPresenter } from '../presenters/credito.presenter';
 
-/**
- * Lectura de créditos. Crear créditos y registrar pagos siguen en el
- * módulo anterior (`src/credito`) hasta su refactor.
- */
+/** Créditos: lista, detalle, calificación y alta. Pagos en `CreditoPagosController`. */
 @ApiTags('credito')
 @Controller('credito')
 @Roles(...ROLES_CREDITO)
@@ -27,7 +35,20 @@ export class CreditoController {
     private readonly contar: ContarCreditosUseCase,
     private readonly obtener: ObtenerCreditoUseCase,
     private readonly calificar: CalificarClienteUseCase,
+    private readonly crear: CrearCreditoUseCase,
   ) {}
+
+  /**
+   * Crea el crédito con todas sus cuotas (o ninguna si algo falla) y responde
+   * con su detalle. Quién lo registra sale de la sesión. 404
+   * `CREDITO_CLIENTE_NO_ENCONTRADO`; 400 `CREDITO_ENGANCHE_INVALIDO` /
+   * `CREDITO_PLAN_INVALIDO`.
+   */
+  @Post()
+  async crearCredito(@Body() dto: CrearCreditoDto, @Actor() actor: ActorHttp) {
+    const id = await this.crear.execute({ ...dto, usuarioId: actor.usuarioId });
+    return CreditoPresenter.detalle(await this.obtener.execute(id));
+  }
 
   /** Lista paginada, con los totales de cada crédito (`resumen`). */
   @Get()

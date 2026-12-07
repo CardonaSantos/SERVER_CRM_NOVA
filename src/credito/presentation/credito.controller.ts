@@ -1,51 +1,31 @@
-import { EndpointRetirado } from 'src/common/endpoint-retirado/endpoint-retirado.decorator';
-import {
-  Controller,
-  Post,
-  Body,
-  UsePipes,
-  ValidationPipe,
-  Logger,
-  Delete,
-} from '@nestjs/common';
-import { CreditoService } from '../app/credito.service';
-import { CrearCreditoDto } from '../dto/create-credito.dto';
+import { Controller, Delete, Post } from '@nestjs/common';
 
-import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_CREDITO } from 'src/auth/roles/grupos-roles';
+import { EndpointRetirado } from 'src/common/endpoint-retirado/endpoint-retirado.decorator';
 
+/**
+ * Rutas retiradas de créditos. Crear, listar y ver créditos viven en
+ * `src/modules/credito`; aquí solo queda el 410 de lo que ya no existe.
+ */
 @Controller('credito')
 @Roles(...ROLES_CREDITO)
 export class CreditoController {
-  private readonly logger = new Logger(CreditoController.name);
-  constructor(private readonly creditoService: CreditoService) {}
-
-  /**
-   * CREACION DE UN REGISTRO DE CREDITO POST
-   * @param dto
-   * @returns
-   */
-  @Post()
-  @UsePipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  )
-  create(@Body() dto: CrearCreditoDto, @Actor() actor: ActorHttp) {
-    // Quién lo registra sale de la sesión, no del cuerpo.
-    return this.creditoService.create(dto, actor.usuarioId);
-  }
-
-  /**
-   * ELIMINACION DE TODO
-   * @returns
-   */
+  /** Borraba todos los créditos: retirado. */
   @Delete('delete-all')
   @EndpointRetirado()
-  async deleteAll() {
-    return await this.creditoService.deleteAll();
+  deleteAll() {
+    return undefined;
+  }
+}
+
+/** Estaba vacío y no hacía nada: retirado. */
+@Controller('credito-cuotas')
+@Roles(...ROLES_CREDITO)
+export class CreditoCuotasController {
+  @Post()
+  @EndpointRetirado()
+  create() {
+    return undefined;
   }
 }
