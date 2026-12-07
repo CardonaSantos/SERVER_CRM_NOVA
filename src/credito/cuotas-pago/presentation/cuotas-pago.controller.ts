@@ -1,71 +1,33 @@
-import {
-  Controller,
-  Post,
-  Body,
-  UsePipes,
-  ValidationPipe,
-  Delete,
-  Logger,
-  Param,
-} from '@nestjs/common';
-import { CuotasPagoService } from '../app/cuotas-pago.service';
-import { CreateCuotasPagoDto } from '../dto/create-cuotas-pago.dto';
-import { DeletePagoCuotaDto } from '../dto/delete-pago.dto';
-import { PayMoraCuotaDto } from '../dto/pay-mora-cuota.dto';
+import { Controller, Post } from '@nestjs/common';
 
-import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import {
-  ROLES_ADMINISTRACION,
-  ROLES_CREDITO,
-} from 'src/auth/roles/grupos-roles';
-import { OperacionSensible } from 'src/auth/step-up/operacion-sensible.decorator';
+import { ROLES_CREDITO } from 'src/auth/roles/grupos-roles';
+import { EndpointRetirado } from 'src/common/endpoint-retirado/endpoint-retirado.decorator';
 
+/**
+ * Rutas anteriores de pagos, reemplazadas por `POST /credito/:id/pagos`,
+ * `POST /credito/:id/pagos/:pagoId/eliminar` y
+ * `POST /credito/:id/moras/:moraId/pagar` (módulo `src/modules/credito`).
+ * Responden 410 para que un cliente viejo no reciba un 404 confuso.
+ */
 @Controller('cuotas-pago')
 @Roles(...ROLES_CREDITO)
 export class CuotasPagoController {
-  private readonly logger = new Logger(CuotasPagoController.name);
-  constructor(private readonly cuotasPagoService: CuotasPagoService) {}
-
   @Post('create-pago')
-  @UsePipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  )
-  async createPagoCuota(
-    @Body() dto: CreateCuotasPagoDto,
-    @Actor() actor: ActorHttp,
-  ) {
-    return this.cuotasPagoService.registrarPago(dto, actor.usuarioId);
+  @EndpointRetirado()
+  createPagoCuota() {
+    return undefined;
   }
 
-  /** Eliminar un pago devuelve el saldo a la cuota: solo administración y con su contraseña. */
   @Post('delete-pago')
-  @Roles(...ROLES_ADMINISTRACION)
-  @OperacionSensible()
-  @UsePipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  )
-  async deletePagoCuota(@Body() dto: DeletePagoCuotaDto) {
-    return this.cuotasPagoService.deletePago(dto.pagoCuotaId);
+  @EndpointRetirado()
+  deletePagoCuota() {
+    return undefined;
   }
 
   @Post('pay-mora-cuota')
-  @UsePipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-    }),
-  )
-  async pagoMoraCuota(@Body() dto: PayMoraCuotaDto, @Actor() actor: ActorHttp) {
-    return this.cuotasPagoService.papagoMoraCuotay(dto, actor.usuarioId);
+  @EndpointRetirado()
+  pagoMoraCuota() {
+    return undefined;
   }
 }

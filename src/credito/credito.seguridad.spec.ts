@@ -16,6 +16,7 @@ import { CrearCreditoDto } from './dto/create-credito.dto';
 import { CreditoController } from './presentation/credito.controller';
 import { PlantillaLegalController } from './plantilla-legal/presentation/plantilla-legal.controller';
 import { CreditoController as CreditoLecturaController } from '../modules/credito/presentation/http/credito.controller';
+import { CreditoPagosController } from '../modules/credito/presentation/http/credito-pagos.controller';
 
 type Clase = { prototype: object };
 const metodoDe = (c: Clase, metodo: string): object =>
@@ -35,6 +36,7 @@ describe('Créditos: quién puede hacer qué', () => {
       CreditoController,
       CuotasPagoController,
       CreditoLecturaController,
+      CreditoPagosController,
       PlantillaLegalController,
       ContratoController,
       CreditoClienteExpedienteController,
@@ -50,22 +52,22 @@ describe('Créditos: quién puede hacer qué', () => {
   });
 
   it('eliminar un pago es de administración y pide la contraseña', () => {
-    expect(rolesDe(CuotasPagoController, 'deletePagoCuota')).toEqual(
+    expect(rolesDe(CreditoPagosController, 'eliminarPago')).toEqual(
       ROLES_ADMINISTRACION,
     );
     expect(
       Reflect.getMetadata(
         CAMPO_CONTRASENA,
-        CuotasPagoController.prototype.deletePagoCuota,
+        CreditoPagosController.prototype.eliminarPago,
       ),
     ).toBe('contrasenaActual');
   });
 
   it('cobrar una cuota y una mora siguen para quienes cobran', () => {
-    expect(rolesDe(CuotasPagoController, 'createPagoCuota')).toEqual(
+    expect(rolesDe(CreditoPagosController, 'registrarPago')).toEqual(
       ROLES_CREDITO,
     );
-    expect(rolesDe(CuotasPagoController, 'pagoMoraCuota')).toEqual(
+    expect(rolesDe(CreditoPagosController, 'pagarMoraDeCuota')).toEqual(
       ROLES_CREDITO,
     );
   });
@@ -84,6 +86,9 @@ describe('Créditos: quién puede hacer qué', () => {
   });
 
   it('las rutas peligrosas o vacías quedan retiradas (410)', () => {
+    for (const m of ['createPagoCuota', 'deletePagoCuota', 'pagoMoraCuota']) {
+      expect(tieneGuard(CuotasPagoController, m)).toBe(true);
+    }
     expect(tieneGuard(ContratoController, 'deleteAll')).toBe(true);
     expect(tieneGuard(CreditoCuotasController, 'create')).toBe(true);
     expect(
