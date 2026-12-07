@@ -15,7 +15,7 @@ import { CuotasPagoController } from './cuotas-pago/presentation/cuotas-pago.con
 import { CrearCreditoDto } from './dto/create-credito.dto';
 import { CreditoController } from './presentation/credito.controller';
 import { PlantillaLegalController } from './plantilla-legal/presentation/plantilla-legal.controller';
-import { VerifyCustomerController } from './verify-customer/presentation/verify-customer.controller';
+import { CreditoController as CreditoLecturaController } from '../modules/credito/presentation/http/credito.controller';
 
 type Clase = { prototype: object };
 const metodoDe = (c: Clase, metodo: string): object =>
@@ -34,7 +34,7 @@ describe('Créditos: quién puede hacer qué', () => {
     for (const c of [
       CreditoController,
       CuotasPagoController,
-      VerifyCustomerController,
+      CreditoLecturaController,
       PlantillaLegalController,
       ContratoController,
       CreditoClienteExpedienteController,
