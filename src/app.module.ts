@@ -25,7 +25,6 @@ import { UbicacionModule } from './modules/ubicacion/ubicacion.module';
 import { ContratoClienteModule } from './modules/contrato-cliente/contrato-cliente.module';
 import { MikroTikModule } from './mikro-tik/mikro-tik.module';
 import { TicketSoporteMetricaModule } from './modules/ticket-soporte-metrica/ticket-soporte-metrica.module';
-import { ReportsModule } from './modules/reports/reports.module';
 import { AlmacenamientoMediaModule } from './modules/almacenamiento-media/almacenamiento-media.module';
 import { NotificacionModule } from './modules/notificacion/notificacion.module';
 import { MensajeriaClienteModule } from './modules/mensajeria-cliente/mensajeria-cliente.module';
@@ -33,7 +32,6 @@ import { TiempoRealModule } from './common/tiempo-real/tiempo-real.module';
 import { CreditoModule as CreditoLegadoModule } from './credito/credito.module';
 import { CreditoModule } from './modules/credito/credito.module';
 import { CuotasPagoModule } from './credito/cuotas-pago/cuotas-pago.module';
-import { GenerateReportsModule } from './generate-reports/generate-reports.module';
 import { ClienteInstalacionModule } from './modules/cliente-instalacion/cliente-instalacion.module';
 import { ClienteDesinstalacionModule } from './modules/cliente-desinstalacion/cliente-desinstalacion.module';
 import { PppoeAccesoInternetModule } from './modules/pppoe-acceso-internet/pppoe-acceso-internet.module';
@@ -91,7 +89,6 @@ import { CicloFacturacionModule } from './modules/ciclo-facturacion/ciclo-factur
     ContratoClienteModule,
     MikroTikModule,
     TicketSoporteMetricaModule,
-    ReportsModule,
     AlmacenamientoMediaModule,
     NotificacionModule,
     MensajeriaClienteModule,
@@ -100,7 +97,6 @@ import { CicloFacturacionModule } from './modules/ciclo-facturacion/ciclo-factur
     CreditoLegadoModule,
     CreditoModule,
     CuotasPagoModule,
-    GenerateReportsModule,
 
     ClienteInstalacionModule,
     ClienteDesinstalacionModule,
