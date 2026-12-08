@@ -30,6 +30,10 @@ import { ExportarMorosidadXlsxUseCase } from '../../../application/use-cases/mor
 import { fechaCorteDeHoy } from '../../../application/use-cases/morosidad-reporte/obtener-reporte-morosidad-data.use-case';
 import { MorosidadReporteFilters } from '../../../domain/filters/morosidad-reporte/morosidad-reporte-filters';
 
+import { ExportarIngresosPlanReporteDto } from '../../../application/dto/ingresos-plan-reporte/ingresos-plan-reporte.dto';
+import { resolverPeriodosIngresos } from '../../../application/factory/ingresos-plan-report/ingresos-plan-periodos.factory';
+import { ExportarIngresosPlanXlsxUseCase } from '../../../application/use-cases/ingresos-plan-reporte/exportar-ingresos-plan-xlsx.use-case';
+
 /** Exportan datos personales y de cobro de toda la empresa: el técnico, la tienda y el cobrador no. */
 @Roles(...ROLES_OFICINA)
 @Controller('excel-reports')
@@ -44,6 +48,8 @@ export class ExcelReportsController {
     private readonly exportarCobranzaXlsx: ExportarCobranzaXlsxUseCase,
 
     private readonly exportarMorosidadXlsx: ExportarMorosidadXlsxUseCase,
+
+    private readonly exportarIngresosPlanXlsx: ExportarIngresosPlanXlsxUseCase,
   ) {}
 
   // =====================================================
@@ -148,6 +154,30 @@ export class ExcelReportsController {
     };
 
     const file = await this.exportarMorosidadXlsx.execute(filters);
+
+    return new StreamableFile(file.buffer, {
+      type: file.mimeType,
+
+      disposition: `attachment; filename="${file.filename}"`,
+    });
+  }
+
+  // =====================================================
+  // INGRESOS POR PLAN
+  // =====================================================
+
+  @Get('ingresos-por-plan')
+  async exportarIngresosPlan(
+    @Query()
+    dto: ExportarIngresosPlanReporteDto,
+  ): Promise<StreamableFile> {
+    const file = await this.exportarIngresosPlanXlsx.execute({
+      periodos: resolverPeriodosIngresos(dto.periodoDesde, dto.periodoHasta),
+
+      planIds: dto.planIds ?? [],
+
+      zonaIds: dto.zonaIds ?? [],
+    });
 
     return new StreamableFile(file.buffer, {
       type: file.mimeType,

@@ -34,6 +34,11 @@ import { MorosidadReportePrismaQuery } from './infra/prisma/morosidad-report/mor
 import { ObtenerReporteMorosidadDataUseCase } from './application/use-cases/morosidad-reporte/obtener-reporte-morosidad-data.use-case';
 import { ExportarMorosidadXlsxUseCase } from './application/use-cases/morosidad-reporte/exportar-morosidad-xlsx.use-case';
 
+import { INGRESOS_PLAN_REPORTE_QUERY_PORT } from './domain/ports/ingresos-plan-reportes/ingresos-plan-reporte-query.port';
+import { IngresosPlanReportePrismaQuery } from './infra/prisma/ingresos-plan-report/ingresos-plan-reporte-prisma.query';
+import { ObtenerReporteIngresosPlanDataUseCase } from './application/use-cases/ingresos-plan-reporte/obtener-reporte-ingresos-plan-data.use-case';
+import { ExportarIngresosPlanXlsxUseCase } from './application/use-cases/ingresos-plan-reporte/exportar-ingresos-plan-xlsx.use-case';
+
 import { ExcelJsXlsxWriterAdapter } from './infra/xlsx/exceljs-xlsx-writer.adapter';
 import { ObtenerReporteFacturacionDataUseCase } from './application/use-cases/facturacion-reporte/obtener-reporte-facturacion-data.use-case';
 import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
@@ -96,6 +101,18 @@ import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturac
       provide: MOROSIDAD_REPORTE_QUERY_PORT,
 
       useClass: MorosidadReportePrismaQuery,
+    },
+
+    // INGRESOS POR PLAN
+
+    ObtenerReporteIngresosPlanDataUseCase,
+
+    ExportarIngresosPlanXlsxUseCase,
+
+    {
+      provide: INGRESOS_PLAN_REPORTE_QUERY_PORT,
+
+      useClass: IngresosPlanReportePrismaQuery,
     },
 
     // XLSX
