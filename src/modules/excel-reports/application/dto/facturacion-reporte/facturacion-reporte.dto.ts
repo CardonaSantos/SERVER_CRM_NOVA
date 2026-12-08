@@ -1,6 +1,11 @@
 import { Transform, Type } from 'class-transformer';
 
 import {
+  normalizeNumberArray,
+  normalizeStringArray,
+} from '../common/query-normalizers';
+
+import {
   IsArray,
   IsEnum,
   IsInt,
@@ -24,29 +29,6 @@ import {
   FacturacionReporteOrigenPago,
   type FacturacionReporteOrigenPago as FacturacionReporteOrigenPagoType,
 } from '../../../domain/enums/facturacion-report/facturacion-reporte-origen-pago.enum';
-
-// QUERY HELPERS
-
-function normalizeStringArray(value: unknown): string[] {
-  if (value === undefined || value === null || value === '') {
-    return [];
-  }
-
-  const values = Array.isArray(value) ? value : [value];
-
-  return [
-    ...new Set(
-      values
-        .flatMap((item) => String(item).split(','))
-        .map((item) => item.trim())
-        .filter(Boolean),
-    ),
-  ];
-}
-
-function normalizeNumberArray(value: unknown): number[] {
-  return normalizeStringArray(value).map((item) => Number(item));
-}
 
 // DTO
 

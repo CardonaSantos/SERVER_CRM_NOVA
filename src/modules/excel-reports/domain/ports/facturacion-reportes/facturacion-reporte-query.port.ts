@@ -187,6 +187,12 @@ export interface FacturacionReporteQueryPort {
   ): Promise<PagoReporteRow[]>;
 
   /**
+   * Facturas por id, con su saldo actual. Las usa el reporte de cobranza
+   * para mostrar las facturas a las que pertenecen los pagos del rango.
+   */
+  findFacturasPorIds(ids: number[]): Promise<FacturaReporteRow[]>;
+
+  /**
    * Pagos asociados a las facturas de los
    * periodos seleccionados, aunque el pago
    * haya ocurrido posteriormente.

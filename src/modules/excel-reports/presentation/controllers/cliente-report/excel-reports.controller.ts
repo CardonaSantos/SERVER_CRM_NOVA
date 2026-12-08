@@ -20,6 +20,10 @@ import { FacturacionReporteFilters } from '../../../domain/filters/facturacion-r
 import { TicketReporteFilters } from '../../../domain/filters/ticket-reporte/tickets-query-filters';
 import { ExportarFacturacionXlsxUseCase } from 'src/modules/excel-reports/application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
 import { ExportarFacturacionReporteDto } from 'src/modules/excel-reports/application/dto/facturacion-reporte/facturacion-reporte.dto';
+import { ExportarCobranzaReporteDto } from '../../../application/dto/cobranza-reporte/cobranza-reporte.dto';
+import { ExportarCobranzaXlsxUseCase } from '../../../application/use-cases/cobranza-reporte/exportar-cobranza-xlsx.use-case';
+import { resolverRangoCobranza } from '../../../application/factory/cobranza-report/cobranza-reporte-rango.factory';
+import { CobranzaReporteFilters } from '../../../domain/filters/cobranza-reporte/cobranza-reporte-filters';
 
 /** Exportan datos personales y de cobro de toda la empresa: el técnico, la tienda y el cobrador no. */
 @Roles(...ROLES_OFICINA)
@@ -31,6 +35,8 @@ export class ExcelReportsController {
     private readonly exportarTicketsXlsx: ExportarTicketsXlsxUseCase,
 
     private readonly exportarFacturacionXlsx: ExportarFacturacionXlsxUseCase,
+
+    private readonly exportarCobranzaXlsx: ExportarCobranzaXlsxUseCase,
   ) {}
 
   // =====================================================
@@ -85,6 +91,26 @@ export class ExcelReportsController {
     const filters = this.toFacturacionFilters(dto);
 
     const file = await this.exportarFacturacionXlsx.execute(filters);
+
+    return new StreamableFile(file.buffer, {
+      type: file.mimeType,
+
+      disposition: `attachment; filename="${file.filename}"`,
+    });
+  }
+
+  // =====================================================
+  // COBRANZA Y CUADRE DE CAJA
+  // =====================================================
+
+  @Get('cobranza')
+  async exportarCobranza(
+    @Query()
+    dto: ExportarCobranzaReporteDto,
+  ): Promise<StreamableFile> {
+    const filters = this.toCobranzaFilters(dto);
+
+    const file = await this.exportarCobranzaXlsx.execute(filters);
 
     return new StreamableFile(file.buffer, {
       type: file.mimeType,
@@ -150,6 +176,28 @@ export class ExcelReportsController {
       tecnicoIds: dto.tecnicoIds,
 
       clienteId: dto.clienteId,
+    };
+  }
+
+  // =====================================================
+  // COBRANZA FILTERS
+  // =====================================================
+
+  private toCobranzaFilters(
+    dto: ExportarCobranzaReporteDto,
+  ): CobranzaReporteFilters {
+    return {
+      ...resolverRangoCobranza(dto.fechaDesde, dto.fechaHasta),
+
+      metodosPago: dto.metodosPago ?? [],
+
+      origenesPago: dto.origenesPago ?? [],
+
+      cobradorIds: dto.cobradorIds ?? [],
+
+      rutaIds: dto.rutaIds ?? [],
+
+      zonaIds: dto.zonaIds ?? [],
     };
   }
 

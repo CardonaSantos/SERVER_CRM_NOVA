@@ -26,6 +26,9 @@ import { TicketReportePrismaQuery } from './infra/prisma/ticket-report/ticket-re
 
 import { FacturacionReportePrismaQuery } from './infra/prisma/facturacion-report/facturacion-reporte-prisma.query';
 
+import { ObtenerReporteCobranzaDataUseCase } from './application/use-cases/cobranza-reporte/obtener-reporte-cobranza-data.use-case';
+import { ExportarCobranzaXlsxUseCase } from './application/use-cases/cobranza-reporte/exportar-cobranza-xlsx.use-case';
+
 import { ExcelJsXlsxWriterAdapter } from './infra/xlsx/exceljs-xlsx-writer.adapter';
 import { ObtenerReporteFacturacionDataUseCase } from './application/use-cases/facturacion-reporte/obtener-reporte-facturacion-data.use-case';
 import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
@@ -71,6 +74,12 @@ import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturac
 
       useClass: FacturacionReportePrismaQuery,
     },
+
+    // COBRANZA (usa la consulta de pagos de facturación)
+
+    ObtenerReporteCobranzaDataUseCase,
+
+    ExportarCobranzaXlsxUseCase,
 
     // XLSX
 

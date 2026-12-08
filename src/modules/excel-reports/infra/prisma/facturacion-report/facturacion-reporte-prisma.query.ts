@@ -156,6 +156,35 @@ export class FacturacionReportePrismaQuery
     return pagos.map((pago) => FacturacionReportePrismaMapper.pagoToRow(pago));
   }
 
+  // FACTURAS POR ID
+
+  async findFacturasPorIds(ids: number[]): Promise<FacturaReporteRow[]> {
+    const filas: FacturaReporteRow[] = [];
+
+    // En bloques: una lista muy larga de ids excede el límite de parámetros.
+    for (let inicio = 0; inicio < ids.length; inicio += 5000) {
+      const facturas = await this.prisma.facturaInternet.findMany({
+        where: {
+          id: {
+            in: ids.slice(inicio, inicio + 5000),
+          },
+        },
+
+        select: selectFacturaInternetReport,
+      });
+
+      filas.push(
+        ...facturas.map((factura) =>
+          FacturacionReportePrismaMapper.facturaToRow(factura),
+        ),
+      );
+    }
+
+    return filas.sort(
+      (a, b) => a.periodo.localeCompare(b.periodo) || a.facturaId - b.facturaId,
+    );
+  }
+
   // PAGOS DE LA COHORTE DE FACTURAS
 
   async findPagosDeFacturas(
