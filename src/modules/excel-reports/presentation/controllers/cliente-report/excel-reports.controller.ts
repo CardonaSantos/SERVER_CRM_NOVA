@@ -1,5 +1,8 @@
 import { Controller, Get, Query, StreamableFile } from '@nestjs/common';
 
+import { Roles } from 'src/auth/decoradores/roles.decorator';
+import { ROLES_OFICINA } from 'src/auth/roles/grupos-roles';
+
 import { dayjs } from 'src/Utils/dayjs.config';
 
 import { ExportarClientesReporteDto } from '../../../application/dto/clientes-report/clientes-dto.dto';
@@ -18,6 +21,8 @@ import { TicketReporteFilters } from '../../../domain/filters/ticket-reporte/tic
 import { ExportarFacturacionXlsxUseCase } from 'src/modules/excel-reports/application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
 import { ExportarFacturacionReporteDto } from 'src/modules/excel-reports/application/dto/facturacion-reporte/facturacion-reporte.dto';
 
+/** Exportan datos personales y de cobro de toda la empresa: el técnico, la tienda y el cobrador no. */
+@Roles(...ROLES_OFICINA)
 @Controller('excel-reports')
 export class ExcelReportsController {
   constructor(

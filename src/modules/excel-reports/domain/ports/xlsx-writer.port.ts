@@ -1,4 +1,16 @@
-export type XlsxCellValue = string | number | boolean | Date | null;
+/** Enlace dentro de una celda: se ve `text` y al pulsar abre `url`. */
+export interface XlsxHyperlink {
+  text: string;
+  url: string;
+}
+
+export type XlsxCellValue =
+  | string
+  | number
+  | boolean
+  | Date
+  | XlsxHyperlink
+  | null;
 
 export type XlsxColumnFormat =
   | 'text'
@@ -7,7 +19,13 @@ export type XlsxColumnFormat =
   | 'currency_gtq'
   | 'percentage'
   | 'date'
-  | 'datetime';
+  | 'datetime'
+  /**
+   * Duración. El valor llega en MINUTOS (número) y Excel la muestra como
+   * horas:minutos (`[h]:mm`, p. ej. 26:05). Sigue siendo un número que se
+   * puede ordenar, promediar y restar.
+   */
+  | 'duration';
 
 export interface XlsxTable {
   title?: string;
@@ -30,6 +48,14 @@ export interface XlsxTable {
    * null = sin formato explícito.
    */
   columnFormats?: Array<XlsxColumnFormat | null>;
+
+  /**
+   * Fila de total al pie, en el mismo orden que headers.
+   * `'sum'` suma la columna con SUBTOTAL (respeta los filtros que aplique
+   * quien abre el archivo); `null` deja la celda vacía.
+   * La primera columna lleva la palabra «Total».
+   */
+  totals?: Array<'sum' | null>;
 }
 
 export interface XlsxSheet {
@@ -70,47 +96,3 @@ export interface XlsxWriterPort {
 }
 
 export const XLSX_WRITER_PORT = Symbol('XLSX_WRITER_PORT');
-
-// export type XlsxCellValue = string | number | boolean | Date | null;
-
-// export interface XlsxTable {
-//   title?: string;
-
-//   headers: string[];
-
-//   rows: XlsxCellValue[][];
-
-//   /**
-//    * Anchos de columnas en el mismo orden
-//    * que headers.
-//    */
-//   widths?: number[];
-// }
-
-// export interface XlsxSheet {
-//   name: string;
-
-//   title?: string;
-
-//   tables: XlsxTable[];
-// }
-
-// export interface XlsxDocument {
-//   filename: string;
-
-//   sheets: XlsxSheet[];
-// }
-
-// export interface GeneratedXlsx {
-//   filename: string;
-
-//   mimeType: string;
-
-//   buffer: Buffer;
-// }
-
-// export interface XlsxWriterPort {
-//   write(document: XlsxDocument): Promise<GeneratedXlsx>;
-// }
-
-// export const XLSX_WRITER_PORT = Symbol('XLSX_WRITER_PORT');

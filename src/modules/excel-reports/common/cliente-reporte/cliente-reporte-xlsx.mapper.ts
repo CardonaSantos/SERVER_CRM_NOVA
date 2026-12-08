@@ -1,10 +1,16 @@
-import { XlsxDocument, XlsxTable } from '../../domain/ports/xlsx-writer.port';
+import {
+  XlsxCellValue,
+  XlsxDocument,
+  XlsxTable,
+} from '../../domain/ports/xlsx-writer.port';
 import { ClienteReporteData } from '../../domain/read-models/cliente-reportes/cliente-reporte-data';
 
 export class ClienteReporteXlsxMapper {
   static toDocument(data: ClienteReporteData): XlsxDocument {
     return {
       filename: this.buildFilename(),
+
+      timezone: 'America/Guatemala',
 
       sheets: [
         {
@@ -734,6 +740,39 @@ export class ClienteReporteXlsxMapper {
         22, 22,
       ],
 
+      columnFormats: [
+        'integer',
+        null,
+        'text',
+
+        'text',
+        null,
+        'text',
+
+        null,
+        null,
+
+        null,
+
+        null,
+        null,
+        null,
+        null,
+        null,
+
+        'date',
+
+        'integer',
+        'integer',
+        'integer',
+
+        null,
+        null,
+
+        'datetime',
+        'datetime',
+      ],
+
       rows: data.clientes.map((cliente) => [
         cliente.id,
 
@@ -761,7 +800,7 @@ export class ClienteReporteXlsxMapper {
 
         cliente.direccion,
 
-        `${cliente.latitud ?? ''},${cliente.longitud ?? ''}`,
+        this.buildMapsLink(cliente.latitud, cliente.longitud),
 
         cliente.fechaInstalacion,
 
@@ -785,6 +824,21 @@ export class ClienteReporteXlsxMapper {
   // =========================================================
   // HELPERS
   // =========================================================
+
+  /** Enlace a Google Maps; vacío si el cliente no tiene coordenadas. */
+  private static buildMapsLink(
+    latitud: number | null,
+    longitud: number | null,
+  ): XlsxCellValue {
+    if (latitud === null || longitud === null) {
+      return null;
+    }
+
+    return {
+      text: `${latitud}, ${longitud}`,
+      url: `https://www.google.com/maps?q=${latitud},${longitud}`,
+    };
+  }
 
   private static formatLabel(value: string): string {
     return value

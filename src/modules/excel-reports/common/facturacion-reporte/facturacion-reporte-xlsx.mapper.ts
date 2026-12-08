@@ -1185,6 +1185,24 @@ export class FacturacionReporteXlsxMapper {
         'datetime',
       ],
 
+      totals: [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        'sum',
+        'sum',
+        'sum',
+        null,
+        null,
+        null,
+        null,
+      ],
+
       rows: data.facturas.map((factura) => {
         const pagos = pagosPorFactura.get(factura.facturaId);
 
@@ -1253,6 +1271,22 @@ export class FacturacionReporteXlsxMapper {
         'integer',
         null,
         'currency_gtq',
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+      ],
+
+      totals: [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        'sum',
         null,
         null,
         null,

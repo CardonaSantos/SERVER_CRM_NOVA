@@ -28,6 +28,8 @@ export class TicketReporteXlsxMapper {
     return {
       filename: this.buildFilename(data),
 
+      timezone: this.TZ,
+
       sheets: [
         {
           name: '01 Dashboard',
@@ -509,12 +511,12 @@ export class TicketReporteXlsxMapper {
         'Resolución técnica',
         'Fecha cierre',
 
-        'Hasta asignación',
-        'Hasta primera atención',
-        'Hasta resolución técnica',
+        'Hasta asignación (h:mm)',
+        'Hasta primera atención (h:mm)',
+        'Hasta resolución técnica (h:mm)',
 
-        'Tiempo técnico registrado',
-        'Tiempo total',
+        'Tiempo técnico registrado (h:mm)',
+        'Tiempo total (h:mm)',
 
         'Ciclos técnicos',
 
@@ -562,6 +564,38 @@ export class TicketReporteXlsxMapper {
         65,
       ],
 
+      columnFormats: [
+        'integer',
+        null,
+        null,
+        null,
+        'integer',
+        null,
+        'integer',
+        null,
+        'integer',
+        null,
+        null,
+        null,
+        null,
+        'datetime',
+        'datetime',
+        'datetime',
+        'datetime',
+        'datetime',
+        'duration',
+        'duration',
+        'duration',
+        'duration',
+        'duration',
+        'integer',
+        'integer',
+        null,
+        null,
+        null,
+        null,
+      ],
+
       rows: data.tickets.map((ticket) => this.buildTicketRow(ticket)),
     };
   }
@@ -594,25 +628,25 @@ export class TicketReporteXlsxMapper {
 
       this.formatNames(ticket.etiquetas.map((etiqueta) => etiqueta.nombre)),
 
-      this.formatDateTime(ticket.fechaApertura),
+      ticket.fechaApertura,
 
-      this.formatDateTimeNullable(ticket.fechaAsignacion),
+      ticket.fechaAsignacion,
 
-      this.formatDateTimeNullable(ticket.fechaInicioAtencion),
+      ticket.fechaInicioAtencion,
 
-      this.formatDateTimeNullable(ticket.fechaResolucionTecnico),
+      ticket.fechaResolucionTecnico,
 
-      this.formatDateTimeNullable(ticket.fechaCierre),
+      ticket.fechaCierre,
 
-      this.formatDuration(ticket.tiempoHastaAsignacionMinutos),
+      ticket.tiempoHastaAsignacionMinutos,
 
-      this.formatDuration(ticket.tiempoHastaPrimeraAtencionMinutos),
+      ticket.tiempoHastaPrimeraAtencionMinutos,
 
-      this.formatDuration(ticket.tiempoHastaResolucionTecnicaMinutos),
+      ticket.tiempoHastaResolucionTecnicaMinutos,
 
-      this.formatDuration(ticket.tiempoTecnicoRegistradoMinutos),
+      ticket.tiempoTecnicoRegistradoMinutos,
 
-      this.formatDuration(ticket.tiempoTotalMinutos),
+      ticket.tiempoTotalMinutos,
 
       ticket.ciclosTecnicos,
 
