@@ -2,6 +2,7 @@
 
 import { TicketReporteEstado } from '../../enums/ticket-report/ticket-report-estado';
 import { TicketReportePrioridad } from '../../enums/ticket-report/ticket-reporte-prioridad.enum';
+import { TicketReporteSlaRow } from './ticket-reporte-sla';
 
 export interface TicketReporteCantidadPorCategoria<T extends string = string> {
   categoria: T;
@@ -24,6 +25,12 @@ export interface TicketReporteClienteResumen {
 }
 
 export interface TicketReporteDashboard {
+  /**
+   * Cumplimiento del objetivo de resolución por prioridad,
+   * de más urgente a menos.
+   */
+  sla: TicketReporteSlaRow[];
+
   // =====================================================
   // VOLUMEN
   // =====================================================

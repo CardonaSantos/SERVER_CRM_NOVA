@@ -15,6 +15,7 @@ import {
 import { TicketReportePrismaMapper } from './ticket-reporte-prisma.mapper';
 import { selectTicketSoporteReport } from './ticket-reporte-selects.query';
 import { TicketReporteEstado } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-report-estado';
+import { TicketReporteModoFecha } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-reporte-modo-fecha.enum';
 import { TicketReportePrioridad } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-reporte-prioridad.enum';
 import { TicketReporteRow } from 'src/modules/excel-reports/domain/read-models/tickets-reporte/ticket-reporte-row';
 
@@ -105,6 +106,48 @@ export class TicketReportePrismaQuery implements TicketReporteQueryPort {
     return tickets.map((ticket) => TicketReportePrismaMapper.toRow(ticket));
   }
 
+  // FECHA SEGÚN EL CRITERIO ELEGIDO
+
+  private buildFechaWhere(
+    params: TicketReporteQueryParams,
+  ): Prisma.TicketSoporteWhereInput {
+    const rango = {
+      gte: params.desdeInclusivo,
+
+      lt: params.hastaExclusivo,
+    };
+
+    switch (params.modoFecha) {
+      case TicketReporteModoFecha.CIERRE:
+        return {
+          OR: [{ fechaCierre: rango }, { fechaResolucionTecnico: rango }],
+        };
+
+      case TicketReporteModoFecha.ACTUALIZACION:
+        return { actualizadoEn: rango };
+
+      case TicketReporteModoFecha.ACTIVIDAD:
+        return {
+          OR: [
+            { fechaApertura: rango },
+            { fechaCierre: rango },
+            { fechaResolucionTecnico: rango },
+            { actualizadoEn: rango },
+            {
+              SeguimientoTicket: {
+                some: { fechaRegistro: rango, eliminadoEn: null },
+              },
+            },
+            { asignaciones: { some: { creadoEn: rango } } },
+          ],
+        };
+
+      case TicketReporteModoFecha.APERTURA:
+      default:
+        return { fechaApertura: rango };
+    }
+  }
+
   // WHERE
 
   private buildWhere(
@@ -114,13 +157,7 @@ export class TicketReportePrismaQuery implements TicketReporteQueryPort {
 
     // 1. UNIVERSO TEMPORAL
 
-    conditions.push({
-      fechaApertura: {
-        gte: params.desdeInclusivo,
-
-        lt: params.hastaExclusivo,
-      },
-    });
+    conditions.push(this.buildFechaWhere(params));
 
     //  ESTADOS
 

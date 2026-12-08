@@ -11,6 +11,7 @@ import {
 } from '../../domain/ports/xlsx-writer.port';
 import { TicketReporteData } from '../../domain/read-models/tickets-reporte/ticket-reporte-data';
 import { TicketReporteRow } from '../../domain/read-models/tickets-reporte/ticket-reporte-row';
+import { TicketReporteSlaRow } from '../../domain/read-models/tickets-reporte/ticket-reporte-sla';
 
 // import { TicketReporteData } from '../domain/read-models/ticket-reportes/ticket-reporte-data';
 
@@ -49,6 +50,8 @@ export class TicketReporteXlsxMapper {
 
             this.buildPrioridadesTable(data),
 
+            this.buildSlaTable(data),
+
             this.buildTopClientesTable(data),
 
             this.buildEtiquetasTable(data),
@@ -58,7 +61,7 @@ export class TicketReporteXlsxMapper {
         {
           name: '02 Periodo',
 
-          title: 'Evolución de tickets por período',
+          title: 'Evolución de tickets por fecha de apertura',
 
           tables: [this.buildPeriodosTable(data)],
         },
@@ -103,7 +106,16 @@ export class TicketReporteXlsxMapper {
           this.formatInclusiveEndDate(data.metadata.hastaExclusivo),
         ],
 
-        ['Criterio temporal', 'Fecha de apertura del ticket'],
+        ['Criterio temporal', this.formatModoFecha(data.metadata.modoFecha)],
+
+        ...(data.metadata.modoFecha === 'APERTURA'
+          ? []
+          : [
+              [
+                'Hoja «02 Periodo»',
+                'Solo cuenta los tickets abiertos dentro del período',
+              ],
+            ]),
 
         [
           'Agrupación solicitada',
@@ -275,6 +287,96 @@ export class TicketReporteXlsxMapper {
 
         this.toExcelPercentage(item.total, data.dashboard.totalTickets),
       ]),
+    };
+  }
+
+  // ==========================================================================
+  // 01 DASHBOARD - SLA POR PRIORIDAD
+  // ==========================================================================
+
+  private static buildSlaTable(data: TicketReporteData): XlsxTable {
+    const filas = data.dashboard.sla;
+
+    const conTiempo = filas.reduce((suma, fila) => suma + fila.conTiempo, 0);
+
+    const cumplen = filas.reduce((suma, fila) => suma + fila.cumplen, 0);
+
+    return {
+      title: 'Cumplimiento del objetivo de resolución (SLA)',
+
+      headers: [
+        'Prioridad',
+        'Objetivo (h)',
+        'Tickets',
+        'Finalizados',
+        'Con tiempo medido',
+        'Promedio (h:mm)',
+        'Mínimo (h:mm)',
+        'Máximo (h:mm)',
+        'Cumplen el objetivo',
+        '% que cumple',
+      ],
+
+      widths: [18, 14, 12, 14, 18, 16, 16, 16, 20, 16],
+
+      columnFormats: [
+        null,
+        'integer',
+        'integer',
+        'integer',
+        'integer',
+        'duration',
+        'duration',
+        'duration',
+        'integer',
+        'percentage',
+      ],
+
+      rows: [
+        ...filas.map((fila: TicketReporteSlaRow) => [
+          this.formatLabel(fila.prioridad),
+
+          fila.objetivoHoras,
+
+          fila.totalTickets,
+
+          fila.finalizados,
+
+          fila.conTiempo,
+
+          fila.promedioMinutos,
+
+          fila.minimoMinutos,
+
+          fila.maximoMinutos,
+
+          fila.cumplen,
+
+          fila.porcentajeCumple,
+        ]),
+
+        [
+          'Global',
+
+          null,
+
+          filas.reduce((suma, fila) => suma + fila.totalTickets, 0),
+
+          filas.reduce((suma, fila) => suma + fila.finalizados, 0),
+
+          conTiempo,
+
+          null,
+
+          null,
+
+          null,
+
+          cumplen,
+
+          conTiempo > 0 ? cumplen / conTiempo : null,
+        ],
+      ],
     };
   }
 
@@ -679,6 +781,22 @@ export class TicketReporteXlsxMapper {
      * 1.00 = 100%
      */
     return value / total;
+  }
+
+  private static formatModoFecha(modo: string): string {
+    switch (modo) {
+      case 'CIERRE':
+        return 'Fecha en que se resolvió o cerró el ticket';
+
+      case 'ACTUALIZACION':
+        return 'Fecha de la última actualización del ticket';
+
+      case 'ACTIVIDAD':
+        return 'Cualquier actividad del ticket (apertura, cierre, cambios, seguimiento o asignación)';
+
+      default:
+        return 'Fecha de apertura del ticket';
+    }
   }
 
   private static formatLabel(value: string): string {

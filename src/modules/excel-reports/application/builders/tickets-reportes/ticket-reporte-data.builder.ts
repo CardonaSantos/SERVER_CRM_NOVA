@@ -8,6 +8,11 @@ import { TicketReporteRow } from 'src/modules/excel-reports/domain/read-models/t
 import { TicketReportePeriodoBucket } from '../../factory/tickets-report/ticket-reporte-periodos.factory';
 import { TicketReportePeriodoRow } from 'src/modules/excel-reports/domain/read-models/tickets-reporte/ticket-reporte-periodo';
 import { TicketReportePrioridad } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-reporte-prioridad.enum';
+import {
+  TICKET_SLA_HORAS,
+  TICKET_SLA_ORDEN,
+  TicketReporteSlaRow,
+} from 'src/modules/excel-reports/domain/read-models/tickets-reporte/ticket-reporte-sla';
 import { TicketReporteTecnicoRow } from 'src/modules/excel-reports/domain/read-models/tickets-reporte/ticket-reporte-tecnico';
 import { type TicketReportePrioridad as TicketReportePrioridadType } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-reporte-prioridad.enum';
 
@@ -64,6 +69,8 @@ export class TicketReporteDataBuilder {
     const tiemposTotales = tickets.map((ticket) => ticket.tiempoTotalMinutos);
 
     return {
+      sla: this.buildSla(tickets),
+
       totalTickets: tickets.length,
 
       totalFinalizados,
@@ -115,6 +122,58 @@ export class TicketReporteDataBuilder {
         muestrasTiempoTotal: this.countMeasured(tiemposTotales),
       },
     };
+  }
+
+  // SLA POR PRIORIDAD
+
+  /**
+   * Mide los tickets finalizados contra el objetivo de su prioridad.
+   * Se usa el tiempo total registrado; un ticket sin ese dato no se mide.
+   */
+  static buildSla(tickets: TicketReporteRow[]): TicketReporteSlaRow[] {
+    return TICKET_SLA_ORDEN.map((prioridad) => {
+      const deLaPrioridad = tickets.filter(
+        (ticket) => ticket.prioridad === prioridad,
+      );
+
+      const finalizados = deLaPrioridad.filter((ticket) =>
+        this.esFinalizado(ticket),
+      );
+
+      const minutos = finalizados
+        .map((ticket) => ticket.tiempoTotalMinutos)
+        .filter(
+          (valor): valor is number => valor !== null && Number.isFinite(valor),
+        );
+
+      const objetivoHoras = TICKET_SLA_HORAS[prioridad];
+
+      const cumplen = minutos.filter(
+        (valor) => valor <= objetivoHoras * 60,
+      ).length;
+
+      return {
+        prioridad,
+
+        objetivoHoras,
+
+        totalTickets: deLaPrioridad.length,
+
+        finalizados: finalizados.length,
+
+        conTiempo: minutos.length,
+
+        promedioMinutos: this.promedio(minutos),
+
+        minimoMinutos: minutos.length > 0 ? Math.min(...minutos) : null,
+
+        maximoMinutos: minutos.length > 0 ? Math.max(...minutos) : null,
+
+        cumplen,
+
+        porcentajeCumple: minutos.length > 0 ? cumplen / minutos.length : null,
+      };
+    });
   }
 
   // PERÍODO

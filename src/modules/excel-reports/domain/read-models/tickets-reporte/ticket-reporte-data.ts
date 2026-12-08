@@ -13,6 +13,7 @@ import {
   TicketReporteAgrupacionEfectiva,
 } from '../../enums/ticket-report/ticket-reporte-agrupacion.enum';
 import { TicketReportePrioridad } from '../../enums/ticket-report/ticket-reporte-prioridad.enum';
+import { TicketReporteModoFecha } from '../../enums/ticket-report/ticket-reporte-modo-fecha.enum';
 import { TicketReporteDashboard } from './ticket-reporte-dashboard';
 import { TicketReportePeriodoRow } from './ticket-reporte-periodo';
 import { TicketReporteRow } from './ticket-reporte-row';
@@ -33,6 +34,8 @@ export interface TicketReporteMetadata {
   /**
    * Lo solicitado originalmente.
    */
+  modoFecha: TicketReporteModoFecha;
+
   agrupacionSolicitada: TicketReporteAgrupacion;
 
   /**

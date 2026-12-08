@@ -1,5 +1,6 @@
 import { TicketReporteEstado } from '../../enums/ticket-report/ticket-report-estado';
 import { TicketReporteAgrupacion } from '../../enums/ticket-report/ticket-reporte-agrupacion.enum';
+import { TicketReporteModoFecha } from '../../enums/ticket-report/ticket-reporte-modo-fecha.enum';
 import { TicketReportePrioridad } from '../../enums/ticket-report/ticket-reporte-prioridad.enum';
 
 export interface TicketReporteFilters {
@@ -31,6 +32,12 @@ export interface TicketReporteFilters {
    * consultar la infraestructura.
    */
   agrupacion?: TicketReporteAgrupacion;
+
+  /**
+   * Qué día decide si un ticket entra al período.
+   * Sin valor: APERTURA.
+   */
+  modoFecha?: TicketReporteModoFecha;
 
   // =====================================================
   // TICKET

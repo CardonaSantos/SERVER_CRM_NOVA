@@ -1,4 +1,5 @@
 import { TicketReporteEstado } from '../../enums/ticket-report/ticket-report-estado';
+import { TicketReporteModoFecha } from '../../enums/ticket-report/ticket-reporte-modo-fecha.enum';
 import { TicketReportePrioridad } from '../../enums/ticket-report/ticket-reporte-prioridad.enum';
 import { TicketReporteRow } from '../../read-models/tickets-reporte/ticket-reporte-row';
 
@@ -12,6 +13,9 @@ import { TicketReporteRow } from '../../read-models/tickets-reporte/ticket-repor
  *
  */
 export interface TicketReporteQueryParams {
+  /** Qué día decide si el ticket entra al rango. */
+  modoFecha: TicketReporteModoFecha;
+
   /**
    * Inicio inclusivo del período.
    *

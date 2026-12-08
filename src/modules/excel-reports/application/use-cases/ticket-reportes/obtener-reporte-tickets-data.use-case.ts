@@ -3,6 +3,7 @@ import {
   Injectable,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { TicketReporteModoFecha } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-reporte-modo-fecha.enum';
 import { TicketReporteFilters } from 'src/modules/excel-reports/domain/filters/ticket-reporte/tickets-query-filters';
 import {
   TICKET_REPORTE_QUERY_PORT,
@@ -40,7 +41,11 @@ export class ObtenerReporteTicketsDataUseCase {
 
     const clienteId = filters.clienteId ?? null;
 
+    const modoFecha = filters.modoFecha ?? TicketReporteModoFecha.APERTURA;
+
     const queryParams: TicketReporteQueryParams = {
+      modoFecha,
+
       desdeInclusivo: rango.desdeInclusivo,
 
       hastaExclusivo: rango.hastaExclusivo,
@@ -85,6 +90,8 @@ export class ObtenerReporteTicketsDataUseCase {
         desdeInclusivo: rango.desdeInclusivo,
 
         hastaExclusivo: rango.hastaExclusivo,
+
+        modoFecha,
 
         agrupacionSolicitada: rango.agrupacionSolicitada,
 

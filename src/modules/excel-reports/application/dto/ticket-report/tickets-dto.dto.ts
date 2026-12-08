@@ -13,6 +13,10 @@ import {
   type TicketReporteAgrupacion as TicketReporteAgrupacionType,
 } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-reporte-agrupacion.enum';
 import {
+  TicketReporteModoFecha,
+  type TicketReporteModoFecha as TicketReporteModoFechaType,
+} from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-reporte-modo-fecha.enum';
+import {
   TicketReporteEstado,
   type TicketReporteEstado as TicketReporteEstadoType,
 } from 'src/modules/excel-reports/domain/enums/ticket-report/ticket-report-estado';
@@ -127,6 +131,15 @@ export class ExportarTicketsReporteDto {
     message: 'agrupacion debe ser AUTO, DIA, SEMANA o MES',
   })
   agrupacion?: TicketReporteAgrupacionType;
+
+  /**
+   * Qué día decide si un ticket entra al período. Sin valor: APERTURA.
+   */
+  @IsOptional()
+  @IsEnum(TicketReporteModoFecha, {
+    message: 'modoFecha debe ser APERTURA, CIERRE, ACTUALIZACION o ACTIVIDAD',
+  })
+  modoFecha?: TicketReporteModoFechaType;
 
   // ===================================================
   // TICKET

@@ -167,6 +167,8 @@ export class ExcelReportsController {
 
       agrupacion: dto.agrupacion,
 
+      modoFecha: dto.modoFecha,
+
       estados: dto.estados,
 
       prioridades: dto.prioridades,
