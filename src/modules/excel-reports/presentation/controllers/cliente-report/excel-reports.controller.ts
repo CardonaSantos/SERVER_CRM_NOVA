@@ -25,6 +25,11 @@ import { ExportarCobranzaXlsxUseCase } from '../../../application/use-cases/cobr
 import { resolverRangoCobranza } from '../../../application/factory/cobranza-report/cobranza-reporte-rango.factory';
 import { CobranzaReporteFilters } from '../../../domain/filters/cobranza-reporte/cobranza-reporte-filters';
 
+import { ExportarMorosidadReporteDto } from '../../../application/dto/morosidad-reporte/morosidad-reporte.dto';
+import { ExportarMorosidadXlsxUseCase } from '../../../application/use-cases/morosidad-reporte/exportar-morosidad-xlsx.use-case';
+import { fechaCorteDeHoy } from '../../../application/use-cases/morosidad-reporte/obtener-reporte-morosidad-data.use-case';
+import { MorosidadReporteFilters } from '../../../domain/filters/morosidad-reporte/morosidad-reporte-filters';
+
 /** Exportan datos personales y de cobro de toda la empresa: el técnico, la tienda y el cobrador no. */
 @Roles(...ROLES_OFICINA)
 @Controller('excel-reports')
@@ -37,6 +42,8 @@ export class ExcelReportsController {
     private readonly exportarFacturacionXlsx: ExportarFacturacionXlsxUseCase,
 
     private readonly exportarCobranzaXlsx: ExportarCobranzaXlsxUseCase,
+
+    private readonly exportarMorosidadXlsx: ExportarMorosidadXlsxUseCase,
   ) {}
 
   // =====================================================
@@ -111,6 +118,36 @@ export class ExcelReportsController {
     const filters = this.toCobranzaFilters(dto);
 
     const file = await this.exportarCobranzaXlsx.execute(filters);
+
+    return new StreamableFile(file.buffer, {
+      type: file.mimeType,
+
+      disposition: `attachment; filename="${file.filename}"`,
+    });
+  }
+
+  // =====================================================
+  // MOROSIDAD Y CORTE
+  // =====================================================
+
+  @Get('morosidad')
+  async exportarMorosidad(
+    @Query()
+    dto: ExportarMorosidadReporteDto,
+  ): Promise<StreamableFile> {
+    const filters: MorosidadReporteFilters = {
+      fechaCorte: fechaCorteDeHoy(),
+
+      zonaIds: dto.zonaIds ?? [],
+
+      sectorIds: dto.sectorIds ?? [],
+
+      estadosCobranza: dto.estadosCobranza ?? [],
+
+      diasAtrasoMinimo: dto.diasAtrasoMinimo ?? 0,
+    };
+
+    const file = await this.exportarMorosidadXlsx.execute(filters);
 
     return new StreamableFile(file.buffer, {
       type: file.mimeType,

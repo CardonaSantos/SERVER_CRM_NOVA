@@ -29,6 +29,11 @@ import { FacturacionReportePrismaQuery } from './infra/prisma/facturacion-report
 import { ObtenerReporteCobranzaDataUseCase } from './application/use-cases/cobranza-reporte/obtener-reporte-cobranza-data.use-case';
 import { ExportarCobranzaXlsxUseCase } from './application/use-cases/cobranza-reporte/exportar-cobranza-xlsx.use-case';
 
+import { MOROSIDAD_REPORTE_QUERY_PORT } from './domain/ports/morosidad-reportes/morosidad-reporte-query.port';
+import { MorosidadReportePrismaQuery } from './infra/prisma/morosidad-report/morosidad-reporte-prisma.query';
+import { ObtenerReporteMorosidadDataUseCase } from './application/use-cases/morosidad-reporte/obtener-reporte-morosidad-data.use-case';
+import { ExportarMorosidadXlsxUseCase } from './application/use-cases/morosidad-reporte/exportar-morosidad-xlsx.use-case';
+
 import { ExcelJsXlsxWriterAdapter } from './infra/xlsx/exceljs-xlsx-writer.adapter';
 import { ObtenerReporteFacturacionDataUseCase } from './application/use-cases/facturacion-reporte/obtener-reporte-facturacion-data.use-case';
 import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
@@ -80,6 +85,18 @@ import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturac
     ObtenerReporteCobranzaDataUseCase,
 
     ExportarCobranzaXlsxUseCase,
+
+    // MOROSIDAD Y CORTE
+
+    ObtenerReporteMorosidadDataUseCase,
+
+    ExportarMorosidadXlsxUseCase,
+
+    {
+      provide: MOROSIDAD_REPORTE_QUERY_PORT,
+
+      useClass: MorosidadReportePrismaQuery,
+    },
 
     // XLSX
 
