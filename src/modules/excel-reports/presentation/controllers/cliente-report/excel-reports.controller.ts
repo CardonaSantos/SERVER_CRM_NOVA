@@ -38,6 +38,9 @@ import { ExportarMatrizPagosReporteDto } from '../../../application/dto/matriz-p
 import { resolverPeriodosMatriz } from '../../../application/factory/matriz-pagos-report/matriz-pagos-periodos.factory';
 import { ExportarMatrizPagosXlsxUseCase } from '../../../application/use-cases/matriz-pagos-reporte/exportar-matriz-pagos-xlsx.use-case';
 
+import { ExportarPppoeReporteDto } from '../../../application/dto/pppoe-reporte/pppoe-reporte.dto';
+import { ExportarPppoeXlsxUseCase } from '../../../application/use-cases/pppoe-reporte/exportar-pppoe-xlsx.use-case';
+
 /** Exportan datos personales y de cobro de toda la empresa: el técnico, la tienda y el cobrador no. */
 @Roles(...ROLES_OFICINA)
 @Controller('excel-reports')
@@ -56,6 +59,8 @@ export class ExcelReportsController {
     private readonly exportarIngresosPlanXlsx: ExportarIngresosPlanXlsxUseCase,
 
     private readonly exportarMatrizPagosXlsx: ExportarMatrizPagosXlsxUseCase,
+
+    private readonly exportarPppoeXlsx: ExportarPppoeXlsxUseCase,
   ) {}
 
   // =====================================================
@@ -213,6 +218,32 @@ export class ExcelReportsController {
       clienteIds: dto.clienteIds ?? [],
 
       soloConDeuda: dto.soloConDeuda ?? false,
+    });
+
+    return new StreamableFile(file.buffer, {
+      type: file.mimeType,
+
+      disposition: `attachment; filename="${file.filename}"`,
+    });
+  }
+
+  // =====================================================
+  // CLIENTES Y ACCESO PPPOE
+  // =====================================================
+
+  @Get('clientes-pppoe')
+  async exportarClientesPppoe(
+    @Query()
+    dto: ExportarPppoeReporteDto,
+  ): Promise<StreamableFile> {
+    const file = await this.exportarPppoeXlsx.execute({
+      ahora: new Date(),
+
+      zonaIds: dto.zonaIds ?? [],
+
+      sectorIds: dto.sectorIds ?? [],
+
+      estadosCliente: dto.estadosCliente ?? [],
     });
 
     return new StreamableFile(file.buffer, {

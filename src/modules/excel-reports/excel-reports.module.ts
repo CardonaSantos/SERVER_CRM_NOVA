@@ -44,6 +44,11 @@ import { MatrizPagosReportePrismaQuery } from './infra/prisma/matriz-pagos-repor
 import { ObtenerReporteMatrizPagosDataUseCase } from './application/use-cases/matriz-pagos-reporte/obtener-reporte-matriz-pagos-data.use-case';
 import { ExportarMatrizPagosXlsxUseCase } from './application/use-cases/matriz-pagos-reporte/exportar-matriz-pagos-xlsx.use-case';
 
+import { PPPOE_REPORTE_QUERY_PORT } from './domain/ports/pppoe-reportes/pppoe-reporte-query.port';
+import { PppoeReportePrismaQuery } from './infra/prisma/pppoe-report/pppoe-reporte-prisma.query';
+import { ObtenerReportePppoeDataUseCase } from './application/use-cases/pppoe-reporte/obtener-reporte-pppoe-data.use-case';
+import { ExportarPppoeXlsxUseCase } from './application/use-cases/pppoe-reporte/exportar-pppoe-xlsx.use-case';
+
 import { ExcelJsXlsxWriterAdapter } from './infra/xlsx/exceljs-xlsx-writer.adapter';
 import { ObtenerReporteFacturacionDataUseCase } from './application/use-cases/facturacion-reporte/obtener-reporte-facturacion-data.use-case';
 import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
@@ -130,6 +135,18 @@ import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturac
       provide: MATRIZ_PAGOS_REPORTE_QUERY_PORT,
 
       useClass: MatrizPagosReportePrismaQuery,
+    },
+
+    // CLIENTES Y ACCESO PPPOE
+
+    ObtenerReportePppoeDataUseCase,
+
+    ExportarPppoeXlsxUseCase,
+
+    {
+      provide: PPPOE_REPORTE_QUERY_PORT,
+
+      useClass: PppoeReportePrismaQuery,
     },
 
     // XLSX
