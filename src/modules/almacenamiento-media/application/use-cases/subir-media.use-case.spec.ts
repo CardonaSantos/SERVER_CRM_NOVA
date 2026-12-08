@@ -82,6 +82,72 @@ describe('almacenamiento-media: casos de uso', () => {
     });
   });
 
+  it('subirMedia: fotos del cliente sin prefijo van a {raíz}/clientes/imagenes, como en producción', async () => {
+    const { storage, subirMedia } = preparar();
+    const base = {
+      empresaId: 1,
+      clienteId: 4575,
+      publico: true,
+      tipo: TipoMedia.IMAGEN,
+      buffer: JPEG,
+      fileName: 'a.jpg',
+      mime: 'image/jpeg',
+    };
+
+    await subirMedia.execute({
+      ...base,
+      categoria: CategoriaMedia.CLIENTE_GENERAL,
+    });
+    await subirMedia.execute({
+      ...base,
+      categoria: CategoriaMedia.CLIENTE_CONTRATO,
+    });
+    await subirMedia.execute({
+      ...base,
+      categoria: CategoriaMedia.CLIENTE_GENERAL,
+      basePrefix: 'crm/otro',
+    });
+    await subirMedia.execute({ ...base, categoria: CategoriaMedia.OTRO });
+
+    const keys = storage.subidos.map((s) => s.key);
+    expect(
+      keys[0].startsWith(
+        'crm/clientes/imagenes/empresas/1/clientes/4575/imagenes/2026/11/24/',
+      ),
+    ).toBe(true);
+    expect(keys[1].startsWith('crm/clientes/imagenes/empresas/1/')).toBe(true);
+    expect(keys[2].startsWith('crm/otro/empresas/1/')).toBe(true);
+    expect(keys[3].startsWith('crm/empresas/1/')).toBe(true);
+  });
+
+  it('subirMedia: la raíz sale de MEDIA_BASE_PREFIX y separa instancias', async () => {
+    const storage = new FileStorageFake();
+    const subir = new SubirMediaUseCase(
+      storage,
+      new MediaRepositoryFake(),
+      { ...config, basePrefixPorDefecto: 'cliente-x' },
+      new RelojFijo('2026-11-24T18:00:00Z'),
+      new MediaKeyService(),
+    );
+
+    await subir.execute({
+      empresaId: 1,
+      clienteId: 9,
+      publico: true,
+      tipo: TipoMedia.IMAGEN,
+      categoria: CategoriaMedia.CLIENTE_GENERAL,
+      buffer: JPEG,
+      fileName: 'a.jpg',
+      mime: 'image/jpeg',
+    });
+
+    expect(
+      storage.subidos[0].key.startsWith(
+        'cliente-x/clientes/imagenes/empresas/1/clientes/9/',
+      ),
+    ).toBe(true);
+  });
+
   it('subirMedia rechaza archivos vacíos sin tocar el almacenamiento', async () => {
     const { storage, subirMedia } = preparar();
 

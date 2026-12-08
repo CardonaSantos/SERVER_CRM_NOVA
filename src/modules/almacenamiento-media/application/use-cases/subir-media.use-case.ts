@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 
 import { RELOJ, RelojPort } from 'src/common/reloj/reloj.port';
 
-import { EstadoMedia } from '../../domain/enums/media.enum';
+import { CategoriaMedia, EstadoMedia } from '../../domain/enums/media.enum';
 import {
   ArchivoVacioError,
   EmpresaRequeridaError,
@@ -57,7 +57,7 @@ export class SubirMediaUseCase {
       albumId: input.albumId,
       tipo: detectado.tipo,
       extension,
-      basePrefix: input.basePrefix ?? this.config.basePrefixPorDefecto,
+      basePrefix: input.basePrefix ?? this.prefijoPorDefecto(input),
       subfolder: input.subfolder,
       fecha: ahora,
     });
@@ -100,5 +100,21 @@ export class SubirMediaUseCase {
       key: guardado.key,
       tipo: guardado.tipo,
     };
+  }
+
+  /**
+   * Sin prefijo explícito, las fotos y documentos del cliente van a
+   * `{raíz}/clientes/imagenes` (la convención que ya usa producción; el
+   * React la mandaba en cada subida). El resto, a la raíz. La raíz es
+   * MEDIA_BASE_PREFIX o `crm`.
+   */
+  private prefijoPorDefecto(input: SubirMediaInput): string {
+    const raiz = this.config.basePrefixPorDefecto;
+    const esDeCliente =
+      input.clienteId !== undefined &&
+      (input.categoria === CategoriaMedia.CLIENTE_GENERAL ||
+        input.categoria === CategoriaMedia.CLIENTE_CONTRATO);
+
+    return esDeCliente ? `${raiz}/clientes/imagenes` : raiz;
   }
 }
