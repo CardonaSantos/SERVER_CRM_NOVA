@@ -9,6 +9,7 @@ import {
   XlsxHyperlink,
   XlsxSheet,
   XlsxTable,
+  XlsxTone,
   XlsxWriterPort,
 } from '../../domain/ports/xlsx-writer.port';
 
@@ -18,6 +19,13 @@ const TOTAL_FILL = 'FFE8EEF5';
 const BORDER_COLOR = 'FFD0D7DE';
 const LINK_COLOR = 'FF0563C1';
 const MINUTES_PER_DAY = 1440;
+
+const TONES: Record<XlsxTone, { fill: string; font: string }> = {
+  success: { fill: 'FFE6F4EA', font: 'FF1E6B3A' },
+  danger: { fill: 'FFFDE7E9', font: 'FFB3261E' },
+  warning: { fill: 'FFFFF4D6', font: 'FF8A5A00' },
+  muted: { fill: 'FFF3F4F6', font: 'FF8A9099' },
+};
 
 const THIN_BORDER: Partial<ExcelJS.Borders> = {
   top: { style: 'thin', color: { argb: BORDER_COLOR } },
@@ -173,7 +181,7 @@ export class ExcelJsXlsxWriterAdapter implements XlsxWriterPort {
 
     // DATOS
 
-    for (const row of table.rows) {
+    for (const [rowIndex, row] of table.rows.entries()) {
       const worksheetRow = worksheet.getRow(currentRow);
 
       row.forEach((value, index) => {
@@ -187,6 +195,22 @@ export class ExcelJsXlsxWriterAdapter implements XlsxWriterPort {
 
         if (format) {
           cell.numFmt = this.resolveNumberFormat(format);
+        }
+
+        const tone = table.tones?.[rowIndex]?.[index];
+
+        if (tone) {
+          const palette = TONES[tone];
+
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: palette.fill },
+          };
+
+          cell.font = { color: { argb: palette.font }, bold: tone !== 'muted' };
+
+          cell.alignment = { horizontal: 'center', vertical: 'middle' };
         }
       });
 

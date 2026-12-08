@@ -39,6 +39,11 @@ import { IngresosPlanReportePrismaQuery } from './infra/prisma/ingresos-plan-rep
 import { ObtenerReporteIngresosPlanDataUseCase } from './application/use-cases/ingresos-plan-reporte/obtener-reporte-ingresos-plan-data.use-case';
 import { ExportarIngresosPlanXlsxUseCase } from './application/use-cases/ingresos-plan-reporte/exportar-ingresos-plan-xlsx.use-case';
 
+import { MATRIZ_PAGOS_REPORTE_QUERY_PORT } from './domain/ports/matriz-pagos-reportes/matriz-pagos-reporte-query.port';
+import { MatrizPagosReportePrismaQuery } from './infra/prisma/matriz-pagos-report/matriz-pagos-reporte-prisma.query';
+import { ObtenerReporteMatrizPagosDataUseCase } from './application/use-cases/matriz-pagos-reporte/obtener-reporte-matriz-pagos-data.use-case';
+import { ExportarMatrizPagosXlsxUseCase } from './application/use-cases/matriz-pagos-reporte/exportar-matriz-pagos-xlsx.use-case';
+
 import { ExcelJsXlsxWriterAdapter } from './infra/xlsx/exceljs-xlsx-writer.adapter';
 import { ObtenerReporteFacturacionDataUseCase } from './application/use-cases/facturacion-reporte/obtener-reporte-facturacion-data.use-case';
 import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
@@ -113,6 +118,18 @@ import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturac
       provide: INGRESOS_PLAN_REPORTE_QUERY_PORT,
 
       useClass: IngresosPlanReportePrismaQuery,
+    },
+
+    // MATRIZ DE PAGOS
+
+    ObtenerReporteMatrizPagosDataUseCase,
+
+    ExportarMatrizPagosXlsxUseCase,
+
+    {
+      provide: MATRIZ_PAGOS_REPORTE_QUERY_PORT,
+
+      useClass: MatrizPagosReportePrismaQuery,
     },
 
     // XLSX

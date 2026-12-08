@@ -27,6 +27,12 @@ export type XlsxColumnFormat =
    */
   | 'duration';
 
+/**
+ * Color de una celda según su significado. El escritor decide la paleta:
+ * success = bien, danger = problema, warning = atención, muted = sin dato.
+ */
+export type XlsxTone = 'success' | 'danger' | 'warning' | 'muted';
+
 export interface XlsxTable {
   title?: string;
 
@@ -56,6 +62,12 @@ export interface XlsxTable {
    * La primera columna lleva la palabra «Total».
    */
   totals?: Array<'sum' | null>;
+
+  /**
+   * Color por celda, con la misma forma que `rows` (una fila por fila, una
+   * entrada por columna). `null` o ausente deja la celda sin color.
+   */
+  tones?: Array<Array<XlsxTone | null>>;
 }
 
 export interface XlsxSheet {

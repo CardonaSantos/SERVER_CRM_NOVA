@@ -34,6 +34,10 @@ import { ExportarIngresosPlanReporteDto } from '../../../application/dto/ingreso
 import { resolverPeriodosIngresos } from '../../../application/factory/ingresos-plan-report/ingresos-plan-periodos.factory';
 import { ExportarIngresosPlanXlsxUseCase } from '../../../application/use-cases/ingresos-plan-reporte/exportar-ingresos-plan-xlsx.use-case';
 
+import { ExportarMatrizPagosReporteDto } from '../../../application/dto/matriz-pagos-reporte/matriz-pagos-reporte.dto';
+import { resolverPeriodosMatriz } from '../../../application/factory/matriz-pagos-report/matriz-pagos-periodos.factory';
+import { ExportarMatrizPagosXlsxUseCase } from '../../../application/use-cases/matriz-pagos-reporte/exportar-matriz-pagos-xlsx.use-case';
+
 /** Exportan datos personales y de cobro de toda la empresa: el técnico, la tienda y el cobrador no. */
 @Roles(...ROLES_OFICINA)
 @Controller('excel-reports')
@@ -50,6 +54,8 @@ export class ExcelReportsController {
     private readonly exportarMorosidadXlsx: ExportarMorosidadXlsxUseCase,
 
     private readonly exportarIngresosPlanXlsx: ExportarIngresosPlanXlsxUseCase,
+
+    private readonly exportarMatrizPagosXlsx: ExportarMatrizPagosXlsxUseCase,
   ) {}
 
   // =====================================================
@@ -177,6 +183,36 @@ export class ExcelReportsController {
       planIds: dto.planIds ?? [],
 
       zonaIds: dto.zonaIds ?? [],
+    });
+
+    return new StreamableFile(file.buffer, {
+      type: file.mimeType,
+
+      disposition: `attachment; filename="${file.filename}"`,
+    });
+  }
+
+  // =====================================================
+  // MATRIZ DE PAGOS
+  // =====================================================
+
+  @Get('matriz-pagos')
+  async exportarMatrizPagos(
+    @Query()
+    dto: ExportarMatrizPagosReporteDto,
+  ): Promise<StreamableFile> {
+    const file = await this.exportarMatrizPagosXlsx.execute({
+      periodos: resolverPeriodosMatriz(dto.periodoDesde, dto.periodoHasta),
+
+      fechaCorte: fechaCorteDeHoy(),
+
+      zonaIds: dto.zonaIds ?? [],
+
+      sectorIds: dto.sectorIds ?? [],
+
+      clienteIds: dto.clienteIds ?? [],
+
+      soloConDeuda: dto.soloConDeuda ?? false,
     });
 
     return new StreamableFile(file.buffer, {
