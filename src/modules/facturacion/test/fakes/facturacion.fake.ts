@@ -148,6 +148,18 @@ export class BaseFacturacionFake {
             f.estado === EstadoFactura.PAGADA,
         ),
       ),
+    periodoAnteriorConDeuda: (clienteId, periodo) =>
+      Promise.resolve(
+        [...this.facturas.values()]
+          .filter(
+            (f) =>
+              f.clienteId === clienteId &&
+              f.periodo < periodo &&
+              ESTADOS_CON_DEUDA.includes(f.estado),
+          )
+          .map((f) => f.periodo)
+          .sort()[0] ?? null,
+      ),
     contarPendientes: (clienteId) =>
       Promise.resolve(
         [...this.facturas.values()].filter(

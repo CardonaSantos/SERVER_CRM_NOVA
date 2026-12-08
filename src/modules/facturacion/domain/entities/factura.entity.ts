@@ -142,6 +142,11 @@ export class FacturaEntity {
     return this.props.empresaId;
   }
 
+  /** `YYYYMM`. */
+  get periodo(): string {
+    return this.props.periodo;
+  }
+
   get estado(): EstadoFactura {
     return this.props.estado;
   }

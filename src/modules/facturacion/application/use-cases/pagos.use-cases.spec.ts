@@ -4,6 +4,7 @@ import { EstadoFactura } from '../../domain/enums/estado-factura.enum';
 import { MetodoPago } from '../../domain/enums/metodo-pago.enum';
 import { OrigenPago } from '../../domain/enums/origen-pago.enum';
 import {
+  FacturaAnteriorPendienteError,
   FacturaDeOtroClienteError,
   FacturaNoEncontradaError,
   FacturaSinDeudaError,
@@ -147,6 +148,68 @@ describe('pagos', () => {
       expect(base.pagos.size).toBe(1);
     });
 
+    describe('orden de los meses', () => {
+      const sembrar = (periodo: string, estado = EstadoFactura.PENDIENTE) =>
+        base.sembrarFactura({ periodo, estado });
+
+      it('no deja pagar un mes si el anterior sigue pendiente', async () => {
+        sembrar('202608', EstadoFactura.PAGADA);
+        sembrar('202609');
+        const octubre = sembrar('202610');
+
+        const falla = enOficina().execute(pago(octubre));
+
+        await expect(falla).rejects.toThrow(FacturaAnteriorPendienteError);
+        await expect(falla).rejects.toThrow(/octubre 2026.*septiembre 2026/);
+        expect(base.pagos.size).toBe(0);
+      });
+
+      it('nombra la factura más antigua que falta y también aplica en ruta', async () => {
+        sembrar('202608');
+        sembrar('202609');
+        const octubre = sembrar('202610');
+
+        await expect(
+          enRuta().execute({ ...pago(octubre), rutaId: 3 }),
+        ).rejects.toThrow(/agosto 2026/);
+      });
+
+      it('una factura parcial también bloquea los meses siguientes', async () => {
+        sembrar('202609', EstadoFactura.PARCIAL);
+        const octubre = sembrar('202610');
+
+        await expect(enOficina().execute(pago(octubre))).rejects.toThrow(
+          FacturaAnteriorPendienteError,
+        );
+      });
+
+      it('las anuladas y las pagadas no bloquean, y se puede pagar la más antigua', async () => {
+        sembrar('202608', EstadoFactura.ANULADA);
+        sembrar('202609', EstadoFactura.PAGADA);
+        const octubre = sembrar('202610');
+
+        await expect(enOficina().execute(pago(octubre))).resolves.toMatchObject(
+          { estadoFactura: EstadoFactura.PAGADA },
+        );
+      });
+
+      it('un mes posterior pendiente no impide pagar el más antiguo', async () => {
+        const septiembre = sembrar('202609');
+        sembrar('202610');
+
+        await expect(
+          enOficina().execute(pago(septiembre)),
+        ).resolves.toBeDefined();
+      });
+
+      it('las facturas de otro cliente no cuentan', async () => {
+        base.sembrarFactura({ periodo: '202609', clienteId: 99 });
+        const octubre = sembrar('202610');
+
+        await expect(enOficina().execute(pago(octubre))).resolves.toBeDefined();
+      });
+    });
+
     it('rechaza una factura inexistente o de otro cliente', async () => {
       const id = base.sembrarFactura({ clienteId: 8 });
 
@@ -160,7 +223,10 @@ describe('pagos', () => {
     });
 
     it('no repite un número de transferencia escrito distinto', async () => {
-      const otra = base.sembrarFactura({ periodo: '202610' });
+      const otra = base.sembrarFactura({
+        periodo: '202610',
+        estado: EstadoFactura.PAGADA,
+      });
       base.sembrarPago({
         facturaId: otra,
         metodoPago: MetodoPago.DEPOSITO,

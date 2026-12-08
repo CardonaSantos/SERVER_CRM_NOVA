@@ -34,6 +34,15 @@ export interface FacturaRepositoryPort {
   /** true si el cliente tiene pagada una factura de un periodo posterior. */
   tienePagadaPosterior(clienteId: number, periodo: string): Promise<boolean>;
 
+  /**
+   * El periodo más antiguo de una factura que el cliente todavía debe y que es
+   * anterior a `periodo` (las anuladas no cuentan); `null` si no hay ninguna.
+   */
+  periodoAnteriorConDeuda(
+    clienteId: number,
+    periodo: string,
+  ): Promise<string | null>;
+
   /** Facturas del cliente que todavía se deben. */
   contarPendientes(clienteId: number): Promise<number>;
 }

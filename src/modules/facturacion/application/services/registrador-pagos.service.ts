@@ -12,6 +12,7 @@ import {
 import { PagoEntity } from '../../domain/entities/pago.entity';
 import { EstadoFactura } from '../../domain/enums/estado-factura.enum';
 import {
+  FacturaAnteriorPendienteError,
   FacturaDeOtroClienteError,
   FacturaNoEncontradaError,
   FacturacionRutaNoEncontradaError,
@@ -81,6 +82,15 @@ export class RegistradorPagosService {
       const ahora = this.reloj.ahora();
       const pago = PagoEntity.registrar(input, ahora);
       factura.registrarPago(pago.montoPagado, pago.fechaPago, ahora);
+
+      // Se paga en orden: ninguna factura anterior puede seguir debiéndose.
+      const anterior = await this.facturas.periodoAnteriorConDeuda(
+        factura.clienteId,
+        factura.periodo,
+      );
+      if (anterior) {
+        throw new FacturaAnteriorPendienteError(anterior, factura.periodo);
+      }
 
       if (
         pago.numeroBoleta &&

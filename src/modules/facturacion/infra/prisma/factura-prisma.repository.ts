@@ -134,6 +134,25 @@ export class FacturaPrismaRepository implements FacturaRepositoryPort {
     return record !== null;
   }
 
+  async periodoAnteriorConDeuda(
+    clienteId: number,
+    periodo: string,
+  ): Promise<string | null> {
+    const record = await this.db.facturaInternet.findFirst({
+      where: {
+        clienteId,
+        periodo: { lt: periodo },
+        estadoFacturaInternet: {
+          in: ESTADOS_CON_DEUDA.map((e) => FacturaPrismaMapper.estado(e)),
+        },
+      },
+      select: { periodo: true },
+      orderBy: { periodo: 'asc' },
+    });
+
+    return record?.periodo ?? null;
+  }
+
   contarPendientes(clienteId: number): Promise<number> {
     return this.db.facturaInternet.count({
       where: {

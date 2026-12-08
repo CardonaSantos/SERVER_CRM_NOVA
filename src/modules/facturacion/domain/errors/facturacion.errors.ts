@@ -58,6 +58,36 @@ export class FacturaMontoMenorQuePagadoError extends DomainError {
   }
 }
 
+const MESES = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+/** `202608` → `agosto 2026`. */
+const nombrePeriodo = (periodo: string): string =>
+  `${MESES[Number(periodo.slice(4, 6)) - 1] ?? periodo.slice(4, 6)} ${periodo.slice(0, 4)}`;
+
+/** Se paga en orden: antes de una factura debe estar pagada (o anulada) la de los meses anteriores. */
+export class FacturaAnteriorPendienteError extends DomainError {
+  readonly codigo = 'FACTURA_ANTERIOR_PENDIENTE';
+  readonly tipo = 'CONFLICTO';
+  constructor(periodoPendiente: string, periodoAPagar: string) {
+    super(
+      `Antes de pagar la factura de ${nombrePeriodo(periodoAPagar)} debe pagarse la de ${nombrePeriodo(periodoPendiente)}, que sigue pendiente.`,
+    );
+  }
+}
+
 export class FacturaDuplicadaError extends DomainError {
   readonly codigo = 'FACTURA_DUPLICADA';
   readonly tipo = 'CONFLICTO';
