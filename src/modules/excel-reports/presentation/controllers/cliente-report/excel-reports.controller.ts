@@ -41,6 +41,10 @@ import { ExportarMatrizPagosXlsxUseCase } from '../../../application/use-cases/m
 import { ExportarPppoeReporteDto } from '../../../application/dto/pppoe-reporte/pppoe-reporte.dto';
 import { ExportarPppoeXlsxUseCase } from '../../../application/use-cases/pppoe-reporte/exportar-pppoe-xlsx.use-case';
 
+import { ExportarProductividadReporteDto } from '../../../application/dto/productividad-reporte/productividad-reporte.dto';
+import { resolverRangoDias } from '../../../application/factory/productividad-report/rango-dias.factory';
+import { ExportarProductividadXlsxUseCase } from '../../../application/use-cases/productividad-reporte/exportar-productividad-xlsx.use-case';
+
 /** Exportan datos personales y de cobro de toda la empresa: el técnico, la tienda y el cobrador no. */
 @Roles(...ROLES_OFICINA)
 @Controller('excel-reports')
@@ -61,6 +65,8 @@ export class ExcelReportsController {
     private readonly exportarMatrizPagosXlsx: ExportarMatrizPagosXlsxUseCase,
 
     private readonly exportarPppoeXlsx: ExportarPppoeXlsxUseCase,
+
+    private readonly exportarProductividadXlsx: ExportarProductividadXlsxUseCase,
   ) {}
 
   // =====================================================
@@ -244,6 +250,28 @@ export class ExcelReportsController {
       sectorIds: dto.sectorIds ?? [],
 
       estadosCliente: dto.estadosCliente ?? [],
+    });
+
+    return new StreamableFile(file.buffer, {
+      type: file.mimeType,
+
+      disposition: `attachment; filename="${file.filename}"`,
+    });
+  }
+
+  // =====================================================
+  // PRODUCTIVIDAD TÉCNICA
+  // =====================================================
+
+  @Get('productividad-tecnica')
+  async exportarProductividad(
+    @Query()
+    dto: ExportarProductividadReporteDto,
+  ): Promise<StreamableFile> {
+    const file = await this.exportarProductividadXlsx.execute({
+      ...resolverRangoDias(dto.fechaDesde, dto.fechaHasta),
+
+      tecnicoIds: dto.tecnicoIds ?? [],
     });
 
     return new StreamableFile(file.buffer, {

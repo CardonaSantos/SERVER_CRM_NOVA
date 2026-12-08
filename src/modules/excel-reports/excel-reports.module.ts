@@ -49,6 +49,11 @@ import { PppoeReportePrismaQuery } from './infra/prisma/pppoe-report/pppoe-repor
 import { ObtenerReportePppoeDataUseCase } from './application/use-cases/pppoe-reporte/obtener-reporte-pppoe-data.use-case';
 import { ExportarPppoeXlsxUseCase } from './application/use-cases/pppoe-reporte/exportar-pppoe-xlsx.use-case';
 
+import { PRODUCTIVIDAD_REPORTE_QUERY_PORT } from './domain/ports/productividad-reportes/productividad-reporte-query.port';
+import { ProductividadReportePrismaQuery } from './infra/prisma/productividad-report/productividad-reporte-prisma.query';
+import { ObtenerReporteProductividadDataUseCase } from './application/use-cases/productividad-reporte/obtener-reporte-productividad-data.use-case';
+import { ExportarProductividadXlsxUseCase } from './application/use-cases/productividad-reporte/exportar-productividad-xlsx.use-case';
+
 import { ExcelJsXlsxWriterAdapter } from './infra/xlsx/exceljs-xlsx-writer.adapter';
 import { ObtenerReporteFacturacionDataUseCase } from './application/use-cases/facturacion-reporte/obtener-reporte-facturacion-data.use-case';
 import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturacion-reporte/exportar-facturacion-xlsx.use-case';
@@ -147,6 +152,18 @@ import { ExportarFacturacionXlsxUseCase } from './application/use-cases/facturac
       provide: PPPOE_REPORTE_QUERY_PORT,
 
       useClass: PppoeReportePrismaQuery,
+    },
+
+    // PRODUCTIVIDAD TÉCNICA
+
+    ObtenerReporteProductividadDataUseCase,
+
+    ExportarProductividadXlsxUseCase,
+
+    {
+      provide: PRODUCTIVIDAD_REPORTE_QUERY_PORT,
+
+      useClass: ProductividadReportePrismaQuery,
     },
 
     // XLSX
