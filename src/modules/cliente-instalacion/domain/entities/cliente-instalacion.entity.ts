@@ -277,6 +277,35 @@ export class ClienteInstalacionEntity {
     this.ensureValidBaseProps();
   }
 
+  /** Deshace una completada por error; conserva su fecha de finalización. */
+  anular(params: {
+    motivo: string;
+    anuladaPor: string;
+    fechaCancelacion: Date;
+  }): void {
+    this.ensurePersisted('anular');
+
+    if (this.props.estado !== EstadoInstalacionCliente.COMPLETADA) {
+      throw new ClienteInstalacionEstadoInvalidoError(
+        'Solo se anula una instalación completada.',
+      );
+    }
+
+    const motivo = this.normalizeRequiredText(params.motivo, 'motivo');
+
+    this.props.estado = EstadoInstalacionCliente.CANCELADA;
+    this.props.motivo = motivo;
+    this.props.observaciones = [
+      this.props.observaciones,
+      `Anulada por ${params.anuladaPor}.`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    this.props.fechaCancelacion = params.fechaCancelacion;
+
+    this.ensureValidBaseProps();
+  }
+
   actualizarDatosGenerales(
     params: ActualizarDatosGeneralesInstalacionParams,
   ): void {

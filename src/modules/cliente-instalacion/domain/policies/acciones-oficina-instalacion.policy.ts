@@ -6,6 +6,8 @@ export type AccionesOficinaInstalacion = Record<
   | 'reprogramar'
   | 'completar'
   | 'cancelar'
+  | 'anular'
+  | 'eliminar'
   | 'subirEvidencia'
   | 'revelarCredenciales'
   | 'reintentarPrealta',
@@ -49,6 +51,14 @@ export function calcularAccionesOficina(
     cancelar: accion(
       estado !== E.COMPLETADA && estado !== E.CANCELADA,
       'La instalación ya no admite cancelación.',
+    ),
+    anular: accion(
+      estado === E.COMPLETADA,
+      'Solo se anula una instalación completada.',
+    ),
+    eliminar: accion(
+      porHacer || estado === E.CANCELADA,
+      'Solo se elimina una instalación programada, reprogramada o cancelada.',
     ),
     subirEvidencia: accion(
       estado !== E.CANCELADA,

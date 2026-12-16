@@ -16,10 +16,18 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
-import { ROLES_OFICINA, ROLES_TECNICO } from 'src/auth/roles/grupos-roles';
+import {
+  ROLES_ADMINISTRACION,
+  ROLES_OFICINA,
+  ROLES_TECNICO,
+} from 'src/auth/roles/grupos-roles';
 import { OperacionSensible } from 'src/auth/step-up/operacion-sensible.decorator';
 import { EndpointRetirado } from 'src/common/endpoint-retirado/endpoint-retirado.decorator';
 import { ActivarPppoeInstalacionUseCase } from '../../application/use-cases/activar-pppoe-instalacion.use-case';
+import { AnularClienteInstalacionUseCase } from '../../application/use-cases/anular-cliente-instalacion.use-case';
+import { EliminarClienteInstalacionUseCase } from '../../application/use-cases/eliminar-cliente-instalacion.use-case';
+import { AnularClienteInstalacionDto } from '../dto/anular-cliente-instalacion.dto';
+import { EliminarClienteInstalacionDto } from '../dto/eliminar-cliente-instalacion.dto';
 import { ActualizarClienteInstalacionUseCase } from '../../application/use-cases/actualizar-cliente-instalacion.use-case';
 import { CancelarClienteInstalacionUseCase } from '../../application/use-cases/cancelar-cliente-instalacion.use-case';
 import { CompletarClienteInstalacionUseCase } from '../../application/use-cases/completar-cliente-instalacion.use-case';
@@ -66,6 +74,8 @@ export class ClienteInstalacionController {
     private readonly activarPppoe: ActivarPppoeInstalacionUseCase,
     private readonly revelarCredenciales: RevelarCredencialesPppoeInstalacionUseCase,
     private readonly contarInstalaciones: ContarClienteInstalacionesUseCase,
+    private readonly anularInstalacion: AnularClienteInstalacionUseCase,
+    private readonly eliminarInstalacion: EliminarClienteInstalacionUseCase,
   ) {}
 
   @Post()
@@ -266,13 +276,57 @@ export class ClienteInstalacionController {
   async cancelar(
     @Body() dto: CancelarClienteInstalacionDto,
     @Param('id', ParseIntPipe) id: number,
+    @Actor() actor: ActorHttp,
   ) {
     const instalacion = await this.cancelarInstalacion.execute({
       ...dto,
       id,
+      operadorId: actor.usuarioId,
     });
 
-    return ClienteInstalacionPresenter.toHttp(instalacion);
+    return {
+      ...ClienteInstalacionPresenter.toHttp(instalacion),
+      pppoe: instalacion.pppoe,
+    };
+  }
+
+  @Post('anular/:id')
+  @Roles(...ROLES_ADMINISTRACION)
+  @OperacionSensible()
+  @HttpCode(HttpStatus.OK)
+  async anular(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AnularClienteInstalacionDto,
+    @Actor() actor: ActorHttp,
+  ) {
+    const instalacion = await this.anularInstalacion.execute({
+      id,
+      motivo: dto.motivo,
+      contrasenaActual: dto.contrasenaActual,
+      operadorId: actor.usuarioId,
+      operadorNombre: actor.nombre,
+    });
+
+    return {
+      ...ClienteInstalacionPresenter.toHttp(instalacion),
+      pppoe: instalacion.pppoe,
+    };
+  }
+
+  @Post('eliminar/:id')
+  @Roles(...ROLES_ADMINISTRACION)
+  @OperacionSensible()
+  @HttpCode(HttpStatus.OK)
+  eliminar(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: EliminarClienteInstalacionDto,
+    @Actor() actor: ActorHttp,
+  ) {
+    return this.eliminarInstalacion.execute({
+      id,
+      contrasenaActual: dto.contrasenaActual,
+      operadorId: actor.usuarioId,
+    });
   }
 
   @Post(':id/evidencias/upload')

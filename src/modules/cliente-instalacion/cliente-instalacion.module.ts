@@ -10,6 +10,10 @@ import { REAUTENTICACION_OPERADOR } from './application/ports/reautenticacion-op
 import { ProvisionarAccesoInstalacionService } from './application/services/provisionar-acceso-instalacion.service';
 import { ResolverPppoeInstalacionService } from './application/services/resolver-pppoe-instalacion.service';
 import { ActivarPppoeInstalacionUseCase } from './application/use-cases/activar-pppoe-instalacion.use-case';
+import { AnularClienteInstalacionUseCase } from './application/use-cases/anular-cliente-instalacion.use-case';
+import { EliminarClienteInstalacionUseCase } from './application/use-cases/eliminar-cliente-instalacion.use-case';
+import { LIMPIEZA_INSTALACION } from './domain/ports/limpieza-instalacion.port';
+import { LimpiezaInstalacionPrismaAdapter } from './infra/prisma/limpieza-instalacion-prisma.adapter';
 import { ActualizarClienteInstalacionUseCase } from './application/use-cases/actualizar-cliente-instalacion.use-case';
 import { CancelarClienteInstalacionUseCase } from './application/use-cases/cancelar-cliente-instalacion.use-case';
 import { CompletarClienteInstalacionUseCase } from './application/use-cases/completar-cliente-instalacion.use-case';
@@ -59,6 +63,8 @@ import { ClienteInstalacionController } from './presentation/http/cliente-instal
     IniciarClienteInstalacionUseCase,
     CompletarClienteInstalacionUseCase,
     CancelarClienteInstalacionUseCase,
+    AnularClienteInstalacionUseCase,
+    EliminarClienteInstalacionUseCase,
     SubirEvidenciaInstalacionUseCase,
     ReintentarPrealtaPppoeInstalacionUseCase,
     ActivarPppoeInstalacionUseCase,
@@ -67,6 +73,10 @@ import { ClienteInstalacionController } from './presentation/http/cliente-instal
     ProvisionarAccesoInstalacionService,
     ResolverPppoeInstalacionService,
     // Adaptadores
+    {
+      provide: LIMPIEZA_INSTALACION,
+      useClass: LimpiezaInstalacionPrismaAdapter,
+    },
     {
       provide: CLIENTE_INSTALACION_REPOSITORY,
       useClass: ClienteInstalacionPrismaRepository,

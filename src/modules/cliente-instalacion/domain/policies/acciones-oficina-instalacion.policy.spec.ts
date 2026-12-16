@@ -15,6 +15,7 @@ describe('calcularAccionesOficina', () => {
       'editar',
       'reprogramar',
       'cancelar',
+      'eliminar',
       'subirEvidencia',
       'reintentarPrealta',
     ]);
@@ -23,6 +24,6 @@ describe('calcularAccionesOficina', () => {
   it('completada con cuenta', () => {
     expect(
       habilitadas(EstadoInstalacionCliente.COMPLETADA, gpon, true),
-    ).toEqual(['subirEvidencia', 'revelarCredenciales']);
+    ).toEqual(['anular', 'subirEvidencia', 'revelarCredenciales']);
   });
 });
