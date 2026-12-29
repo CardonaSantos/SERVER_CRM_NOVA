@@ -16,6 +16,7 @@ import {
   ClienteContactosLimiteError,
   ClienteEliminadoError,
   ClienteEstadoDependePppoeError,
+  ClientePlanDependePppoeError,
   ClienteNoEncontradoError,
 } from '../../domain/errors/cliente.errors';
 import { ClienteContactoRepositoryFake } from '../../test/fakes/cliente-contacto-repository.fake';
@@ -470,6 +471,24 @@ describe('alta y edición de clientes', () => {
       await actualizar().execute({ ...base, estado: SUSPENDIDO });
 
       expect(clientes.filas.get(7)?.estadoCliente).toBe(SUSPENDIDO);
+    });
+
+    it('con PPPoE en el router no cambia el plan a mano', async () => {
+      estadoAcceso = EstadoAccesoInternet.ACTIVO;
+      clientes.sembrar({ servicioInternetId: 2 });
+
+      await expect(
+        actualizar().execute({
+          ...base,
+          asignaciones: { servicioInternetId: 3 },
+        }),
+      ).rejects.toThrow(ClientePlanDependePppoeError);
+
+      // Reenviar el plan actual sí se admite.
+      await actualizar().execute({
+        ...base,
+        asignaciones: { servicioInternetId: 2 },
+      });
     });
 
     it('inexistente o eliminado', async () => {

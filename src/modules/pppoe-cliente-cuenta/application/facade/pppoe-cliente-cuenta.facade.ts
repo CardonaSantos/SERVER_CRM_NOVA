@@ -1,3 +1,5 @@
+import { CambiarPerfilCuentaPppoeUseCase } from '../use-cases/cambiar-perfil-cuenta-pppoe.use-case';
+import type { CambiarPerfilCuentaPppoeInput } from '../../public/pppoe-cliente-cuenta.facade.port';
 import { Injectable } from '@nestjs/common';
 
 import { ClientePppoeCuentaReadModel } from '../../domain/read-models/cliente-pppoe-cuenta.read-model';
@@ -30,7 +32,14 @@ export class PppoeClienteCuentaFacade implements PppoeClienteCuentaFacadePort {
     private readonly obtenerDetalleCuenta: ObtenerDetalleCuentaPppoeUseCase,
     private readonly credencialesInstalacion: ConsultarCredencialesPppoeInstalacionUseCase,
     private readonly registrarCuentaAdoptada: RegistrarCuentaPppoeAdoptadaUseCase,
+    private readonly cambiarPerfilCuenta: CambiarPerfilCuentaPppoeUseCase,
   ) {}
+
+  cambiarPerfil(
+    input: CambiarPerfilCuentaPppoeInput,
+  ): Promise<ClientePppoeCuentaReadModel> {
+    return this.cambiarPerfilCuenta.execute(input);
+  }
 
   registrarAdoptada(
     input: RegistrarCuentaPppoeAdoptadaInput,

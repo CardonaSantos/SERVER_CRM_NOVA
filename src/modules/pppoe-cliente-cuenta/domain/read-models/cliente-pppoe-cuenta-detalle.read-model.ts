@@ -319,6 +319,9 @@ export type ClientePppoeCuentaDetalleAcciones = {
   /** Baja definitiva sin desinstalación: solo activa o suspendida. */
   darDeBaja: ClientePppoeCuentaDetalleAccion;
 
+  /** Cambiar el plan de internet en el router y en el CRM. */
+  cambiarPlan: ClientePppoeCuentaDetalleAccion;
+
   reintentarOperacion: ClientePppoeCuentaDetalleReintentoAccion;
 
   recuperarOperacion: ClientePppoeCuentaDetalleOperacionAccion;

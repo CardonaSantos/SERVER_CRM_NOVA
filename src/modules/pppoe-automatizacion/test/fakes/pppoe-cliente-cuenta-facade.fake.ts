@@ -65,6 +65,17 @@ export class PppoeClienteCuentaFacadeFake
     return Promise.resolve(this.cuenta);
   }
 
+  cambiarPerfil(input: {
+    perfilHomologacionId: number;
+  }): Promise<ClientePppoeCuentaReadModel> {
+    if (!this.cuenta) throw new Error('Sin cuenta en el fake.');
+    this.cuenta = construirCuenta({
+      ...this.cuenta,
+      perfilHomologacionId: input.perfilHomologacionId,
+    });
+    return Promise.resolve(this.cuenta);
+  }
+
   buscarPorAccesoInternet = noUsado;
   buscarVigentePorUsuario = noUsado;
   crear = noUsado;

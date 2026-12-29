@@ -216,6 +216,7 @@ export class CrearPppoeOperacionUseCase {
 
       case TipoOperacionPppoe.ACTIVAR_SECRET:
       case TipoOperacionPppoe.SUSPENDER_SERVICIO:
+      case TipoOperacionPppoe.CAMBIAR_PERFIL:
         return false;
 
       default: {

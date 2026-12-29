@@ -193,6 +193,14 @@ export class ClienteAccesoInternetEntity {
     this.tocar(fecha);
   }
 
+  cambiarPlan(servicioInternetId: number, fecha: Date): void {
+    this.assertNoDadoDeBaja();
+    assertIdPositivo(servicioInternetId, 'servicioInternetId');
+
+    this.props.servicioInternetId = servicioInternetId;
+    this.tocar(fecha);
+  }
+
   toPrimitives(): ClienteAccesoInternetProps {
     return copiar(this.props);
   }

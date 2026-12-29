@@ -1,7 +1,9 @@
+import { CambiarPlanClienteInput } from '../application/use-cases/cambiar-plan-cliente.use-case';
 import { MarcarClienteDesinstaladoInput } from '../application/use-cases/marcar-cliente-desinstalado.use-case';
 import { SincronizarEstadoOperativoClienteInput } from '../application/use-cases/sincronizar-estado-operativo-cliente.use-case';
 
 export type {
+  CambiarPlanClienteInput,
   MarcarClienteDesinstaladoInput,
   SincronizarEstadoOperativoClienteInput,
 };
@@ -20,4 +22,7 @@ export interface ClienteFacadePort {
 
   /** Deja al cliente DESINSTALADO. Idempotente. */
   marcarDesinstalado(input: MarcarClienteDesinstaladoInput): Promise<void>;
+
+  /** Anota el plan aplicado en el router. */
+  cambiarPlan(input: CambiarPlanClienteInput): Promise<void>;
 }

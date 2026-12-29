@@ -114,7 +114,12 @@ export type ClienteDetalleReadModel = {
   empresa: NombradoReadModel | null;
   mikrotik: NombradoReadModel | null;
   /** La cuenta PPPoE vigente del cliente (sin credenciales); `null` si no tiene. */
-  cuentaPppoe: { usuario: string; estado: string } | null;
+  cuentaPppoe: {
+    cuentaPppoeId: number;
+    usuario: string;
+    estado: string;
+    admiteCambioDePlan: boolean;
+  } | null;
   ip: {
     id: number;
     direccion: string | null;

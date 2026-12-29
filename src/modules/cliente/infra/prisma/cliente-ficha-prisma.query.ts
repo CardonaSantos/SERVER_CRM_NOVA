@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { estadoAdmiteCambioDePlan } from 'src/modules/pppoe-cliente-cuenta/public/pppoe-cliente-cuenta.types';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { calcularSaldo } from '../../domain/policies/saldo.policy';
 import { ClienteFichaQueryPort } from '../../domain/ports/cliente-ficha-query.port';
@@ -110,7 +111,9 @@ const SELECT_DETALLE = {
     },
     orderBy: { id: 'desc' },
     take: 1,
-    select: { cuentaPppoe: { select: { usuario: true, estado: true } } },
+    select: {
+      cuentaPppoe: { select: { id: true, usuario: true, estado: true } },
+    },
   },
   IP: {
     select: { id: true, direccionIp: true, gateway: true, mascara: true },
@@ -246,7 +249,16 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
       sector: r.sector,
       empresa: r.empresa,
       mikrotik: r.MikrotikRouter,
-      cuentaPppoe: r.accesosInternet[0]?.cuentaPppoe ?? null,
+      cuentaPppoe: r.accesosInternet[0]?.cuentaPppoe
+        ? {
+            cuentaPppoeId: r.accesosInternet[0].cuentaPppoe.id,
+            usuario: r.accesosInternet[0].cuentaPppoe.usuario,
+            estado: r.accesosInternet[0].cuentaPppoe.estado,
+            admiteCambioDePlan: estadoAdmiteCambioDePlan(
+              r.accesosInternet[0].cuentaPppoe.estado,
+            ),
+          }
+        : null,
       ip: r.IP && {
         id: r.IP.id,
         direccion: r.IP.direccionIp,

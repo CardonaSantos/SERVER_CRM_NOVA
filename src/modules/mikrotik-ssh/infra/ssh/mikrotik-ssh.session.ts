@@ -304,6 +304,65 @@ export class MikrotikSshSession implements MikrotikSshSessionPort {
    * La consulta previa NO condiciona la ejecución
    * del comando remove.
    */
+  existePerfil(codigoPerfil: string): Promise<boolean> {
+    return this.enqueueCommand(async () => {
+      this.assertOpen();
+      const execution = await this.executeCommand(
+        this.commandBuilder.construirContarPerfil(codigoPerfil),
+        FaseFalloMikrotikSsh.EJECUCION,
+        EfectoRemotoMikrotik.NO_INICIADO,
+      );
+
+      return this.responseParser.parseContarPerfil(execution) > 0;
+    });
+  }
+
+  cambiarPerfilSecret(
+    usuarioPppoe: string,
+    codigoPerfil: string,
+  ): Promise<void> {
+    return this.enqueueCommand(async () => {
+      this.assertOpen();
+      const execution = await this.executeCommand(
+        this.commandBuilder.construirCambiarPerfilSecret(
+          usuarioPppoe,
+          codigoPerfil,
+        ),
+        FaseFalloMikrotikSsh.EJECUCION,
+        EfectoRemotoMikrotik.POSIBLE,
+      );
+
+      this.responseParser.parseCambiarPerfilSecret(execution);
+    });
+  }
+
+  listarSesionesActivas(usuarioPppoe: string): Promise<string[]> {
+    return this.enqueueCommand(async () => {
+      this.assertOpen();
+      const execution = await this.executeCommand(
+        this.commandBuilder.construirListarSesionesActivas(usuarioPppoe),
+        FaseFalloMikrotikSsh.EJECUCION,
+        EfectoRemotoMikrotik.NO_INICIADO,
+      );
+
+      return this.responseParser.parseListarSesionesActivas(execution);
+    });
+  }
+
+  cerrarSesionesActivas(usuarioPppoe: string): Promise<void> {
+    return this.enqueueCommand(async () => {
+      this.assertOpen();
+      const params = { usuarioPppoe };
+      const execution = await this.executeCommand(
+        this.commandBuilder.construirRemoverSesionesActivas(params),
+        FaseFalloMikrotikSsh.EJECUCION,
+        EfectoRemotoMikrotik.POSIBLE,
+      );
+
+      this.responseParser.parseRemoverSesionesActivas(execution, params);
+    });
+  }
+
   removerSesionActiva(
     params: RemoverSesionActivaMikrotikParams,
   ): Promise<RemoverSesionActivaMikrotikResult> {

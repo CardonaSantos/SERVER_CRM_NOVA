@@ -111,5 +111,23 @@ export interface MikrotikSshSessionPort {
    *
    * Debe ser seguro llamarlo más de una vez.
    */
+  /** Dice si el router tiene un perfil PPP con ese nombre. */
+  existePerfil(codigoPerfil: string): Promise<boolean>;
+
+  /**
+   * Cambia el perfil del secret. No toca la sesión activa: la velocidad nueva
+   * se aplica cuando el cliente vuelve a conectar.
+   */
+  cambiarPerfilSecret(
+    usuarioPppoe: string,
+    codigoPerfil: string,
+  ): Promise<void>;
+
+  /** Identificadores de las sesiones activas; uno distinto es una conexión nueva. */
+  listarSesionesActivas(usuarioPppoe: string): Promise<string[]>;
+
+  /** Pide cerrar las sesiones activas, sin esperar a que no quede ninguna. */
+  cerrarSesionesActivas(usuarioPppoe: string): Promise<void>;
+
   cerrar(): Promise<void>;
 }

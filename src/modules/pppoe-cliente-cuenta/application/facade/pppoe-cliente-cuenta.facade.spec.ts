@@ -9,6 +9,7 @@ import { CrearCuentaPppoeUseCase } from '../use-cases/crear-cuenta-pppoe.use-cas
 import { RegistrarCuentaPppoeAdoptadaUseCase } from '../use-cases/registrar-cuenta-pppoe-adoptada.use-case';
 import { RegistrarErrorCuentaPppoeUseCase } from '../use-cases/registrar-error-cuenta-pppoe.use-case';
 
+import { CambiarPerfilCuentaPppoeUseCase } from '../use-cases/cambiar-perfil-cuenta-pppoe.use-case';
 import { PppoeClienteCuentaFacade } from './pppoe-cliente-cuenta.facade';
 
 describe('PppoeClienteCuentaFacade', () => {
@@ -24,6 +25,7 @@ describe('PppoeClienteCuentaFacade', () => {
       sinUso,
       sinUso,
       new RegistrarCuentaPppoeAdoptadaUseCase(repo),
+      new CambiarPerfilCuentaPppoeUseCase(repo, reloj),
     );
     return { fachada, reloj };
   }

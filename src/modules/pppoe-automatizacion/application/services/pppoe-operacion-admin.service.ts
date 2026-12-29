@@ -1,3 +1,5 @@
+import { CrearYEjecutarCambioPlanPppoeUseCase } from '../use-cases/crear-y-ejecutar-cambio-plan-pppoe.use-case';
+import { TipoOperacionPppoe } from 'src/modules/pppoe-operacion/public/pppoe-operacion.types';
 import { Inject, Injectable } from '@nestjs/common';
 import { ContextoEliminacionPppoe } from '../../domain/enums/contexto-eliminacion-pppoe.enum';
 import { resolverContextoEliminacion } from '../../domain/policies/contexto-eliminacion-pppoe.policy';
@@ -105,6 +107,10 @@ export type RecuperarPppoeAdminParams = {
   actor: ActorAdministrativoPppoe;
 };
 
+export type CambiarPlanPppoeManualParams = SuspenderPppoeManualParams & {
+  servicioInternetId: number;
+};
+
 export type SuspenderPppoeManualParams = {
   empresaId: number;
 
@@ -186,6 +192,7 @@ export class PppoeOperacionAdminService {
     private readonly authService: AuthService,
     @Inject(PPPOE_PROVISIONAMIENTO)
     private readonly provisionamiento: PppoeProvisionamientoPort,
+    private readonly cambioDePlan: CrearYEjecutarCambioPlanPppoeUseCase,
   ) {}
 
   /**
@@ -259,6 +266,7 @@ export class PppoeOperacionAdminService {
       contextoEliminacion,
       esUltimoIntento: ultimoIntento?.id === operacion.id,
       cuentaOcupada: enCurso.meta.total > 0,
+      esCambioDePlan: operacion.tipo === TipoOperacionPppoe.CAMBIAR_PERFIL,
     });
   }
 
@@ -447,6 +455,32 @@ export class PppoeOperacionAdminService {
     });
   }
 
+  /** Cambia el plan en el router y en el CRM. Pide contraseña. */
+  async cambiarPlan(
+    params: CambiarPlanPppoeManualParams,
+  ): Promise<EjecutarOperacionPppoeResult> {
+    this.validateActor(params.actor);
+    this.validateManualAccountAction(params, 'cambio de plan');
+    await this.authService.reautenticarUsuarioPorId(
+      params.actor.operadorId,
+      params.contrasenaActual,
+    );
+
+    return this.cambioDePlan.execute({
+      empresaId: params.empresaId,
+      cuentaPppoeId: params.cuentaPppoeId,
+      servicioInternetId: params.servicioInternetId,
+      claveIdempotencia: params.claveIdempotencia,
+      motivo: params.motivo,
+      actor: {
+        iniciadoPorId: params.actor.operadorId,
+        operadorNombre: params.actor.operadorNombre ?? null,
+        ipOrigen: params.actor.ipOrigen ?? null,
+        userAgent: params.actor.userAgent ?? null,
+      },
+    });
+  }
+
   /**
    * Reactiva manualmente una cuenta PPPoE suspendida.
    *
@@ -620,7 +654,7 @@ export class PppoeOperacionAdminService {
    */
   private validateManualAccountAction(
     params: AccionManualCuentaPppoeConIdempotenciaParams,
-    accion: 'suspensión' | 'reactivación',
+    accion: 'suspensión' | 'reactivación' | 'cambio de plan',
   ): void {
     if (!Number.isInteger(params.empresaId) || params.empresaId <= 0) {
       throw new ProvisionamientoPppoeDatosInvalidosError(

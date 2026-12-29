@@ -6,6 +6,7 @@ import {
 } from 'src/modules/pppoe-operacion/public/pppoe-operacion.types';
 
 import { EstadoCuentaPppoe } from '../../domain/enums/estado-cuenta-pppoe.enum';
+import { estadoAdmiteCambioDePlan } from '../../domain/policies/cambio-plan-cuenta.policy';
 import { CuentaPppoeNoEncontradaError } from '../../domain/errors/pppoe-cliente-cuenta.errors';
 
 import { FlujoActivacionCuentaPppoe } from '../../domain/enums/flujo-activacion-cuenta-pppoe.enum';
@@ -60,6 +61,8 @@ export class ObtenerDetalleCuentaPppoeUseCase {
         reactivar: this.resolveReactivar(detalle),
 
         darDeBaja: this.resolveDarDeBaja(detalle),
+
+        cambiarPlan: this.resolveCambiarPlan(detalle),
 
         reintentarOperacion: this.conContrasena(
           detalle,
@@ -399,6 +402,28 @@ export class ObtenerDetalleCuentaPppoeUseCase {
     return { habilitada: true, motivo: null };
   }
 
+  private resolveCambiarPlan(
+    detalle: ClientePppoeCuentaDetalleReadModel,
+  ): ClientePppoeCuentaDetalleAccion {
+    const bloqueoOperacion = this.resolveOperationBlockReason(detalle);
+
+    if (bloqueoOperacion) {
+      return { habilitada: false, motivo: bloqueoOperacion };
+    }
+
+    if (
+      !estadoAdmiteCambioDePlan(detalle.estadoCuenta) ||
+      !detalle.secretCreadoEn
+    ) {
+      return {
+        habilitada: false,
+        motivo: 'El plan se cambia cuando la cuenta ya está en el router.',
+      };
+    }
+
+    return { habilitada: true, motivo: null };
+  }
+
   /** Una baja manual (sin instalación ni desinstalación) vuelve a pedir contraseña. */
   private conContrasena(
     detalle: ClientePppoeCuentaDetalleReadModel,
@@ -428,6 +453,17 @@ export class ObtenerDetalleCuentaPppoeUseCase {
         motivo: 'La cuenta no posee operaciones PPPoE.',
 
         operacionId: null,
+      };
+    }
+
+    // El cambio de plan no se reintenta: se vuelve a pedir con el plan elegido.
+    if (operacion.tipo === TipoOperacionPppoe.CAMBIAR_PERFIL) {
+      return {
+        habilitada: false,
+
+        motivo: 'El cambio de plan no se reintenta: vuelve a pedirlo.',
+
+        operacionId: operacion.id,
       };
     }
 
@@ -505,7 +541,11 @@ export class ObtenerDetalleCuentaPppoeUseCase {
       return 'Existe una operación PPPoE en curso sobre la cuenta.';
     }
 
-    if (this.isRetryableOperationState(estado)) {
+    // Un cambio de plan fallido no deja la cuenta a medias: no bloquea lo demás.
+    if (
+      this.isRetryableOperationState(estado) &&
+      detalle.ultimaOperacion?.tipo !== TipoOperacionPppoe.CAMBIAR_PERFIL
+    ) {
       return 'La última operación PPPoE terminó con error y debe resolverse mediante el flujo de reintento antes de ejecutar otra acción.';
     }
 

@@ -111,3 +111,14 @@ export class ClienteContactosLimiteError extends DomainError {
     super(`Un cliente admite hasta ${limite} contactos adicionales.`);
   }
 }
+
+export class ClientePlanDependePppoeError extends DomainError {
+  readonly codigo = 'CLIENTE_PLAN_DEPENDE_PPPOE';
+  readonly tipo: TipoErrorDominio = 'CONFLICTO';
+
+  constructor() {
+    super(
+      'El cliente tiene internet PPPoE: cambia su plan con "Cambiar plan", que actualiza también el router.',
+    );
+  }
+}

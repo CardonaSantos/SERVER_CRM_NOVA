@@ -180,6 +180,7 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 | Un cliente con PPPoE en el router pero sin acceso registrado (sin adoptar) todavía se cambia a mano | Al adoptarlo queda protegido |
 | Los `Input` públicos de prealta/provisionamiento PPPoE aún llevan `empresaId` | Cuando se toquen; `empresaId` no es filtro (una empresa por BD) |
 | `ClienteDesinstalacionEntity` ~950 líneas; varios use cases de C3 > 300 líneas | Opcional, cuando se toquen |
+| Cambio de plan PPPoE: la prealta y la instalación aún no toman el plan del cliente, y un acceso que no está en el router todavía admite cambiar el plan a mano (su cuenta conserva el perfil anterior). `crear-y-ejecutar-cambio-plan-pppoe` lee el router con el puerto de `src/mikro-tik` | Cuando se retome PPPoE |
 | Enum viejo comentado en `pppoe-cliente-cuenta/domain/enums/estado-cuenta-pppoe.enum.ts` | Cualquier commit de limpieza |
 | Tabla `TicketConformidadEnlace` sin uso (flujo de enlace público retirado); env `TICKET_CONFORMIDAD_LINK_TTL_MINUTES` ya no se lee | Flujo nuevo de firma en el teléfono del técnico (lo define el dueño). **No** se borra la tabla (migraciones solo aditivas) |
 | La base conserva las reglas antiguas: borrar un plan por SQL (o con `main`) deja clientes, accesos e instalaciones **sin plan**, y borrar un servicio adicional arrastra asignaciones y líneas de factura. La protección es de la aplicación; cambiar las llaves exige `DROP CONSTRAINT` | Solo con autorización del dueño |
@@ -259,6 +260,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 1 dic | `zona-facturacion #6` | Pedido por la interfaz Angular: `GET /facturacion-zona/:zonaId`, el detalle de una zona para sus pantallas de edición y de corte. Sin migración. El adaptador Prisma no se probó contra la base |
 | 1 dic | `zona-facturacion #7` | El corte de una zona comprueba la contraseña (la ruta la pedía pero no la verificaba). Hallazgo de la interfaz Angular |
 | 1 dic | `cobranza #4` | Aprobar un lote y reintentar un cliente comprueban la contraseña (llevaban `@OperacionSensible` sin verificarla) y reciben `{ contrasenaActual }` |
+| 29 dic | `pppoe-automatizacion #18`, `seeds #2` | `POST /pppoe-cuentas/:id/cambiar-plan`: operación `CAMBIAR_PERFIL` (router primero; restaura si el cliente no reconecta) y CRM en una unidad de trabajo; editar el cliente ya no cambia el plan con PPPoE en el router. Migración aditiva aplicada solo en local. Probado por el dueño en el router de pruebas |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).

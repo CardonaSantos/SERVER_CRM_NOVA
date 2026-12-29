@@ -1,3 +1,4 @@
+import { CambiarPlanPppoeDto } from '../dto/cambiar-plan-pppoe.dto';
 import {
   Body,
   Controller,
@@ -73,6 +74,28 @@ export class PppoeCuentaAccionesController {
    * Baja definitiva sin desinstalación: elimina el secret y las sesiones del
    * router; la cuenta termina ELIMINADA y el acceso en BAJA.
    */
+  @Post(':cuentaPppoeId/cambiar-plan')
+  @Roles(...ROLES_PPPOE)
+  @OperacionSensible()
+  @HttpCode(HttpStatus.OK)
+  async cambiarPlan(
+    @Param('cuentaPppoeId', ParseIntPipe) cuentaPppoeId: number,
+    @Body() dto: CambiarPlanPppoeDto,
+    @Actor() actor: ActorHttp,
+  ) {
+    const resultado = await this.adminService.cambiarPlan({
+      empresaId: actor.empresaId,
+      cuentaPppoeId,
+      servicioInternetId: dto.servicioInternetId,
+      claveIdempotencia: dto.claveIdempotencia.trim(),
+      motivo: dto.motivo.trim(),
+      contrasenaActual: dto.contrasenaActual,
+      actor: operador(actor),
+    });
+
+    return PppoeOperacionPresenter.ejecucion(resultado);
+  }
+
   @Post(':cuentaPppoeId/dar-de-baja')
   @Roles(...ROLES_PPPOE)
   @OperacionSensible()

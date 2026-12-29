@@ -179,6 +179,7 @@ export class CuentaPppoePresenter {
         suspender: CuentaPppoePresenter.accion(d.acciones.suspender),
         reactivar: CuentaPppoePresenter.accion(d.acciones.reactivar),
         darDeBaja: CuentaPppoePresenter.accion(d.acciones.darDeBaja),
+        cambiarPlan: CuentaPppoePresenter.accion(d.acciones.cambiarPlan),
         reintentarOperacion: {
           ...CuentaPppoePresenter.accionOperacion(
             d.acciones.reintentarOperacion,

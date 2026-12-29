@@ -64,8 +64,12 @@ export class ResolverContextoEjecucionPppoeService {
       cuenta,
     });
 
+    // En un cambio de plan la operación apunta al perfil de destino.
+    const esCambio = operacion.tipo === TipoOperacionPppoe.CAMBIAR_PERFIL;
     const perfil = await this.perfilesHomologacion.buscarPorId(
-      cuenta.perfilHomologacionId,
+      esCambio && operacion.perfilHomologacionId !== null
+        ? operacion.perfilHomologacionId
+        : cuenta.perfilHomologacionId,
     );
 
     if (!perfil) {
@@ -126,6 +130,7 @@ export class ResolverContextoEjecucionPppoeService {
     }
 
     if (
+      operacion.tipo !== TipoOperacionPppoe.CAMBIAR_PERFIL &&
       operacion.perfilHomologacionId !== null &&
       operacion.perfilHomologacionId !== cuenta.perfilHomologacionId
     ) {
@@ -146,7 +151,10 @@ export class ResolverContextoEjecucionPppoeService {
 
     const perfilProps = perfil;
 
-    if (perfilProps.id !== cuenta.perfilHomologacionId) {
+    if (
+      operacion.tipo !== TipoOperacionPppoe.CAMBIAR_PERFIL &&
+      perfilProps.id !== cuenta.perfilHomologacionId
+    ) {
       throw new ProvisionamientoPppoeEstadoInvalidoError(
         'La homologación recuperada no coincide con la cuenta PPPoE.',
       );
@@ -168,6 +176,7 @@ export class ResolverContextoEjecucionPppoeService {
     const requierePerfilActivo = [
       TipoOperacionPppoe.CREAR_SECRET,
       TipoOperacionPppoe.ACTIVAR_SECRET,
+      TipoOperacionPppoe.CAMBIAR_PERFIL,
     ].includes(operacion.tipo);
 
     if (requierePerfilActivo && !perfilProps.activo) {

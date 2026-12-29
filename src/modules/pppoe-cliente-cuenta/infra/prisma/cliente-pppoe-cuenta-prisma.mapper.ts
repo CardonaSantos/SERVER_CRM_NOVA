@@ -137,6 +137,8 @@ export class ClientePppoeCuentaPrismaMapper {
     }
 
     return {
+      perfilHomologacionId: props.perfilHomologacionId,
+
       secretoCifrado: props.secretoCifrado,
 
       secretoIv: props.secretoIv,

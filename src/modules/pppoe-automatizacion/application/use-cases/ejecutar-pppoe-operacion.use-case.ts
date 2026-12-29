@@ -1,3 +1,4 @@
+import { EjecutorCambiarPerfilPppoeService } from '../services/ejecutor-cambiar-perfil-pppoe.service';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 
 import { RELOJ, RelojPort } from 'src/common/reloj/reloj.port';
@@ -73,6 +74,7 @@ const TIPOS_SOPORTADOS = new Set<TipoOperacionPppoe>([
   TipoOperacionPppoe.ACTIVAR_SECRET,
   TipoOperacionPppoe.SUSPENDER_SERVICIO,
   TipoOperacionPppoe.ELIMINAR_SECRET,
+  TipoOperacionPppoe.CAMBIAR_PERFIL,
 ]);
 
 /**
@@ -104,6 +106,7 @@ export class EjecutarPppoeOperacionUseCase {
     private readonly accesosInternet: PppoeAccesoInternetFacadePort,
     private readonly sincronizacion: SincronizacionLocalPppoeService,
     private readonly reactivaciones: ReactivacionesPppoeService,
+    private readonly ejecutorCambiarPerfil: EjecutorCambiarPerfilPppoeService,
   ) {}
 
   async execute(
@@ -232,7 +235,11 @@ export class EjecutarPppoeOperacionUseCase {
 
     const conFallo = await this.asegurarPasoFallido(input, fallo);
     let cuenta = params.cuenta;
-    if (avance.cuentaPreparada || avance.ejecutorIniciado) {
+    // Un cambio de plan fallido no daña la cuenta: marcarla en ERROR impediría
+    // suspenderla por mora.
+    const esCambio =
+      params.operacion.tipo === TipoOperacionPppoe.CAMBIAR_PERFIL;
+    if (!esCambio && (avance.cuentaPreparada || avance.ejecutorIniciado)) {
       cuenta = await this.registrarErrorEnCuenta(
         cuenta,
         conFallo.operacion.cuentaPppoeId,
@@ -275,6 +282,7 @@ export class EjecutarPppoeOperacionUseCase {
       [TipoOperacionPppoe.ACTIVAR_SECRET]: this.ejecutorActivarSecret,
       [TipoOperacionPppoe.SUSPENDER_SERVICIO]: this.ejecutorSuspenderServicio,
       [TipoOperacionPppoe.ELIMINAR_SECRET]: this.ejecutorEliminarSecret,
+      [TipoOperacionPppoe.CAMBIAR_PERFIL]: this.ejecutorCambiarPerfil,
     };
     return ejecutores[contexto.operacion.tipo].execute({ contexto, pasos });
   }

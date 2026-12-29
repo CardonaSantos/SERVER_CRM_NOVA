@@ -152,8 +152,15 @@ describe('EjecutarPppoeOperacionUseCase', () => {
         cliente as unknown as ConstructorParameters<
           typeof SincronizacionLocalPppoeService
         >[2],
+        {} as unknown as ConstructorParameters<
+          typeof SincronizacionLocalPppoeService
+        >[3],
+        {} as unknown as ConstructorParameters<
+          typeof SincronizacionLocalPppoeService
+        >[4],
       ),
       reactivaciones,
+      ejecutor as unknown as Puertos[13],
     );
   });
 

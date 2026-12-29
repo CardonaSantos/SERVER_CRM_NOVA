@@ -1,3 +1,7 @@
+import {
+  CambiarPlanClienteInput,
+  CambiarPlanClienteUseCase,
+} from '../use-cases/cambiar-plan-cliente.use-case';
 import { Injectable } from '@nestjs/common';
 import {
   ClienteFacadePort,
@@ -12,7 +16,12 @@ export class ClienteFacade implements ClienteFacadePort {
   constructor(
     private readonly sincronizar: SincronizarEstadoOperativoClienteUseCase,
     private readonly desinstalar: MarcarClienteDesinstaladoUseCase,
+    private readonly cambiarPlanCliente: CambiarPlanClienteUseCase,
   ) {}
+
+  cambiarPlan(input: CambiarPlanClienteInput): Promise<void> {
+    return this.cambiarPlanCliente.execute(input);
+  }
 
   sincronizarEstadoOperativo(
     input: SincronizarEstadoOperativoClienteInput,

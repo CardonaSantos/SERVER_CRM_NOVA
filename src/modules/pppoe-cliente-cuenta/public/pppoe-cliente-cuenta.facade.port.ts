@@ -30,6 +30,11 @@ export type CambiarEstadoCuentaPppoeInput = {
   fecha?: Date;
 };
 
+export type CambiarPerfilCuentaPppoeInput = {
+  cuentaPppoeId: number;
+  perfilHomologacionId: number;
+};
+
 export type RegistrarErrorCuentaPppoeInput = {
   cuentaPppoeId: number;
   /** Mensaje ya saneado (sin secretos ni salida del router). */
@@ -100,6 +105,9 @@ export interface PppoeClienteCuentaFacadePort {
   ): Promise<ClientePppoeCuentaReadModel>;
 
   /** Deja la cuenta en ERROR con el mensaje. */
+  cambiarPerfil(
+    input: CambiarPerfilCuentaPppoeInput,
+  ): Promise<ClientePppoeCuentaReadModel>;
   registrarError(
     input: RegistrarErrorCuentaPppoeInput,
   ): Promise<ClientePppoeCuentaReadModel>;

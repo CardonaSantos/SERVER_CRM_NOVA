@@ -1,3 +1,4 @@
+import { CambiarPlanAccesoInternetUseCase } from './application/use-cases/cambiar-plan-acceso-internet.use-case';
 import { Module } from '@nestjs/common';
 
 import { PrismaModule } from 'src/prisma/prisma.module';
@@ -26,6 +27,7 @@ import { PPPOE_ACCESO_INTERNET } from './public/pppoe-acceso-internet.facade.por
     CrearAccesoInternetUseCase,
     RegistrarAccesoInternetAdoptadoUseCase,
     CambiarEstadoAccesoInternetUseCase,
+    CambiarPlanAccesoInternetUseCase,
 
     // Fachada
     PppoeAccesoInternetFacade,

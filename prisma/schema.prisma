@@ -3612,6 +3612,7 @@ enum TipoOperacionPppoe {
   ACTIVAR_SECRET
   SUSPENDER_SERVICIO
   ELIMINAR_SECRET
+  CAMBIAR_PERFIL
 }
 
 enum OrigenOperacionPppoe {
@@ -3642,6 +3643,7 @@ enum TipoPasoPppoe {
 
   REMOVER_SESION_ACTIVA
   ELIMINAR_SECRET
+  ACTUALIZAR_PERFIL
 }
 
 enum CanalOperacionPppoe {

@@ -91,15 +91,19 @@ describe('ClienteFichaPresenter.detalle', () => {
     const r = ClienteFichaPresenter.detalle({
       ...detalle,
       cuentaPppoe: {
+        cuentaPppoeId: 7,
         usuario: 'ana.perez',
         estado: 'ACTIVA',
+        admiteCambioDePlan: true,
         contrasena: 'secreta',
       } as never,
     });
 
     expect(r.cuentaPppoe).toStrictEqual({
+      cuentaPppoeId: 7,
       usuario: 'ana.perez',
       estado: 'ACTIVA',
+      admiteCambioDePlan: true,
     });
   });
 

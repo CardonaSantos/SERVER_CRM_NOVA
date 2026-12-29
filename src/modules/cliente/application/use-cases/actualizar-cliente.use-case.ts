@@ -30,6 +30,7 @@ import { TipoCambioCliente } from '../../domain/enums/tipo-cambio-cliente.enum';
 import {
   ClienteEliminadoError,
   ClienteEstadoDependePppoeError,
+  ClientePlanDependePppoeError,
   ClienteNoEncontradoError,
 } from '../../domain/errors/cliente.errors';
 import { leerCoordenadas } from '../../domain/policies/coordenadas.policy';
@@ -127,6 +128,12 @@ export class ActualizarClienteUseCase {
       if (input.estado !== undefined && input.estado !== estadoAnterior) {
         await this.verificarEstadoEditable(input.clienteId);
       }
+      if (
+        servicioInternetId !== undefined &&
+        servicioInternetId !== cliente.toPrimitives().servicioInternetId
+      ) {
+        await this.verificarPlanEditable(input.clienteId);
+      }
       const ubicacionAnterior = ubicacionDe(cliente);
 
       cliente.actualizarPerfil(input.perfil);
@@ -182,6 +189,14 @@ export class ActualizarClienteUseCase {
 
       return guardado;
     });
+  }
+
+  private async verificarPlanEditable(clienteId: number): Promise<void> {
+    const acceso = await this.accesos.buscarPppoeVigenteDelCliente(clienteId);
+    // Igual que el estado: PENDIENTE aún no existe en el router.
+    if (acceso && acceso.estado !== EstadoAccesoInternet.PENDIENTE) {
+      throw new ClientePlanDependePppoeError();
+    }
   }
 
   private async verificarEstadoEditable(clienteId: number): Promise<void> {

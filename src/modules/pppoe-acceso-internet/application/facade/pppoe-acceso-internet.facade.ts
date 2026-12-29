@@ -1,3 +1,5 @@
+import { CambiarPlanAccesoInternetUseCase } from '../use-cases/cambiar-plan-acceso-internet.use-case';
+import type { CambiarPlanAccesoInternetInput } from '../../public/pppoe-acceso-internet.facade.port';
 import { Injectable } from '@nestjs/common';
 
 import { AccesoInternetReadModel } from '../../domain/read-models/acceso-internet.read-model';
@@ -21,7 +23,14 @@ export class PppoeAccesoInternetFacade
     private readonly crearAcceso: CrearAccesoInternetUseCase,
     private readonly cambiarEstadoAcceso: CambiarEstadoAccesoInternetUseCase,
     private readonly registrarAccesoAdoptado: RegistrarAccesoInternetAdoptadoUseCase,
+    private readonly cambiarPlanAcceso: CambiarPlanAccesoInternetUseCase,
   ) {}
+
+  cambiarPlan(
+    input: CambiarPlanAccesoInternetInput,
+  ): Promise<AccesoInternetReadModel> {
+    return this.cambiarPlanAcceso.execute(input);
+  }
 
   registrarAdoptado(
     input: RegistrarAccesoInternetAdoptadoInput,

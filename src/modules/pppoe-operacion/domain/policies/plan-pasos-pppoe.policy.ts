@@ -144,6 +144,15 @@ export class PoliticaPlanPasosPppoe {
           TipoPasoPppoe.CONFIRMAR_SECRET,
         ];
 
+      case TipoOperacionPppoe.CAMBIAR_PERFIL:
+        return [
+          TipoPasoPppoe.CONECTAR_ROUTER,
+          TipoPasoPppoe.BUSCAR_SECRET,
+          TipoPasoPppoe.ACTUALIZAR_PERFIL,
+          TipoPasoPppoe.REMOVER_SESION_ACTIVA,
+          TipoPasoPppoe.CONFIRMAR_SECRET,
+        ];
+
       default: {
         const exhaustiveCheck: never = tipo;
 

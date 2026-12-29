@@ -58,3 +58,27 @@ describe('MikrotikPppoeCommandBuilder', () => {
     ).toThrow(/control/);
   });
 });
+
+describe('MikrotikPppoeCommandBuilder: cambio de perfil', () => {
+  const builder = new MikrotikPppoeCommandBuilder(new RouterOsValueEscaper());
+
+  it('cambia solo el perfil del secret, sin tocar contraseña ni estado', () => {
+    const c = builder.construirCambiarPerfilSecret('57', 'PF40M');
+
+    expect(c.comando).toBe('/ppp secret set [find name="57"] profile="PF40M"');
+    expect(c.comandoSanitizado).not.toContain('"57"');
+  });
+
+  it('escapa un nombre de perfil con comillas y variables', () => {
+    const c = builder.construirContarPerfil('PF"$x');
+
+    expect(c.comando).toContain('where name="PF\\"\\$x"');
+  });
+
+  it('la lista de sesiones termina con una marca', () => {
+    const c = builder.construirListarSesionesActivas('57');
+
+    expect(c.comando).toContain('where name="57"');
+    expect(c.comando).toContain('CRM_SESSION_END');
+  });
+});

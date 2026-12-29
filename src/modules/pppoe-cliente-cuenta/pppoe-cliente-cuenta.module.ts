@@ -1,3 +1,4 @@
+import { CambiarPerfilCuentaPppoeUseCase } from './application/use-cases/cambiar-perfil-cuenta-pppoe.use-case';
 import { Module } from '@nestjs/common';
 
 import { PrismaModule } from 'src/prisma/prisma.module';
@@ -41,6 +42,7 @@ import { PPPOE_CLIENTE_CUENTA } from './public/pppoe-cliente-cuenta.facade.port'
     CrearCuentaPppoeUseCase,
     RegistrarCuentaPppoeAdoptadaUseCase,
     CambiarEstadoCuentaPppoeUseCase,
+    CambiarPerfilCuentaPppoeUseCase,
     RegistrarErrorCuentaPppoeUseCase,
 
     // Fachada

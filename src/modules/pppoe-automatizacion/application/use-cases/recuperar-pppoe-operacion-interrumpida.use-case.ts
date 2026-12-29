@@ -1,3 +1,4 @@
+import { TipoOperacionPppoe } from 'src/modules/pppoe-operacion/public/pppoe-operacion.types';
 import { RELOJ, RelojPort } from 'src/common/reloj/reloj.port';
 import { Inject, Injectable } from '@nestjs/common';
 import { huboPosibleEfectoRemoto } from '../../domain/policies/efecto-remoto-pppoe.policy';
@@ -149,11 +150,15 @@ export class RecuperarPppoeOperacionInterrumpidaUseCase {
 
     const estadoCuentaAnterior = cuentaAntesDeRecuperar?.estado ?? null;
 
-    const cuenta = await this.registerAccountErrorSafely({
-      cuentaPppoeId: aggregate.operacion.cuentaPppoeId,
-      errorMensaje,
-      fecha,
-    });
+    // Un cambio de plan a medias no daña la cuenta: se vuelve a ejecutar.
+    const cuenta =
+      aggregate.operacion.tipo === TipoOperacionPppoe.CAMBIAR_PERFIL
+        ? null
+        : await this.registerAccountErrorSafely({
+            cuentaPppoeId: aggregate.operacion.cuentaPppoeId,
+            errorMensaje,
+            fecha,
+          });
 
     const estadoFinal = huboPosibleEfectoRemoto(aggregate.pasos)
       ? EstadoOperacionPppoe.PARCIAL

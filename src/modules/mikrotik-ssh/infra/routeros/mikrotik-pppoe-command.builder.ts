@@ -534,6 +534,43 @@ export class MikrotikPppoeCommandBuilder {
    * Escapa el usuario antes de interpolarlo dentro
    * de un comando RouterOS.
    */
+  construirContarPerfil(codigoPerfil: string): ComandoRouterOsConstruido {
+    const perfil = this.escapeProfile(codigoPerfil);
+    const comando = `:put ("CRM_PROFILE_COUNT=" . [:len [/ppp profile find where name=${perfil}]])`;
+
+    return this.createResult(comando, comando);
+  }
+
+  construirCambiarPerfilSecret(
+    usuarioPppoe: string,
+    codigoPerfil: string,
+  ): ComandoRouterOsConstruido {
+    const usuario = this.escapeUsername(usuarioPppoe);
+    const perfil = this.escapeProfile(codigoPerfil);
+
+    return this.createResult(
+      `/ppp secret set [find name=${usuario}] profile=${perfil}`,
+      `/ppp secret set [find name="<usuario>"] profile=${perfil}`,
+    );
+  }
+
+  construirListarSesionesActivas(
+    usuarioPppoe: string,
+  ): ComandoRouterOsConstruido {
+    const construir = (usuario: string) =>
+      [
+        `:foreach id in=[/ppp active find where name=${usuario}] do={`,
+        ':put ("CRM_SESSION_ID=" . $id);',
+        '};',
+        ':put "CRM_SESSION_END";',
+      ].join(' ');
+
+    return this.createResult(
+      construir(this.escapeUsername(usuarioPppoe)),
+      construir('"<usuario>"'),
+    );
+  }
+
   private escapeUsername(value: string): string {
     return this.escaper.escaparCadena(value, {
       campo: 'usuarioPppoe',

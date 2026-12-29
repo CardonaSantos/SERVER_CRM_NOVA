@@ -14,6 +14,7 @@ import { CambiarEstadoAccesoInternetUseCase } from '../use-cases/cambiar-estado-
 import { CrearAccesoInternetUseCase } from '../use-cases/crear-acceso-internet.use-case';
 import { RegistrarAccesoInternetAdoptadoUseCase } from '../use-cases/registrar-acceso-internet-adoptado.use-case';
 
+import { CambiarPlanAccesoInternetUseCase } from '../use-cases/cambiar-plan-acceso-internet.use-case';
 import { PppoeAccesoInternetFacade } from './pppoe-acceso-internet.facade';
 
 describe('PppoeAccesoInternetFacade', () => {
@@ -36,6 +37,7 @@ describe('PppoeAccesoInternetFacade', () => {
       new CrearAccesoInternetUseCase(repo, unidad, servicios, reloj),
       new CambiarEstadoAccesoInternetUseCase(repo, reloj),
       new RegistrarAccesoInternetAdoptadoUseCase(repo, unidad, servicios),
+      new CambiarPlanAccesoInternetUseCase(repo, reloj),
     );
     return { fachada, reloj, repo, verificados };
   }

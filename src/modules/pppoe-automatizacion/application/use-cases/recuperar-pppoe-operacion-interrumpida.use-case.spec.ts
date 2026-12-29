@@ -70,6 +70,12 @@ describe('RecuperarPppoeOperacionInterrumpidaUseCase', () => {
         cuentas,
         accesos as never,
         cliente as never,
+        {} as unknown as ConstructorParameters<
+          typeof SincronizacionLocalPppoeService
+        >[3],
+        {} as unknown as ConstructorParameters<
+          typeof SincronizacionLocalPppoeService
+        >[4],
       ),
     );
   });

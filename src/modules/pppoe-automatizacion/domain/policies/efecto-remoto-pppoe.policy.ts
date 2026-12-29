@@ -10,6 +10,9 @@ const PASOS_CON_EFECTO_REMOTO = new Set<TipoPasoPppoe>([
   TipoPasoPppoe.DESHABILITAR_SECRET,
   TipoPasoPppoe.REMOVER_SESION_ACTIVA,
   TipoPasoPppoe.ELIMINAR_SECRET,
+  TipoPasoPppoe.ACTUALIZAR_PERFIL,
+  // En un cambio de plan la restauración ocurre aquí.
+  TipoPasoPppoe.CONFIRMAR_SECRET,
 ]);
 
 /**

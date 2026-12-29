@@ -25,6 +25,11 @@ export type CambiarEstadoAccesoInternetInput = {
 };
 
 /** Único camino para que otro módulo lea o cambie un ClienteAccesoInternet. */
+export type CambiarPlanAccesoInternetInput = {
+  accesoInternetId: number;
+  servicioInternetId: number;
+};
+
 export interface PppoeAccesoInternetFacadePort {
   buscarPorId(
     accesoInternetId: number,
@@ -65,5 +70,8 @@ export interface PppoeAccesoInternetFacadePort {
    */
   cambiarEstado(
     input: CambiarEstadoAccesoInternetInput,
+  ): Promise<AccesoInternetReadModel>;
+  cambiarPlan(
+    input: CambiarPlanAccesoInternetInput,
   ): Promise<AccesoInternetReadModel>;
 }

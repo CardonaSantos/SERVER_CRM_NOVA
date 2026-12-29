@@ -521,6 +521,54 @@ export class MikrotikPppoeResponseParser {
    *
    * Esta es la confirmación real del efecto remoto.
    */
+  parseContarPerfil(execution: ResultadoEjecucionComandoMikrotikSsh): number {
+    this.assertCommandAccepted(
+      execution,
+      FaseFalloMikrotikSsh.EJECUCION,
+      EfectoRemotoMikrotik.NO_INICIADO,
+    );
+
+    return this.parseNonNegativeInteger(
+      this.readRequiredValue(
+        this.normalizeLines(execution.stdout),
+        'CRM_PROFILE_COUNT=',
+        execution,
+      ),
+      execution,
+    );
+  }
+
+  parseCambiarPerfilSecret(
+    execution: ResultadoEjecucionComandoMikrotikSsh,
+  ): void {
+    this.assertMutationAccepted(execution);
+  }
+
+  parseListarSesionesActivas(
+    execution: ResultadoEjecucionComandoMikrotikSsh,
+  ): string[] {
+    this.assertCommandAccepted(
+      execution,
+      FaseFalloMikrotikSsh.EJECUCION,
+      EfectoRemotoMikrotik.NO_INICIADO,
+    );
+    const lines = this.normalizeLines(execution.stdout);
+    // Sin la marca final, una salida cortada parecería "sin sesiones".
+    if (!lines.includes('CRM_SESSION_END')) {
+      this.throwInvalidResponse(
+        'RouterOS no devolvió completa la lista de sesiones PPPoE.',
+        execution,
+        FaseFalloMikrotikSsh.EJECUCION,
+        EfectoRemotoMikrotik.NO_INICIADO,
+      );
+    }
+
+    return lines
+      .filter((line) => line.startsWith('CRM_SESSION_ID='))
+      .map((line) => line.slice('CRM_SESSION_ID='.length).trim())
+      .filter((id) => id.length > 0);
+  }
+
   confirmarSecret(
     busqueda: BuscarSecretMikrotikResult,
     params: ConfirmarSecretMikrotikParams,

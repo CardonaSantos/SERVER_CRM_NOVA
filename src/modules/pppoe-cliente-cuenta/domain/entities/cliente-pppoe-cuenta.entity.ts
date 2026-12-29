@@ -537,6 +537,28 @@ export class ClientePppoeCuentaEntity {
     this.cambiarEstado(EstadoCuentaPppoe.ELIMINADA, fecha);
   }
 
+  /** La cuenta pasa a otro perfil homologado: el secret ya se cambió en el router. */
+  cambiarPerfil(perfilHomologacionId: number, fecha: Date): void {
+    this.assertPersisted();
+    this.assertCurrentState(
+      [
+        EstadoCuentaPppoe.EN_INSTALACION,
+        EstadoCuentaPppoe.ACTIVA,
+        EstadoCuentaPppoe.SUSPENDIDA,
+      ],
+      'cambiar el perfil',
+    );
+    ClientePppoeCuentaEntity.assertPositiveId(
+      perfilHomologacionId,
+      'perfilHomologacionId',
+    );
+
+    this.props.perfilHomologacionId = perfilHomologacionId;
+    this.props.ultimaSincronizacionEn = new Date(fecha);
+    this.props.ultimoError = null;
+    this.touch(fecha);
+  }
+
   registrarError(mensaje: string, fecha: Date): void {
     this.assertPersisted();
     this.assertNotDeleted();

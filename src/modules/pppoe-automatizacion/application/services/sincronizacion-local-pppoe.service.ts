@@ -1,3 +1,11 @@
+import {
+  UNIDAD_DE_TRABAJO,
+  UnidadDeTrabajoPort,
+} from 'src/common/transaccion/unidad-de-trabajo.port';
+import {
+  PPPOE_PERFIL_HOMOLOGACION,
+  PppoePerfilHomologacionFacadePort,
+} from 'src/modules/pppoe-perfil-homologacion/public/pppoe-perfil-homologacion.facade.port';
 import { Inject, Injectable } from '@nestjs/common';
 
 import {
@@ -27,8 +35,13 @@ import { ContextoEliminacionPppoe } from '../../domain/enums/contexto-eliminacio
 import { ProvisionamientoPppoeEstadoInvalidoError } from '../../domain/errors/pppoe-automatizacion.errors';
 import { resolverContextoEliminacion } from '../../domain/policies/contexto-eliminacion-pppoe.policy';
 
-const { CREAR_SECRET, ACTIVAR_SECRET, SUSPENDER_SERVICIO, ELIMINAR_SECRET } =
-  TipoOperacionPppoe;
+const {
+  CREAR_SECRET,
+  ACTIVAR_SECRET,
+  SUSPENDER_SERVICIO,
+  ELIMINAR_SECRET,
+  CAMBIAR_PERFIL,
+} = TipoOperacionPppoe;
 
 /**
  * Estado local (cuenta, acceso y cliente) alrededor de una operación PPPoE:
@@ -44,6 +57,10 @@ export class SincronizacionLocalPppoeService {
     private readonly accesos: PppoeAccesoInternetFacadePort,
     @Inject(CLIENTE)
     private readonly clientes: ClienteFacadePort,
+    @Inject(PPPOE_PERFIL_HOMOLOGACION)
+    private readonly perfiles: PppoePerfilHomologacionFacadePort,
+    @Inject(UNIDAD_DE_TRABAJO)
+    private readonly unidad: UnidadDeTrabajoPort,
   ) {}
 
   /** Deja la cuenta en el estado "en curso" de la operación (o la valida). */
@@ -52,6 +69,9 @@ export class SincronizacionLocalPppoeService {
     cuenta: ClientePppoeCuentaReadModel,
   ): Promise<ClientePppoeCuentaReadModel> {
     switch (operacion.tipo) {
+      case CAMBIAR_PERFIL:
+        // El estado no cambia: la cuenta sigue activa, suspendida o instalando.
+        return Promise.resolve(cuenta);
       case CREAR_SECRET:
         return this.prepararCreacion(cuenta);
       case ACTIVAR_SECRET:
@@ -109,6 +129,10 @@ export class SincronizacionLocalPppoeService {
         'No existe el acceso de internet asociado a la cuenta PPPoE.',
       );
     }
+    if (operacion.tipo === CAMBIAR_PERFIL) {
+      return this.confirmarCambioDePlan(operacion, cuenta, actual);
+    }
+
     const cuentaFinal = await this.confirmarEnCuenta(operacion, cuenta, fecha);
     const accesoFinal = await this.confirmarEnAcceso(operacion, actual, fecha);
     await this.confirmarEnCliente(operacion, accesoFinal);
@@ -120,6 +144,41 @@ export class SincronizacionLocalPppoeService {
    * si la cuenta ya quedó en el estado final la devuelve sin cambios, así la
    * recuperación puede repetirlo sin riesgo.
    */
+  /** Cuenta, acceso y cliente quedan con el plan nuevo, o ninguno. */
+  private confirmarCambioDePlan(
+    operacion: PppoeOperacionReadModel,
+    cuenta: ClientePppoeCuentaReadModel,
+    acceso: AccesoInternetReadModel,
+  ) {
+    return this.unidad.ejecutar(async () => {
+      const perfil =
+        operacion.perfilHomologacionId === null
+          ? null
+          : await this.perfiles.buscarPorId(operacion.perfilHomologacionId);
+
+      if (!perfil?.id) {
+        throw new ProvisionamientoPppoeEstadoInvalidoError(
+          'No existe el perfil de destino del cambio de plan.',
+        );
+      }
+
+      const cuentaFinal = await this.cuentas.cambiarPerfil({
+        cuentaPppoeId: cuenta.id,
+        perfilHomologacionId: perfil.id,
+      });
+      const accesoFinal = await this.accesos.cambiarPlan({
+        accesoInternetId: acceso.id,
+        servicioInternetId: perfil.servicioInternetId,
+      });
+      await this.clientes.cambiarPlan({
+        clienteId: acceso.clienteId,
+        servicioInternetId: perfil.servicioInternetId,
+      });
+
+      return { cuenta: cuentaFinal, acceso: accesoFinal };
+    });
+  }
+
   private confirmarEnCuenta(
     operacion: PppoeOperacionReadModel,
     cuenta: ClientePppoeCuentaReadModel,
@@ -190,6 +249,7 @@ export class SincronizacionLocalPppoeService {
       [ACTIVAR_SECRET]: 'ACTIVAR',
       [SUSPENDER_SERVICIO]: 'SUSPENDER',
       [ELIMINAR_SECRET]: 'DAR_DE_BAJA',
+      [CAMBIAR_PERFIL]: null,
     }[operacion.tipo] as 'ACTIVAR' | 'SUSPENDER' | 'DAR_DE_BAJA' | null;
 
     if (transicion === undefined) return sinSoporte(operacion);

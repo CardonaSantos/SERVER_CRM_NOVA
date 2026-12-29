@@ -1,3 +1,8 @@
+import { ServicioModule } from '../servicio/servicio.module';
+import { ESPERA } from './application/ports/espera.port';
+import { EsperaTemporizadorAdapter } from './infra/tiempo/espera-temporizador.adapter';
+import { EjecutorCambiarPerfilPppoeService } from './application/services/ejecutor-cambiar-perfil-pppoe.service';
+import { CrearYEjecutarCambioPlanPppoeUseCase } from './application/use-cases/crear-y-ejecutar-cambio-plan-pppoe.use-case';
 import { PPPOE_REACTIVACIONES } from './public/pppoe-reactivaciones.port';
 import { ReactivacionesPppoeService } from './application/services/reactivaciones-pppoe.service';
 import { Module } from '@nestjs/common';
@@ -72,6 +77,7 @@ import { PppoeCuentaAdopcionController } from './presentation/http/pppoe-cuenta-
     PppoeAuditoriaModule,
     PppoeAccesoInternetModule,
     MikroTikModule,
+    ServicioModule,
   ],
   providers: [
     AdoptarCuentaPppoeExistenteUseCase,
@@ -100,6 +106,7 @@ import { PppoeCuentaAdopcionController } from './presentation/http/pppoe-cuenta-
     EjecutorActivarSecretPppoeService,
     EjecutorSuspenderServicioPppoeService,
     EjecutorEliminarSecretPppoeService,
+    EjecutorCambiarPerfilPppoeService,
     /*
      * Orquestación
      */
@@ -109,6 +116,7 @@ import { PppoeCuentaAdopcionController } from './presentation/http/pppoe-cuenta-
     CrearYEjecutarSuspensionPppoeUseCase,
     RecuperarPppoeOperacionInterrumpidaUseCase,
     CrearYEjecutarEliminacionPppoeUseCase,
+    CrearYEjecutarCambioPlanPppoeUseCase,
     ProvisionarPppoeClienteManualUseCase,
     /*
      * Tokens / fachadas
@@ -119,6 +127,7 @@ import { PppoeCuentaAdopcionController } from './presentation/http/pppoe-cuenta-
       useExisting: PrepararPrealtaPppoeUseCase,
     },
     ReactivacionesPppoeService,
+    { provide: ESPERA, useClass: EsperaTemporizadorAdapter },
     {
       provide: PPPOE_REACTIVACIONES,
       useExisting: ReactivacionesPppoeService,

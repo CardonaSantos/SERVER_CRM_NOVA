@@ -1,3 +1,4 @@
+import { CambiarPlanClienteUseCase } from './application/use-cases/cambiar-plan-cliente.use-case';
 import { Module } from '@nestjs/common';
 import { VerifyCustomerModule } from 'src/credito/verify-customer/verify-customer.module';
 import { PrismaModule } from 'src/prisma/prisma.module';
@@ -80,6 +81,7 @@ import { CLIENTE } from './public/cliente.facade.port';
     ObtenerDetalleClienteUseCase,
     ObtenerClienteEdicionUseCase,
     SincronizarEstadoOperativoClienteUseCase,
+    CambiarPlanClienteUseCase,
     MarcarClienteDesinstaladoUseCase,
     // Fachada
     ClienteFacade,

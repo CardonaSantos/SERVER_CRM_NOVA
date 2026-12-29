@@ -6,4 +6,5 @@ export type {
   ClientePppoeCuentaDetalleActivacionAccion,
   ClientePppoeCuentaDetalleResult,
 } from '../domain/read-models/cliente-pppoe-cuenta-detalle.read-model';
+export { estadoAdmiteCambioDePlan } from '../domain/policies/cambio-plan-cuenta.policy';
 export { CuentaPppoeNoEncontradaError } from '../domain/errors/pppoe-cliente-cuenta.errors';

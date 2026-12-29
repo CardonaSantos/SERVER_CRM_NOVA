@@ -1,3 +1,4 @@
+import { TipoOperacionPppoe } from 'src/modules/pppoe-operacion/public/pppoe-operacion.types';
 import { Inject, Injectable } from '@nestjs/common';
 
 import { OrigenOperacionPppoe } from 'src/modules/pppoe-auditoria/public/pppoe-auditoria.types';
@@ -308,6 +309,13 @@ export class PppoeProvisionamientoService implements PppoeProvisionamientoPort {
 
     if (!operacionSolicitada) {
       throw new OperacionPppoeNoEncontradaError();
+    }
+
+    // Reintentar uno antiguo podría pisar un plan puesto después.
+    if (operacionSolicitada.tipo === TipoOperacionPppoe.CAMBIAR_PERFIL) {
+      throw new ProvisionamientoPppoeEstadoInvalidoError(
+        'Un cambio de plan no se reintenta: vuelve a cambiar el plan desde el cliente.',
+      );
     }
 
     const operacionRaizId =

@@ -27,6 +27,7 @@ export function accionesDeOperacion(params: {
   esUltimoIntento: boolean;
   /** La cuenta tiene otra operación pendiente, autorizada o ejecutando. */
   cuentaOcupada: boolean;
+  esCambioDePlan?: boolean;
 }): AccionesOperacionPppoe {
   const reintentar = accionReintentar(params);
 
@@ -59,6 +60,9 @@ function accionReintentar(
     return bloqueada('Solo se reintenta una operación fallida o parcial.');
   }
 
+  if (params.esCambioDePlan) {
+    return bloqueada('Vuelve a cambiar el plan desde el cliente.');
+  }
   if (
     params.contextoEliminacion === ContextoEliminacionPppoe.CONTEXTO_INVALIDO
   ) {

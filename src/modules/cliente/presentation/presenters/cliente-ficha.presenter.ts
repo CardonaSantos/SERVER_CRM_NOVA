@@ -58,8 +58,10 @@ export class ClienteFichaPresenter {
       empresa: nombrado(c.empresa),
       mikrotik: nombrado(c.mikrotik),
       cuentaPppoe: c.cuentaPppoe && {
+        cuentaPppoeId: c.cuentaPppoe.cuentaPppoeId,
         usuario: c.cuentaPppoe.usuario,
         estado: c.cuentaPppoe.estado,
+        admiteCambioDePlan: c.cuentaPppoe.admiteCambioDePlan,
       },
       IP: c.ip && {
         id: c.ip.id,

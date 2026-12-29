@@ -27,6 +27,7 @@ const tipoOperacionToDomainMap = {
     TipoOperacionPppoe.SUSPENDER_SERVICIO,
   [PrismaTipoOperacionPppoe.ELIMINAR_SECRET]:
     TipoOperacionPppoe.ELIMINAR_SECRET,
+  [PrismaTipoOperacionPppoe.CAMBIAR_PERFIL]: TipoOperacionPppoe.CAMBIAR_PERFIL,
 } satisfies Record<PrismaTipoOperacionPppoe, TipoOperacionPppoe>;
 
 /**
@@ -78,6 +79,7 @@ const tipoPasoToDomainMap = {
   [PrismaTipoPasoPppoe.REMOVER_SESION_ACTIVA]:
     TipoPasoPppoe.REMOVER_SESION_ACTIVA,
   [PrismaTipoPasoPppoe.ELIMINAR_SECRET]: TipoPasoPppoe.ELIMINAR_SECRET,
+  [PrismaTipoPasoPppoe.ACTUALIZAR_PERFIL]: TipoPasoPppoe.ACTUALIZAR_PERFIL,
 } satisfies Record<PrismaTipoPasoPppoe, TipoPasoPppoe>;
 
 /**
@@ -107,6 +109,7 @@ const tipoOperacionToPrismaMap = {
     PrismaTipoOperacionPppoe.SUSPENDER_SERVICIO,
   [TipoOperacionPppoe.ELIMINAR_SECRET]:
     PrismaTipoOperacionPppoe.ELIMINAR_SECRET,
+  [TipoOperacionPppoe.CAMBIAR_PERFIL]: PrismaTipoOperacionPppoe.CAMBIAR_PERFIL,
 } satisfies Record<TipoOperacionPppoe, PrismaTipoOperacionPppoe>;
 
 /**
@@ -158,6 +161,7 @@ const tipoPasoToPrismaMap = {
   [TipoPasoPppoe.REMOVER_SESION_ACTIVA]:
     PrismaTipoPasoPppoe.REMOVER_SESION_ACTIVA,
   [TipoPasoPppoe.ELIMINAR_SECRET]: PrismaTipoPasoPppoe.ELIMINAR_SECRET,
+  [TipoPasoPppoe.ACTUALIZAR_PERFIL]: PrismaTipoPasoPppoe.ACTUALIZAR_PERFIL,
 } satisfies Record<TipoPasoPppoe, PrismaTipoPasoPppoe>;
 
 /**
