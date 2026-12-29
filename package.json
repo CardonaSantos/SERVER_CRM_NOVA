@@ -25,6 +25,7 @@
     "prisma:seed": "npx prisma db seed",
     "seed:inicial": "npx prisma db seed",
     "seed:demo": "ts-node prisma/seed-demo.ts",
+    "seed:cortes": "ts-node -r tsconfig-paths/register prisma/seed-cortes.ts",
     "seed:reset": "ts-node prisma/seed-reset.ts",
     "test:mikrotik:ssh": "ts-node -r tsconfig-paths/register scripts/test-mikrotik-ssh.ts",
     "test:mikrotik:ssh:write": "ts-node -r tsconfig-paths/register scripts/test-mikrotik-ssh-write.ts",
