@@ -100,11 +100,8 @@ export class CrearTicketUseCase {
       titulo: ticket.titulo,
       nombreCliente: cliente?.nombre ?? null,
       clienteId: nuevo.clienteId,
-      // La referencia solo se usa si el cliente no tiene teléfono.
-      telefonos: [
-        cliente?.telefono ? null : cliente?.telefonoReferencia,
-        input.telefonoTemporal,
-      ],
+      // Los del cliente los decide mensajería; aquí solo el escrito a mano.
+      telefonos: [input.telefonoTemporal],
     });
 
     return { ticketId: ticket.id!, estado: ticket.fase };

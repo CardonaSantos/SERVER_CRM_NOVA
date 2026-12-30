@@ -122,7 +122,7 @@ describe('crear ticket', () => {
     expect(t.avisos.clienteTicketCreado).toHaveBeenCalledWith(
       expect.objectContaining({
         clienteId: 10,
-        telefonos: [null, '51111111'],
+        telefonos: ['51111111'],
       }),
     );
   });

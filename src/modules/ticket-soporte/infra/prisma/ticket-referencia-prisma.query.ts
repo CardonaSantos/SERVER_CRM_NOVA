@@ -22,21 +22,10 @@ export class TicketReferenciaPrismaQuery implements TicketReferenciaQueryPort {
   async clienteVigente(clienteId: number): Promise<ClienteDeAviso | null> {
     const cliente = await this.db.clienteInternet.findFirst({
       where: { id: clienteId, isEliminado: false },
-      select: {
-        nombre: true,
-        apellidos: true,
-        telefono: true,
-        contactoReferenciaTelefono: true,
-      },
+      select: { nombre: true, apellidos: true },
     });
 
-    return cliente
-      ? {
-          nombre: nombreCompleto(cliente),
-          telefono: cliente.telefono,
-          telefonoReferencia: cliente.contactoReferenciaTelefono,
-        }
-      : null;
+    return cliente ? { nombre: nombreCompleto(cliente) } : null;
   }
 
   async usuariosActivos(ids: number[]): Promise<number[]> {

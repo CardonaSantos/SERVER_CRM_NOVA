@@ -143,6 +143,35 @@ describe('TicketAvisosNotificacionAdapter', () => {
     );
   });
 
+  it('el aviso al cliente sale a cada número que recibe y al escrito a mano, sin repetir', async () => {
+    const mensajeria = {
+      telefonosDeCliente: jest
+        .fn()
+        .mockResolvedValue(['50255550001', '50255550002']),
+      normalizarTelefonos: jest.fn().mockReturnValue(['50255550002']),
+      enviarPlantilla: jest.fn().mockResolvedValue({ mensajeId: 'm' }),
+    };
+    const conMensajeria = new TicketAvisosNotificacionAdapter(
+      tiempoReal,
+      notificaciones as unknown as NotificacionFacadePort,
+      mensajeria as unknown as MensajeriaClienteFacadePort,
+      { get: () => 'plantilla' } as unknown as ConfigService,
+      new RelojFijo(AHORA),
+    );
+
+    await conMensajeria.clienteTicketCreado({
+      ticketId: 15,
+      titulo: 'Sin señal',
+      nombreCliente: 'Ana',
+      clienteId: 10,
+      telefonos: ['55550002'],
+    });
+
+    expect(
+      mensajeria.enviarPlantilla.mock.calls.map(([m]) => m.telefono),
+    ).toEqual(['50255550001', '50255550002']);
+  });
+
   it('un fallo de los avisos no lanza', async () => {
     tiempoReal.falla = new Error('caído');
     notificaciones.notificar.mockRejectedValue(new Error('base caída'));

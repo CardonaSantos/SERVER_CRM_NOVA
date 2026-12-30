@@ -43,7 +43,10 @@ export interface MensajeriaClienteFacadePort {
   /** Números listos para enviar; no quita repetidos. */
   normalizarTelefonos(crudos: Array<string | null | undefined>): string[];
 
-  /** Números del cliente que reciben mensajes, ya normalizados. */
+  /**
+   * Números del cliente que reciben mensajes; vacío si apagó WhatsApp o está
+   * eliminado.
+   */
   telefonosDeCliente(clienteId: number): Promise<string[]>;
 
   /** Envía un aviso por WhatsApp. Lanza si no se pudo o no se confirmó. */

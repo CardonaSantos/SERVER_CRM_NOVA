@@ -173,7 +173,7 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 | Los reportes deducen la ruta de un pago por `facturaRutaId`; los pagos nuevos la guardan en `rutaId` | `reporte` |
 | Mensajería sin probar por HTTP ni contra Meta (solo proveedor falso y base local) | Antes del deploy: una campaña a un número propio |
 | El webhook de Meta descarta los estados de entrega: `ENVIADO` es "aceptado por WhatsApp" | Si el dueño pide confirmar entregas |
-| Los tickets envían uno por uno por `MENSAJERIA_CLIENTE` sin registrar el envío; la tabla `RecordatorioPago` no se escribe (los avisos de factura quedan en `ComunicacionCliente`) | Tickets: si el dueño lo pide. La tabla se queda en la base |
+| El aviso de ticket se envía sin registrarse en «Comunicaciones» (y no depende de `MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO`). La tabla `RecordatorioPago` no se escribe (los avisos de factura quedan en `ComunicacionCliente`) | **De último** (dueño, 30-dic-2026): necesita migración y decisiones; todo en `mensajeria-clientes.md` §5. La tabla se queda en la base |
 | El React no envía token en plantillas y campañas, y crea plantillas contra la URL del POS | La UI nueva envía el token a la URL del CRM |
 | No hay forma de corregir a mano el estado de un cliente con PPPoE que quedó distinto al router (`cliente #7`). Propuesto: ruta aparte solo de super administrador, con contraseña | El dueño decide |
 | Revisar en producción clientes cuyo estado no coincide con el de su acceso PPPoE (ajustes manuales anteriores) | El dueño, antes del deploy |

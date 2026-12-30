@@ -2,8 +2,6 @@ export const TICKET_REFERENCIA_QUERY = Symbol('TICKET_REFERENCIA_QUERY');
 
 export type ClienteDeAviso = {
   nombre: string;
-  telefono: string | null;
-  telefonoReferencia: string | null;
 };
 
 /** Lecturas de lo que un ticket referencia: clientes, usuarios y catálogos. */

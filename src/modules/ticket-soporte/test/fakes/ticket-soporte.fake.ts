@@ -100,13 +100,7 @@ export class TicketReferenciaQueryFake implements TicketReferenciaQueryPort {
   soluciones = new Map([[7, 'Cambio de router']]);
 
   async clienteVigente(id: number) {
-    return this.clientes.has(id)
-      ? {
-          nombre: 'Cliente Uno',
-          telefono: '50000000',
-          telefonoReferencia: null,
-        }
-      : null;
+    return this.clientes.has(id) ? { nombre: 'Cliente Uno' } : null;
   }
 
   async usuariosActivos(ids: number[]) {

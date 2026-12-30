@@ -3,9 +3,13 @@ import {
   DESTINATARIO_QUERY,
   DestinatarioQueryPort,
 } from '../../domain/ports/destinatario-query.port';
-import { normalizarTelefonos } from '../../domain/policies/telefono.policy';
+import { telefonosDeEnvio } from '../../domain/policies/comunicacion.policy';
 
-/** Números de un cliente que reciben mensajes, listos para enviar. */
+/**
+ * Números de un cliente que reciben mensajes, listos para enviar. Con la misma
+ * regla que las campañas y la cola: vacío si el cliente está eliminado o tiene
+ * WhatsApp apagado.
+ */
 @Injectable()
 export class ObtenerTelefonosClienteUseCase {
   constructor(
@@ -15,6 +19,7 @@ export class ObtenerTelefonosClienteUseCase {
 
   async execute(input: { clienteId: number }): Promise<string[]> {
     const [cliente] = await this.destinatarios.findByIds([input.clienteId]);
-    return normalizarTelefonos([cliente?.telefono]);
+    if (!cliente || cliente.eliminado || !cliente.whatsappActivo) return [];
+    return telefonosDeEnvio(cliente.telefono);
   }
 }
