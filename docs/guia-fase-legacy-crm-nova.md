@@ -12,6 +12,7 @@
 > | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #48` (30-nov-2026): las dos ramas iguales, último ajuste antes de empezar la interfaz. Solo se mueve si el dueño lo pide |
 > | Producción (`main`) | `108c6ef`: **nada de este trabajo está desplegado**. `main` es ancestro de la rama |
 > | Para desplegar | §10 |
+> | App del técnico | `app-tecnico.md`: sesión, tickets e historial que la app Android debe adoptar |
 > | Prioridad de documentos | 1) `estandar-hexagonal-crm-nova.md` (forma de todo módulo) · 2) esta guía (estado, orden y cómo) · 3) `cambios-contrato-ui.md` (todo cambio visible) y `eventos-tiempo-real.md` (sockets) · 4) las guías de auth (historia) |
 >
 > **El repositorio es público** (comprobado el 27-nov-2026). No escribas aquí, en el código ni en
@@ -23,13 +24,13 @@
 
 | Medida | Valor |
 |---|---|
-| Módulos en `src/modules` | 35: **33 hechos** (los últimos, `cobranza` y `ciclo-facturacion`) y 2 de `reporte` que se quedan como están (`excel-reports`, `reports`) |
+| Módulos en `src/modules` | 36: **34 hechos** (el último, `usuario-historial`) y 2 de `reporte` que se quedan como están (`excel-reports`, `reports`) |
 | Pasos de la fase legacy (§3.2) hechos | 0, 1, 3 a 8, 11 a 20 y el bloque final |
 | Pasos por hacer | Ningún módulo de negocio. Queda lo transversal (§3.2: `Utils`, `shared`, `CustomDecoratorAuthToken`, `migrate.*`, `app.controller/service`) y preparar el despliegue (§10) |
 | En espera | 2 (roles): el dueño lo deja para después (30-nov-2026) |
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
-| Verificación | build verde · lint 59 (partió de 429) · Jest 1670/1670 en 207 suites |
+| Verificación | 30-dic: Jest 1905/1905 en 249 suites · `lint:check` 100 errores en todo el repo (la línea base de §2.3 era 59; los módulos tocados, sin errores) |
 | Migraciones por aplicar en producción | **21** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
@@ -135,7 +136,7 @@ Fuera del refactor de módulos: `excel-reports` y `reports` (se resuelven en el 
 | Orígenes permitidos | `src/common/http/origenes-permitidos.ts` | Lista de CORS compartida por HTTP y sockets |
 | Notificaciones y push | `src/modules/notificacion/public/` | Fachada `NOTIFICACION`: `notificar({ …, destino })` deja el aviso en la bandeja de cada destinatario activo y lo emite en vivo; `enviarPush({ usuarioId, … })` respeta las preferencias y nunca lanza por el proveedor |
 | Actor | `src/auth/decoradores/actor.decorator.ts` | `@Actor() actor: ActorHttp` (usuarioId, empresaId, rol, nombre, sesionId, ip, userAgent) |
-| Grupos de roles | `src/auth/roles/grupos-roles.ts` | `ROLES_OFICINA` (SUPER_ADMIN, ADMIN, COORDINADOR_OPERACIONES, OFICINA), `ROLES_ADMINISTRACION` (SUPER_ADMIN, ADMIN), `ROLES_SUPER_ADMIN`, `ROLES_TECNICO`; un grupo nuevo (p. ej. cobrador) se agrega **ahí** |
+| Grupos de roles | `src/auth/roles/grupos-roles.ts` | `ROLES_OFICINA` (SUPER_ADMIN, ADMIN, COORDINADOR_OPERACIONES, OFICINA), `ROLES_ADMINISTRACION` (SUPER_ADMIN, ADMIN), `ROLES_SUPERVISION` (administración y coordinador), `ROLES_SUPER_ADMIN`, `ROLES_TECNICO`; un grupo nuevo (p. ej. cobrador) se agrega **ahí** |
 | Endpoint retirado | `src/common/endpoint-retirado/` | `@EndpointRetirado()` → 410 |
 | Secreto interno | `src/common/secretos/` | `@RequiereSecretoInterno()` para integraciones públicas |
 | Conformidad | `scripts/conformidad-hexagonal.sh <modulo>` | Checklist §12 del estándar (solo `src/modules/<modulo>`) |
@@ -209,7 +210,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | Módulo en `src/modules` | Conformidad |
 |---|---|
 | `almacenamiento-media`, `cliente`, `cliente-cobranza`, `contrato-cliente`, `dashboard`, `empresa`, `mensajeria-cliente`, `mikrotik-router-credentials`, `notificacion`, `pppoe-credentials`, `real-time-location`, `ruta-cobro`, `servicio`, `ticket-soporte`, `ticket-soporte-historial`, `ticket-soporte-metrica`, `ubicacion`, `zona-facturacion`, `cobranza`, `ciclo-facturacion` | Sin hallazgos |
-| `facturacion`, `ticket-soporte-conformidad` | Solo el falso positivo del check 13 (un enum con un valor igual a un rol) |
+| `facturacion`, `ticket-soporte-conformidad`, `usuario-historial` | Solo el falso positivo del check 13 (un enum con un valor igual a un rol) |
 | `usuario` | Check 13: su enum de roles y la regla "siempre queda un super administrador activo" (es de datos, no de permisos) |
 | `tareas-programadas` | Check 6: el `never` del `switch` de situaciones y un `Error` de prueba en un spec |
 | `cliente-instalacion`, `cliente-desinstalacion`, `mikrotik-ssh`, `pppoe-acceso-internet`, `pppoe-auditoria`, `pppoe-automatizacion`, `pppoe-cliente-cuenta`, `pppoe-operacion`, `pppoe-perfil-homologacion` | Marcan líneas en el check 6 (`throw new Error`), que el estándar admite solo para errores de programación: revisar a mano cuando se toquen |
@@ -265,6 +266,8 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 30 dic | `cliente #9` | El alta deja elegir el número principal entre sus contactos (`contactos[].esPrincipal`) y copia en la ficha un contacto de referencia. Sin migración |
 | 30 dic | `cliente #10` | Todas las lecturas del teléfono salen del contacto principal (la ficha solo completa a quien no tiene), con la regla en `src/common/hexagonal/telefonos-cliente.ts`; los detalles donde se llama envían `telefonos` y la campaña los números que reciben. Sin migración |
 | 30 dic | `ticket-soporte #8`, `cliente #11` | El aviso de ticket usa la misma regla que campañas y cola (interruptor del cliente, sin caer en la referencia); la ficha envía `enviarRecordatorio` del cliente; destinatarios e interruptores documentados en `mensajeria-clientes.md`. Sin migración |
+| 30 dic | `usuario #3`, `usuario-historial #1` | Pedido por la interfaz: ficha del usuario con su historial (módulo de solo lectura `usuario-historial`, con exportación a Excel) y cierre de sesiones de otra cuenta (las de un super administrador, solo otro). La lista de usuarios la ve también el coordinador. Historial de tickets propio para la app del técnico (`/usuarios/yo/historial/tickets`). Sin migración |
+| 30 dic | `ticket-soporte #9` | El técnico ve y comenta los tickets que él creó; los asigna la oficina. No edita ni resuelve. Sin migración |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
@@ -347,8 +350,8 @@ Decisiones del dueño del **26-nov-2026**. Los nombres nuevos siguen §15 del es
 - **Tickets** (27-nov-2026): estados Abierta → En proceso → En revisión → Resuelta, y Cancelada;
   sin pausar ni archivar (los antiguos se ven en la fase equivalente, sin modificarse). Un ticket
   nunca se borra: se cancela con motivo. La oficina cambia cualquier estado y edita; asignar y fijar
-  lo puede cualquier rol menos el técnico; el técnico ve y comenta solo los suyos y solo los inicia y
-  envía a revisión; cualquiera con sesión crea. El reloj corre solo en proceso y sin registro no es cero; reabrir no suma a metas. El autor
+  lo puede cualquier rol menos el técnico; el técnico ve y comenta los asignados a él y los que él creó
+  (30-dic-2026) y solo inicia y envía a revisión los asignados; no edita ni resuelve; cualquiera con sesión crea. El reloj corre solo en proceso y sin registro no es cero; reabrir no suma a metas. El autor
   borra sus comentarios y la oficina cualquiera (borrado lógico); hasta 5 imágenes de 8 MB visibles
   por enlace. Solo el autor edita su texto (queda "editado", sin guardar el anterior); una imagen la
   quita el autor o la oficina. Etiquetas y soluciones se ocultan. La lista usa bandejas, búsqueda en todos los
@@ -370,7 +373,10 @@ Decisiones del dueño del **26-nov-2026**. Los nombres nuevos siguen §15 del es
   zona de facturación del cliente (sin zona, el día de activación). Un contrato no se edita desde la API
   por ahora.
 
-- **Usuarios** (27-nov-2026): la lista y el detalle los ve la administración; crear, editar, cambiar
+- **Usuarios** (27-nov-2026; lectura ampliada al coordinador el 30-dic-2026): la lista, el detalle y el
+  historial los ven la administración y el coordinador; las sesiones ajenas las cierra la
+  administración (las de un super administrador, solo otro super administrador); cada quien, también
+  el técnico, ve su propio historial de tickets; crear, editar, cambiar
   contraseñas, activar, desactivar, eliminar y restaurar es solo del super administrador. Cada uno edita
   su nombre, teléfono, descripción, avisos, avatar y portada; correo y rol, no. Eliminar es borrado
   lógico: su correo queda libre para otra cuenta y restaurar lo devuelve desactivado. Nadie se
