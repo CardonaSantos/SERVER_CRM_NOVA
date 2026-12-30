@@ -385,6 +385,7 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
         OR: [
           { searchNombre: contiene(termino) },
           { telefono: contiene(termino) },
+          { contactos: { some: { telefono: contiene(termino) } } },
           { dpi: contiene(termino) },
           { IP: { direccionIp: contiene(termino) } },
           { sector: { nombre: contiene(termino) } },

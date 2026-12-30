@@ -16,6 +16,7 @@ import { Roles } from 'src/auth/decoradores/roles.decorator';
 import { ROLES_OFICINA, ROLES_SIN_TECNICO } from 'src/auth/roles/grupos-roles';
 import { ActualizarContactoClienteUseCase } from '../../application/use-cases/actualizar-contacto-cliente.use-case';
 import { AgregarContactoClienteUseCase } from '../../application/use-cases/agregar-contacto-cliente.use-case';
+import { MarcarContactoPrincipalUseCase } from '../../application/use-cases/marcar-contacto-principal.use-case';
 import { ListarContactosClienteUseCase } from '../../application/use-cases/listar-contactos-cliente.use-case';
 import { QuitarContactoClienteUseCase } from '../../application/use-cases/quitar-contacto-cliente.use-case';
 import { ActualizarClienteUseCase } from '../../application/use-cases/actualizar-cliente.use-case';
@@ -63,13 +64,13 @@ function contratoDe(dto: CrearClienteDto | ActualizarClienteDto) {
   };
 }
 
-/** Sin relación el contacto queda como OTRO; con WhatsApp por defecto. */
+/** Sin relación el contacto queda como OTRO; no recibe mensajes si no se pide. */
 function contactoDe(dto: CrearContactoClienteDto): DatosContactoCliente {
   return {
     nombre: dto.nombre,
     telefono: dto.telefono,
     relacion: dto.relacion ?? RelacionContactoCliente.OTRO,
-    whatsapp: dto.whatsapp ?? true,
+    whatsapp: dto.whatsapp ?? false,
     nota: dto.nota ?? null,
   };
 }
@@ -94,6 +95,7 @@ export class ClienteController {
     private readonly agregarContacto: AgregarContactoClienteUseCase,
     private readonly actualizarContacto: ActualizarContactoClienteUseCase,
     private readonly quitarContacto: QuitarContactoClienteUseCase,
+    private readonly marcarPrincipal: MarcarContactoPrincipalUseCase,
   ) {}
 
   /** Tabla de clientes con su clasificación de crédito y la cartera. */
@@ -377,7 +379,23 @@ export class ClienteController {
     );
   }
 
-  /** Quita un contacto. Todos menos el técnico. */
+  /**
+   * Hace principal un contacto: queda recibiendo mensajes y el anterior deja
+   * de recibirlos. Devuelve los contactos. Todos menos el técnico.
+   */
+  @Post(':id/contactos/:contactoId/principal')
+  @HttpCode(200)
+  @Roles(...ROLES_SIN_TECNICO)
+  async marcarContactoPrincipal(
+    @Param('id', ParseIntPipe) clienteId: number,
+    @Param('contactoId', ParseIntPipe) contactoId: number,
+  ) {
+    return ClienteContactoPresenter.lista(
+      await this.marcarPrincipal.execute({ clienteId, contactoId }),
+    );
+  }
+
+  /** Quita un contacto (no el principal). Todos menos el técnico. */
   @Delete(':id/contactos/:contactoId')
   @HttpCode(204)
   @Roles(...ROLES_SIN_TECNICO)

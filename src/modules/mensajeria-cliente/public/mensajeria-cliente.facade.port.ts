@@ -43,6 +43,9 @@ export interface MensajeriaClienteFacadePort {
   /** Números listos para enviar; no quita repetidos. */
   normalizarTelefonos(crudos: Array<string | null | undefined>): string[];
 
+  /** Números del cliente que reciben mensajes, ya normalizados. */
+  telefonosDeCliente(clienteId: number): Promise<string[]>;
+
   /** Envía un aviso por WhatsApp. Lanza si no se pudo o no se confirmó. */
   enviarPlantilla(
     input: EnviarAvisoInput,

@@ -3,6 +3,7 @@ import { esTelefonoEntregable, normalizarTelefonos } from './telefono.policy';
 
 export type ClienteDestinatario = {
   id: number;
+  /** Los números que reciben mensajes, separados por coma. */
   telefono: string | null;
   eliminado: boolean;
   whatsappActivo: boolean;

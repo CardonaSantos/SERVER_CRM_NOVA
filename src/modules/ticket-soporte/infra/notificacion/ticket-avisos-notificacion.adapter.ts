@@ -113,9 +113,24 @@ export class TicketAvisosNotificacionAdapter implements TicketAvisosPort {
   }
 
   async clienteTicketCreado(aviso: AvisoClienteTicketCreado): Promise<void> {
+    let delCliente: string[] = [];
+    await this.sinLanzar(`teléfonos del ticket ${aviso.ticketId}`, [
+      async () => {
+        if (aviso.clienteId) {
+          delCliente = await this.mensajeria.telefonosDeCliente(
+            aviso.clienteId,
+          );
+        }
+      },
+    ]);
+    const destinos = new Set([
+      ...delCliente,
+      ...this.mensajeria.normalizarTelefonos(aviso.telefonos),
+    ]);
+
     await this.sinLanzar(
       `WhatsApp del ticket ${aviso.ticketId}`,
-      this.mensajeria.normalizarTelefonos(aviso.telefonos).map(
+      [...destinos].map(
         (telefono) => () =>
           this.mensajeria.enviarPlantilla({
             telefono,

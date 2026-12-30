@@ -2390,6 +2390,10 @@ model ClienteArchivo {
 
 /// Quién es el contacto adicional de un cliente.
 enum RelacionContactoCliente {
+  /// Número propio del cliente.
+  TITULAR
+  /// Quien sabe dar razón del cliente.
+  REFERENCIA
   FAMILIAR
   CONYUGE
   TRABAJO
@@ -2408,6 +2412,9 @@ model ClienteContacto {
   relacion      RelacionContactoCliente @default(OTRO)
   /// Si el número recibe mensajes de WhatsApp.
   whatsapp      Boolean                 @default(true)
+  /// El que se muestra en facturas y listados; copiado en `ClienteInternet.telefono`.
+  /// Uno por cliente (índice único parcial en la migración).
+  esPrincipal   Boolean                 @default(false)
   nota          String?
   creadoEn      DateTime                @default(now())
   actualizadoEn DateTime                @updatedAt

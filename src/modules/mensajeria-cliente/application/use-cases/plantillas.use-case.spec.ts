@@ -86,6 +86,7 @@ describe('Plantillas y avisos', () => {
       new EncolarComunicacionUseCase(cola, new RelojFijo()),
       new ObtenerEstadoComunicacionUseCase(cola),
       {} as never,
+      {} as never,
     );
     const [telefono] = fachada.normalizarTelefonos(['50000001']);
 

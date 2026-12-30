@@ -10,6 +10,10 @@ import {
 
 /** Fachada de mensajería falsa: registra lo encolado y nunca envía. */
 export class MensajeriaClienteFake implements MensajeriaClienteFacadePort {
+  telefonosDeCliente(): Promise<string[]> {
+    return Promise.resolve([]);
+  }
+
   encoladas: EncolarComunicacionInput[] = [];
   estados = new Map<string, EstadoComunicacionReadModel>();
   fallarAlEncolar = false;

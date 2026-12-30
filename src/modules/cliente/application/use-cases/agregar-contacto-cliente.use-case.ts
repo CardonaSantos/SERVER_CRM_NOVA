@@ -3,6 +3,7 @@ import {
   UNIDAD_DE_TRABAJO,
   UnidadDeTrabajoPort,
 } from 'src/common/transaccion/unidad-de-trabajo.port';
+import { RelacionContactoCliente } from '../../domain/enums/relacion-contacto-cliente.enum';
 import {
   ClienteContactosLimiteError,
   ClienteEliminadoError,
@@ -22,13 +23,14 @@ import {
   MAX_CONTACTOS_CLIENTE,
   normalizarContacto,
 } from '../../domain/policies/contacto.policy';
+import { TelefonosClienteService } from '../services/telefonos-cliente.service';
 
 export type AgregarContactoClienteInput = {
   clienteId: number;
   contacto: DatosContactoCliente;
 };
 
-/** Suma un contacto adicional (hasta el límite por cliente). Un cliente eliminado no cambia. */
+/** Suma un contacto (hasta el límite por cliente). Un cliente eliminado no cambia. */
 @Injectable()
 export class AgregarContactoClienteUseCase {
   constructor(
@@ -38,6 +40,7 @@ export class AgregarContactoClienteUseCase {
     private readonly contactos: ClienteContactoRepositoryPort,
     @Inject(UNIDAD_DE_TRABAJO)
     private readonly unidad: UnidadDeTrabajoPort,
+    private readonly telefonos: TelefonosClienteService,
   ) {}
 
   async execute(
@@ -50,13 +53,21 @@ export class AgregarContactoClienteUseCase {
       if (!cliente) throw new ClienteNoEncontradoError();
       if (cliente.isEliminado) throw new ClienteEliminadoError();
 
+      // Antes de sumar otro, lo de la ficha pasa a contactos para no perderse.
+      await this.telefonos.registrarDeFicha(cliente);
+
       if (
-        (await this.contactos.contar(input.clienteId)) >= MAX_CONTACTOS_CLIENTE
+        (await this.contactos.contarAdicionales(input.clienteId)) >=
+        MAX_CONTACTOS_CLIENTE
       ) {
         throw new ClienteContactosLimiteError(MAX_CONTACTOS_CLIENTE);
       }
 
-      return this.contactos.crear(input.clienteId, datos);
+      const creado = await this.contactos.crear(input.clienteId, datos);
+      if (creado.relacion === RelacionContactoCliente.REFERENCIA) {
+        await this.telefonos.copiarReferencia(cliente);
+      }
+      return creado;
     });
   }
 }

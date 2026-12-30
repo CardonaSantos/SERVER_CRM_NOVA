@@ -10,6 +10,7 @@ import {
 import { MAX_CONTACTOS_CLIENTE } from '../../domain/policies/contacto.policy';
 import { ClienteContactoRepositoryFake } from '../../test/fakes/cliente-contacto-repository.fake';
 import { ClienteRepositoryFake } from '../../test/fakes/cliente-repository.fake';
+import { TelefonosClienteService } from '../services/telefonos-cliente.service';
 import { ActualizarContactoClienteUseCase } from './actualizar-contacto-cliente.use-case';
 import { AgregarContactoClienteUseCase } from './agregar-contacto-cliente.use-case';
 import { ListarContactosClienteUseCase } from './listar-contactos-cliente.use-case';
@@ -40,9 +41,20 @@ describe('contactos adicionales del cliente', () => {
       clientes,
       contactos,
       new UnidadDeTrabajoEnMemoria(),
+      new TelefonosClienteService(clientes, contactos),
     );
-    actualizar = new ActualizarContactoClienteUseCase(clientes, contactos);
-    quitar = new QuitarContactoClienteUseCase(clientes, contactos);
+    actualizar = new ActualizarContactoClienteUseCase(
+      clientes,
+      contactos,
+      new UnidadDeTrabajoEnMemoria(),
+      new TelefonosClienteService(clientes, contactos),
+    );
+    quitar = new QuitarContactoClienteUseCase(
+      clientes,
+      contactos,
+      new UnidadDeTrabajoEnMemoria(),
+      new TelefonosClienteService(clientes, contactos),
+    );
   });
 
   it('agrega un contacto con el texto recortado', async () => {

@@ -10,6 +10,7 @@ export class ClienteContactoPresenter {
       telefono: c.telefono,
       relacion: c.relacion,
       whatsapp: c.whatsapp,
+      esPrincipal: c.esPrincipal,
       nota: c.nota,
       creadoEn: c.creadoEn.toISOString(),
       actualizadoEn: c.actualizadoEn.toISOString(),

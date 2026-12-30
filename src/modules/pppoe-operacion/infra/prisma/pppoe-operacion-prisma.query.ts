@@ -277,6 +277,9 @@ export class PppoeOperacionPrismaQuery implements PppoeOperacionQueryPort {
                           telefono: contains,
                         },
                         {
+                          contactos: { some: { telefono: contains } },
+                        },
+                        {
                           dpi: contains,
                         },
                       ],

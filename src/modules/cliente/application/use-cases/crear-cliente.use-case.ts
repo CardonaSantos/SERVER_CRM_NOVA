@@ -36,6 +36,7 @@ import {
   MAX_CONTACTOS_CLIENTE,
   normalizarContacto,
 } from '../../domain/policies/contacto.policy';
+import { TelefonosClienteService } from '../services/telefonos-cliente.service';
 import { ClienteContactosLimiteError } from '../../domain/errors/cliente.errors';
 import { CrearClienteProps } from '../../domain/props/cliente.props';
 import {
@@ -55,7 +56,7 @@ export type CrearClienteInput = {
   servicioIds: number[];
   /** Sin número no se registra contrato. */
   contrato?: Omit<GuardarContratoFisicoInput, 'clienteId'> | null;
-  /** Contactos adicionales; el teléfono principal y la referencia son del cliente. */
+  /** Contactos además del teléfono principal y la referencia de la ficha. */
   contactos?: DatosContactoCliente[];
 };
 
@@ -83,12 +84,13 @@ export class CrearClienteUseCase {
     @Inject(RELOJ) private readonly reloj: RelojPort,
     @Inject(CLIENTE_CONTACTO_REPOSITORY)
     private readonly contactos: ClienteContactoRepositoryPort,
+    private readonly telefonos: TelefonosClienteService,
   ) {}
 
   execute(input: CrearClienteInput): Promise<ClienteEntity> {
     const ahora = this.reloj.ahora();
     const nuevo = ClienteEntity.create(input.cliente, ahora);
-    const contactos = (input.contactos ?? []).map(normalizarContacto);
+    const contactos = (input.contactos ?? []).map((c) => normalizarContacto(c));
     if (contactos.length > MAX_CONTACTOS_CLIENTE) {
       throw new ClienteContactosLimiteError(MAX_CONTACTOS_CLIENTE);
     }
@@ -120,6 +122,8 @@ export class CrearClienteUseCase {
         );
       }
 
+      // El principal y la referencia primero, para que sean los más antiguos.
+      await this.telefonos.registrarDeFicha(cliente);
       await this.contactos.crearVarios(clienteId, contactos);
       await this.clientes.guardarIp(clienteId, input.ip);
       await this.clientes.reemplazarServicios(

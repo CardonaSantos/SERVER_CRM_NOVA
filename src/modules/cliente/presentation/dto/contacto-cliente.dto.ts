@@ -27,7 +27,7 @@ export class CrearContactoClienteDto {
   @IsEnum(RelacionContactoCliente)
   relacion?: RelacionContactoCliente;
 
-  /** Si el número recibe WhatsApp; por defecto sí */
+  /** Si el número recibe WhatsApp; por defecto no */
   @IsOptional()
   @IsBoolean()
   whatsapp?: boolean;
@@ -75,6 +75,8 @@ export class ContactoClienteResponseDto {
   telefono: string;
   relacion: RelacionContactoCliente;
   whatsapp: boolean;
+  /** El número que se muestra en facturas y listados. */
+  esPrincipal: boolean;
   nota: string | null;
   creadoEn: string;
   actualizadoEn: string;

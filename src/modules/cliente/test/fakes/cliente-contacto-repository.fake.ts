@@ -2,7 +2,9 @@ import { RelacionContactoCliente } from '../../domain/enums/relacion-contacto-cl
 import {
   ClienteContactoRepositoryPort,
   ContactoClienteReadModel,
+  DatosContactoGuardado,
 } from '../../domain/ports/cliente-contacto-repository.port';
+import { ClienteContactoPrincipalDuplicadoError } from '../../domain/errors/cliente.errors';
 import { DatosContactoCliente } from '../../domain/policies/contacto.policy';
 
 const FECHA = new Date('2026-12-01T12:00:00.000Z');
@@ -16,7 +18,7 @@ export class ClienteContactoRepositoryFake
 
   sembrar(
     clienteId: number,
-    datos: Partial<DatosContactoCliente> = {},
+    datos: Partial<DatosContactoGuardado> = {},
   ): ContactoClienteReadModel {
     const fila: ContactoClienteReadModel = {
       id: this.siguiente++,
@@ -26,6 +28,7 @@ export class ClienteContactoRepositoryFake
       relacion: RelacionContactoCliente.FAMILIAR,
       whatsapp: true,
       nota: null,
+      esPrincipal: false,
       creadoEn: FECHA,
       actualizadoEn: FECHA,
       ...datos,
@@ -35,12 +38,18 @@ export class ClienteContactoRepositoryFake
   }
 
   listar(clienteId: number): Promise<ContactoClienteReadModel[]> {
-    return Promise.resolve(this.filas.filter((f) => f.clienteId === clienteId));
+    return Promise.resolve(
+      this.filas
+        .filter((f) => f.clienteId === clienteId)
+        .sort((a, b) => Number(b.esPrincipal) - Number(a.esPrincipal))
+        .map((f) => ({ ...f })),
+    );
   }
 
-  contar(clienteId: number): Promise<number> {
+  contarAdicionales(clienteId: number): Promise<number> {
     return Promise.resolve(
-      this.filas.filter((f) => f.clienteId === clienteId).length,
+      this.filas.filter((f) => f.clienteId === clienteId && !f.esPrincipal)
+        .length,
     );
   }
 
@@ -57,12 +66,15 @@ export class ClienteContactoRepositoryFake
 
   crear(
     clienteId: number,
-    datos: DatosContactoCliente,
+    datos: DatosContactoGuardado,
   ): Promise<ContactoClienteReadModel> {
     return Promise.resolve(this.sembrar(clienteId, datos));
   }
 
-  crearVarios(clienteId: number, datos: DatosContactoCliente[]): Promise<void> {
+  crearVarios(
+    clienteId: number,
+    datos: DatosContactoGuardado[],
+  ): Promise<void> {
     datos.forEach((d) => this.sembrar(clienteId, d));
     return Promise.resolve();
   }
@@ -74,6 +86,25 @@ export class ClienteContactoRepositoryFake
     const indice = this.filas.findIndex((f) => f.id === contactoId);
     this.filas[indice] = { ...this.filas[indice], ...datos };
     return Promise.resolve(this.filas[indice]);
+  }
+
+  marcarPrincipal(
+    contactoId: number,
+    esPrincipal: boolean,
+    whatsapp: boolean,
+  ): Promise<void> {
+    const fila = this.filas.find((f) => f.id === contactoId)!;
+    if (
+      esPrincipal &&
+      this.filas.some(
+        (f) =>
+          f.clienteId === fila.clienteId && f.esPrincipal && f.id !== fila.id,
+      )
+    ) {
+      return Promise.reject(new ClienteContactoPrincipalDuplicadoError());
+    }
+    Object.assign(fila, { esPrincipal, whatsapp });
+    return Promise.resolve();
   }
 
   eliminar(contactoId: number): Promise<void> {

@@ -20,6 +20,9 @@ export type AvisoClienteTicketCreado = {
   ticketId: number;
   titulo: string | null;
   nombreCliente: string | null;
+  /** Se avisa a sus números que reciben mensajes. */
+  clienteId: number | null;
+  /** Números sueltos además de los del cliente. */
   telefonos: Array<string | null | undefined>;
 };
 

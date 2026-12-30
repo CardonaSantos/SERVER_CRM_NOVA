@@ -30,7 +30,7 @@
 | No se refactorizan (dueño, 27-nov-2026) | 9 (`credito`), 10 (`mikro-tik`) y `reporte` (`generate-reports`, `excel-reports`, `reports`) |
 | Pendiente propio de tickets | Firma del cliente en el teléfono del técnico (§7) |
 | Verificación | build verde · lint 59 (partió de 429) · Jest 1670/1670 en 207 suites |
-| Migraciones por aplicar en producción | **18** (§10.2) |
+| Migraciones por aplicar en producción | **21** (§10.2) |
 | Commits sobre `main` | Más de 200 |
 
 **Siguiente paso:** el refactor de módulos está **terminado** (30-nov-2026): el bloque final cerró con `tareas-programadas #1–#4`, la cola de comunicaciones, el corte por zona, la exclusión y el historial, `cobranza #1–#3` y `ciclo-facturacion #1–#2` (`src/zona-facturacion-cron` borrado). **Ahora toca la interfaz** (dueño, 30-nov-2026): se construye con `docs/cambios-contrato-ui.md` y `docs/eventos-tiempo-real.md`; los roles (H2) se dejan para después. Estado de la interfaz y orden propuesto: **§13**. Siguen pendientes, a elección del dueño: lo transversal de §3.2 (`Utils` lo usan módulos hexagonales y los excluidos; `shared/` y `CustomDecoratorAuthToken/` no los usa nadie; `migrate.module.ts` no está registrado), H2 (roles, en espera), la firma del cliente en tickets (§7) y preparar el despliegue (§10, con §10.5 y §10.6). Pendiente suelto y autorizado: comprobar el reporte de cobranza de `generate-reports` con el pipe estricto y, si falla, el cambio mínimo en un commit aparte (§6.2).
@@ -261,6 +261,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 1 dic | `zona-facturacion #7` | El corte de una zona comprueba la contraseña (la ruta la pedía pero no la verificaba). Hallazgo de la interfaz Angular |
 | 1 dic | `cobranza #4` | Aprobar un lote y reintentar un cliente comprueban la contraseña (llevaban `@OperacionSensible` sin verificarla) y reciben `{ contrasenaActual }` |
 | 29 dic | `pppoe-automatizacion #18`, `seeds #2` | `POST /pppoe-cuentas/:id/cambiar-plan`: operación `CAMBIAR_PERFIL` (router primero; restaura si el cliente no reconecta) y CRM en una unidad de trabajo; editar el cliente ya no cambia el plan con PPPoE en el router. Migración aditiva aplicada solo en local. Probado por el dueño en el router de pruebas |
+| 30 dic | `cliente #8` | Número principal: el teléfono y la referencia pasan a `ClienteContacto` (`esPrincipal`, interruptor de mensajes) y la ficha guarda la copia; mensajería y avisos de ticket escriben a los contactos encendidos; ruta para hacer principal un contacto; script `contactos:migrar` con confirmación. Migración aditiva aplicada solo en local; script probada por el dueño en local |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
@@ -762,14 +763,15 @@ momento.
 2. Interfaz y app Android listas (§10.4).
 3. Respaldo de la base y prueba de restauración.
 4. Variables de entorno (§10.3), Node 24, `npm ci`, `npx prisma generate`, `npm run build`.
-5. `npx prisma migrate deploy` **antes** de arrancar esta versión.
+5. `npx prisma migrate deploy` **antes** de arrancar esta versión. Después de arrancar, activar los
+   contactos con `npm run contactos:migrar` desde una terminal (§10.7).
 6. Revisar el comando de arranque: la compilación genera `dist/src/main.js`.
 7. Arrancar, comprobar el log del guard y del pipe en modo estricto y que los crons se registran.
 8. Todos los usuarios vuelven a iniciar sesión.
 
 El detalle de la etapa auth está en §6 de `guia-post-auth-refactor-hexagonal-crm-nova.md`.
 
-### 10.2 Migraciones pendientes (18)
+### 10.2 Migraciones pendientes (21)
 
 Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indicado.
 
@@ -793,6 +795,9 @@ Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indi
 | `20261130030000_modo_corte_y_exclusion` | Enum `ModoCorteZona`; cinco columnas de corte en `FacturacionZona` (todas las zonas quedan en `DESACTIVADO`); cuatro de exclusión del corte en `ClienteInternet`; dos valores nuevos en `TipoCambioEstadoCliente` (`ADD VALUE`, requiere PostgreSQL 12 o más) |
 | `20261130040000_modo_corte_desde` | Columna opcional `FacturacionZona.modoCorteDesde` (desde cuándo la zona está en su modo de corte) |
 | `20261130050000_cobranza_casos_y_lotes` | Tablas `CasoMora`, `LoteCorte`, `RenglonCorte` y `LoteCorteEvento` con sus 8 enums; tres índices únicos parciales (un caso abierto por cliente, un lote de la jornada por zona y día, un renglón activo por caso) y las llaves de `ComunicacionCliente.casoMoraId` y `renglonCorteId` (columnas vacías hasta ahora) |
+| `20261201010000_cliente_contactos` | Tabla `ClienteContacto` y su enum |
+| `20261229000000_pppoe_cambio_perfil` | Valor nuevo en el enum de operaciones PPPoE para el cambio de plan |
+| `20261230000000_cliente_contacto_principal` | Columna `ClienteContacto.esPrincipal`, índice único parcial (un principal por cliente) y valores `TITULAR` y `REFERENCIA` |
 
 `prisma/departamentos-municipios.sql` es solo para instalaciones nuevas.
 
@@ -855,6 +860,18 @@ El resto (WhatsApp, Meta, almacenamiento, Firebase, MikroTik, plantillas) no cam
   codificada dos veces): ponerles una nueva.
 - Antes de confiar en las gráficas de historia: revisar si hay facturas o pagos cargados en bloque (en
   la copia local casi todos los pagos se registraron un mismo día y salen como cobrados ese mes).
+
+---
+
+### 10.7 Activación de los contactos (una vez, con respaldo hecho)
+
+`npm run contactos:migrar` copia el teléfono de cada ficha como número principal (recibe mensajes) y
+la referencia como contacto (no los recibe). Muestra el plan y los formatos que conviene revisar (sin
+datos personales) y **no escribe nada** hasta que se teclea `MIGRAR`; sin terminal solo simula. No
+cambia las columnas de la ficha y se puede repetir: quien ya tiene principal no se toca. Antes de
+ejecutarla, la mensajería usa el teléfono de la ficha, como hoy. Ensayarla primero sobre una copia
+reciente de producción. Si se vuelve a la versión anterior y se editan teléfonos allí, al regresar la
+script lista los clientes cuya ficha ya no coincide con su principal.
 
 ---
 

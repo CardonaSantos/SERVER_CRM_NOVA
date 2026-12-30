@@ -900,6 +900,9 @@ export class ClientePppoeCuentaPrismaQuery
                     telefono: contains,
                   },
                   {
+                    contactos: { some: { telefono: contains } },
+                  },
+                  {
                     dpi: contains,
                   },
                 ],

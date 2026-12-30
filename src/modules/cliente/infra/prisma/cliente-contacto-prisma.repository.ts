@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { ClienteContacto } from '@prisma/client';
+import { ClienteContacto, Prisma } from '@prisma/client';
 import { PrismaTransaccional } from 'src/common/transaccion/prisma-transaccional.service';
 import { RelacionContactoCliente } from '../../domain/enums/relacion-contacto-cliente.enum';
+import { ClienteContactoPrincipalDuplicadoError } from '../../domain/errors/cliente.errors';
 import {
   ClienteContactoRepositoryPort,
   ContactoClienteReadModel,
+  DatosContactoGuardado,
 } from '../../domain/ports/cliente-contacto-repository.port';
 import { DatosContactoCliente } from '../../domain/policies/contacto.policy';
 
@@ -18,6 +20,7 @@ export const aContactoReadModel = (
   relacion: r.relacion as RelacionContactoCliente,
   whatsapp: r.whatsapp,
   nota: r.nota,
+  esPrincipal: r.esPrincipal,
   creadoEn: r.creadoEn,
   actualizadoEn: r.actualizadoEn,
 });
@@ -35,14 +38,16 @@ export class ClienteContactoPrismaRepository
   async listar(clienteId: number): Promise<ContactoClienteReadModel[]> {
     const filas = await this.db.clienteContacto.findMany({
       where: { clienteId },
-      orderBy: { id: 'asc' },
+      orderBy: [{ esPrincipal: 'desc' }, { id: 'asc' }],
     });
 
     return filas.map(aContactoReadModel);
   }
 
-  contar(clienteId: number): Promise<number> {
-    return this.db.clienteContacto.count({ where: { clienteId } });
+  contarAdicionales(clienteId: number): Promise<number> {
+    return this.db.clienteContacto.count({
+      where: { clienteId, esPrincipal: false },
+    });
   }
 
   async findById(
@@ -58,7 +63,7 @@ export class ClienteContactoPrismaRepository
 
   async crear(
     clienteId: number,
-    datos: DatosContactoCliente,
+    datos: DatosContactoGuardado,
   ): Promise<ContactoClienteReadModel> {
     return aContactoReadModel(
       await this.db.clienteContacto.create({ data: { clienteId, ...datos } }),
@@ -67,7 +72,7 @@ export class ClienteContactoPrismaRepository
 
   async crearVarios(
     clienteId: number,
-    datos: DatosContactoCliente[],
+    datos: DatosContactoGuardado[],
   ): Promise<void> {
     if (datos.length === 0) return;
 
@@ -86,6 +91,27 @@ export class ClienteContactoPrismaRepository
         data: datos,
       }),
     );
+  }
+
+  async marcarPrincipal(
+    contactoId: number,
+    esPrincipal: boolean,
+    whatsapp: boolean,
+  ): Promise<void> {
+    try {
+      await this.db.clienteContacto.update({
+        where: { id: contactoId },
+        data: { esPrincipal, whatsapp },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ClienteContactoPrincipalDuplicadoError();
+      }
+      throw error;
+    }
   }
 
   async eliminar(contactoId: number): Promise<void> {

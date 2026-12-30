@@ -7,6 +7,10 @@ import { EstadoComunicacionReadModel } from 'src/modules/mensajeria-cliente/publ
 
 /** Cola falsa: una comunicación por clave y nunca envía. */
 export class MensajeriaClienteFake implements MensajeriaClienteFacadePort {
+  telefonosDeCliente(): Promise<string[]> {
+    return Promise.resolve([]);
+  }
+
   readonly encoladas: EncolarComunicacionInput[] = [];
   private readonly claves = new Map<string, number>();
 

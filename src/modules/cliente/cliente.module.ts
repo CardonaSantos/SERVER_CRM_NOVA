@@ -13,6 +13,8 @@ import { CLASIFICACION_CREDITO } from './application/ports/clasificacion-credito
 import { ActualizarClienteUseCase } from './application/use-cases/actualizar-cliente.use-case';
 import { ActualizarContactoClienteUseCase } from './application/use-cases/actualizar-contacto-cliente.use-case';
 import { AgregarContactoClienteUseCase } from './application/use-cases/agregar-contacto-cliente.use-case';
+import { MarcarContactoPrincipalUseCase } from './application/use-cases/marcar-contacto-principal.use-case';
+import { TelefonosClienteService } from './application/services/telefonos-cliente.service';
 import { ListarContactosClienteUseCase } from './application/use-cases/listar-contactos-cliente.use-case';
 import { QuitarContactoClienteUseCase } from './application/use-cases/quitar-contacto-cliente.use-case';
 import { ActualizarIpClienteUseCase } from './application/use-cases/actualizar-ip-cliente.use-case';
@@ -74,6 +76,7 @@ import { CLIENTE } from './public/cliente.facade.port';
     AgregarContactoClienteUseCase,
     ActualizarContactoClienteUseCase,
     QuitarContactoClienteUseCase,
+    MarcarContactoPrincipalUseCase,
     ListarClientesUseCase,
     ListarClientesRutaUseCase,
     ListarClientesCampaniaUseCase,
@@ -83,6 +86,8 @@ import { CLIENTE } from './public/cliente.facade.port';
     SincronizarEstadoOperativoClienteUseCase,
     CambiarPlanClienteUseCase,
     MarcarClienteDesinstaladoUseCase,
+    // Services
+    TelefonosClienteService,
     // Fachada
     ClienteFacade,
     { provide: CLIENTE, useExisting: ClienteFacade },

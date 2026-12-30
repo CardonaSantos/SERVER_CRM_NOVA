@@ -34,6 +34,7 @@ import {
   ClienteNoEncontradoError,
 } from '../../domain/errors/cliente.errors';
 import { leerCoordenadas } from '../../domain/policies/coordenadas.policy';
+import { TelefonosClienteService } from '../services/telefonos-cliente.service';
 import {
   CLIENTE_REPOSITORY,
   ClienteRepositoryPort,
@@ -94,6 +95,7 @@ export class ActualizarClienteUseCase {
     @Inject(PPPOE_ACCESO_INTERNET)
     private readonly accesos: PppoeAccesoInternetFacadePort,
     @Inject(RELOJ) private readonly reloj: RelojPort,
+    private readonly telefonos: TelefonosClienteService,
   ) {}
 
   execute(input: ActualizarClienteInput): Promise<ClienteEntity> {
@@ -135,6 +137,7 @@ export class ActualizarClienteUseCase {
         await this.verificarPlanEditable(input.clienteId);
       }
       const ubicacionAnterior = ubicacionDe(cliente);
+      const fichaAnterior = cliente.toPrimitives();
 
       cliente.actualizarPerfil(input.perfil);
       cliente.actualizarAsignaciones(input.asignaciones);
@@ -148,6 +151,20 @@ export class ActualizarClienteUseCase {
       }
 
       const guardado = await this.clientes.update(cliente);
+
+      // Solo si cambiaron: reenviar lo mismo no mueve los contactos.
+      const ficha = guardado.toPrimitives();
+      if (ficha.telefono !== fichaAnterior.telefono) {
+        await this.telefonos.alCambiarTelefono(guardado);
+      }
+      if (
+        ficha.contactoReferenciaNombre !==
+          fichaAnterior.contactoReferenciaNombre ||
+        ficha.contactoReferenciaTelefono !==
+          fichaAnterior.contactoReferenciaTelefono
+      ) {
+        await this.telefonos.alCambiarReferencia(guardado);
+      }
 
       const coordenadas = leerCoordenadas(input.coordenadas);
       if (coordenadas) {

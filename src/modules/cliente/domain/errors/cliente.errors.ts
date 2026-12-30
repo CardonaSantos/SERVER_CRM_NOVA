@@ -108,7 +108,27 @@ export class ClienteContactosLimiteError extends DomainError {
   readonly tipo: TipoErrorDominio = 'CONFLICTO';
 
   constructor(limite: number) {
-    super(`Un cliente admite hasta ${limite} contactos adicionales.`);
+    super(`Un cliente admite hasta ${limite} contactos además del principal.`);
+  }
+}
+
+export class ClienteContactoPrincipalError extends DomainError {
+  readonly codigo = 'CLIENTE_CONTACTO_PRINCIPAL';
+  readonly tipo: TipoErrorDominio = 'CONFLICTO';
+
+  constructor() {
+    super('Marca otro número como principal antes de quitar este.');
+  }
+}
+
+export class ClienteContactoPrincipalDuplicadoError extends DomainError {
+  readonly codigo = 'CLIENTE_CONTACTO_PRINCIPAL_DUPLICADO';
+  readonly tipo: TipoErrorDominio = 'CONFLICTO';
+
+  constructor() {
+    super(
+      'El número principal cambió mientras se guardaba. Vuelve a intentar.',
+    );
   }
 }
 

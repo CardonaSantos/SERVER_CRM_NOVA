@@ -99,8 +99,10 @@ export class CrearTicketUseCase {
       ticketId: ticket.id!,
       titulo: ticket.titulo,
       nombreCliente: cliente?.nombre ?? null,
+      clienteId: nuevo.clienteId,
+      // La referencia solo se usa si el cliente no tiene teléfono.
       telefonos: [
-        cliente?.telefono ?? cliente?.telefonoReferencia,
+        cliente?.telefono ? null : cliente?.telefonoReferencia,
         input.telefonoTemporal,
       ],
     });

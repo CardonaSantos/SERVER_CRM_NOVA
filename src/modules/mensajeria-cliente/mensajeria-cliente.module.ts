@@ -29,6 +29,7 @@ import { CAMPANIA_QUERY } from './domain/ports/campania-query.port';
 import { CAMPANIA_REPOSITORY } from './domain/ports/campania-repository.port';
 import { COMUNICACION_QUERY } from './domain/ports/comunicacion-query.port';
 import { COMUNICACION_REPOSITORY } from './domain/ports/comunicacion-repository.port';
+import { ObtenerTelefonosClienteUseCase } from './application/use-cases/obtener-telefonos-cliente.use-case';
 import { DESTINATARIO_QUERY } from './domain/ports/destinatario-query.port';
 import { mensajeriaConfigProvider } from './infra/config/mensajeria-config.provider';
 import { tarifasWhatsappProvider } from './infra/config/tarifas-whatsapp.provider';
@@ -65,6 +66,7 @@ import { MENSAJERIA_CLIENTE } from './public/mensajeria-cliente.facade.port';
     ComunicacionClienteController,
   ],
   providers: [
+    ObtenerTelefonosClienteUseCase,
     // Casos de uso
     ListarPlantillasUseCase,
     CrearPlantillaUseCase,

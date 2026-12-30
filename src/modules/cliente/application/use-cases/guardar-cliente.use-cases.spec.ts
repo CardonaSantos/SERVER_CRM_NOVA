@@ -25,6 +25,7 @@ import {
   ContratoClienteFacadePort,
   GuardarContratoFisicoInput,
 } from '../../../contrato-cliente/public/contrato-cliente.facade.port';
+import { TelefonosClienteService } from '../services/telefonos-cliente.service';
 import { ActualizarClienteUseCase } from './actualizar-cliente.use-case';
 import { ActualizarIpClienteUseCase } from './actualizar-ip-cliente.use-case';
 import {
@@ -135,6 +136,7 @@ describe('alta y edición de clientes', () => {
         ubicaciones,
         reloj,
         contactosFake,
+        new TelefonosClienteService(clientes, contactosFake),
       );
     }
 
@@ -307,6 +309,7 @@ describe('alta y edición de clientes', () => {
         ubicaciones,
         accesos,
         reloj,
+        new TelefonosClienteService(clientes, contactosFake),
       );
 
     it('verifica el plan y los servicios que llegan, con el cliente', async () => {

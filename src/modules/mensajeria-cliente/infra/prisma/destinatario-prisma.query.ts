@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ClienteDestinatario } from '../../domain/policies/destinatarios.policy';
+import { telefonosQueReciben } from '../../domain/policies/telefonos-que-reciben.policy';
 import { DestinatarioQueryPort } from '../../domain/ports/destinatario-query.port';
 
 @Injectable()
@@ -16,12 +17,16 @@ export class DestinatarioPrismaQuery implements DestinatarioQueryPort {
         isEliminado: true,
         whatsappActivo: true,
         enviarRecordatorio: true,
+        contactos: {
+          select: { telefono: true, whatsapp: true, esPrincipal: true },
+          orderBy: [{ esPrincipal: 'desc' }, { id: 'asc' }],
+        },
       },
     });
 
     return records.map((r) => ({
       id: r.id,
-      telefono: r.telefono,
+      telefono: telefonosQueReciben(r.telefono, r.contactos),
       eliminado: r.isEliminado,
       whatsappActivo: r.whatsappActivo,
       enviarRecordatorio: r.enviarRecordatorio,

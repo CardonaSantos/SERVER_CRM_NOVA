@@ -168,7 +168,7 @@ const SELECT_DETALLE = {
       },
     },
   },
-  contactos: { orderBy: { id: 'asc' } },
+  contactos: { orderBy: [{ esPrincipal: 'desc' }, { id: 'asc' }] },
   clienteServicios: {
     select: {
       id: true,
@@ -312,7 +312,7 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
         servicioInternet: {
           select: { id: true, nombre: true, velocidad: true },
         },
-        contactos: { orderBy: { id: 'asc' } },
+        contactos: { orderBy: [{ esPrincipal: 'desc' }, { id: 'asc' }] },
         clienteServicios: { select: { servicio: NOMBRADO } },
         medias: { select: IMAGEN },
         ContratoFisico: {
