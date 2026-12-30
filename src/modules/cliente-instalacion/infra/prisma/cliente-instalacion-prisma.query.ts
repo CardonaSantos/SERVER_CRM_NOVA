@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import {
+  telefonoPrincipal,
+  telefonosDelCliente,
+} from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
   aDesplazamiento,
@@ -162,6 +167,13 @@ export class ClienteInstalacionPrismaQuery
         },
         {
           cliente: {
+            contactos: {
+              some: { telefono: { contains: search, mode: 'insensitive' } },
+            },
+          },
+        },
+        {
+          cliente: {
             dpi: {
               contains: search,
               mode: 'insensitive',
@@ -193,6 +205,7 @@ export class ClienteInstalacionPrismaQuery
               nombre: true,
               apellidos: true,
               telefono: true,
+              contactos: CONTACTOS_TELEFONO,
               dpi: true,
               direccion: true,
             },
@@ -265,7 +278,10 @@ export class ClienteInstalacionPrismaQuery
             id: record.cliente.id,
             nombre: record.cliente.nombre,
             apellidos: record.cliente.apellidos,
-            telefono: record.cliente.telefono,
+            telefono: telefonoPrincipal(
+              record.cliente.telefono,
+              record.cliente.contactos,
+            ),
             dpi: record.cliente.dpi,
             direccion: record.cliente.direccion,
           },
@@ -350,6 +366,9 @@ export class ClienteInstalacionPrismaQuery
             nombre: true,
             apellidos: true,
             telefono: true,
+            contactos: CONTACTOS_TELEFONO,
+            contactoReferenciaNombre: true,
+            contactoReferenciaTelefono: true,
             dpi: true,
             direccion: true,
           },
@@ -506,7 +525,14 @@ export class ClienteInstalacionPrismaQuery
         id: record.cliente.id,
         nombre: record.cliente.nombre,
         apellidos: record.cliente.apellidos,
-        telefono: record.cliente.telefono,
+        telefono: telefonoPrincipal(
+          record.cliente.telefono,
+          record.cliente.contactos,
+        ),
+        telefonos: telefonosDelCliente(
+          record.cliente,
+          record.cliente.contactos,
+        ),
         dpi: record.cliente.dpi,
         direccion: record.cliente.direccion,
       },
@@ -681,6 +707,13 @@ export class ClienteInstalacionPrismaQuery
         },
         {
           cliente: {
+            contactos: {
+              some: { telefono: { contains: search, mode: 'insensitive' } },
+            },
+          },
+        },
+        {
+          cliente: {
             dpi: {
               contains: search,
               mode: 'insensitive',
@@ -705,6 +738,7 @@ export class ClienteInstalacionPrismaQuery
               nombre: true,
               apellidos: true,
               telefono: true,
+              contactos: CONTACTOS_TELEFONO,
               dpi: true,
               direccion: true,
             },
@@ -811,7 +845,10 @@ export class ClienteInstalacionPrismaQuery
             id: record.cliente.id,
             nombre: record.cliente.nombre,
             apellidos: record.cliente.apellidos,
-            telefono: record.cliente.telefono,
+            telefono: telefonoPrincipal(
+              record.cliente.telefono,
+              record.cliente.contactos,
+            ),
             dpi: record.cliente.dpi,
             direccion: record.cliente.direccion,
           },
@@ -877,8 +914,10 @@ export class ClienteInstalacionPrismaQuery
             nombre: true,
             apellidos: true,
             telefono: true,
+            contactos: CONTACTOS_TELEFONO,
             dpi: true,
             direccion: true,
+            contactoReferenciaNombre: true,
             contactoReferenciaTelefono: true,
             observaciones: true,
             municipio: {
@@ -1016,7 +1055,14 @@ export class ClienteInstalacionPrismaQuery
         id: record.cliente.id,
         nombre: record.cliente.nombre,
         apellidos: record.cliente.apellidos,
-        telefono: record.cliente.telefono,
+        telefono: telefonoPrincipal(
+          record.cliente.telefono,
+          record.cliente.contactos,
+        ),
+        telefonos: telefonosDelCliente(
+          record.cliente,
+          record.cliente.contactos,
+        ),
         telefonoReferencia: record.cliente.contactoReferenciaTelefono,
         dpi: record.cliente.dpi,
         direccion: record.cliente.direccion,

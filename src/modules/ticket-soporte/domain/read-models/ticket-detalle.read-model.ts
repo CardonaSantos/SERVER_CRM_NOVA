@@ -1,3 +1,4 @@
+import { ContactoTelefono } from 'src/common/hexagonal/telefonos-cliente';
 import { CicloTrabajo } from '../policies/tiempos-ticket.policy';
 import {
   ClienteDeTicket,
@@ -15,6 +16,8 @@ export type ArchivoClienteTicket = {
 
 export type ClienteDetalleTicket = ClienteDeTicket & {
   telefonoReferencia: string | null;
+  /** Todos los números para llamar, con el principal primero. */
+  telefonos: ContactoTelefono[];
   municipio: string | null;
   departamento: string | null;
   observaciones: string | null;

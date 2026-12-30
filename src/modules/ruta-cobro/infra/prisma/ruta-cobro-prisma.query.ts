@@ -8,6 +8,11 @@ import {
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
 import { rangoDiasNegocio } from 'src/common/reloj/fecha-negocio';
+import {
+  telefonoPrincipal,
+  telefonosDelCliente,
+} from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ESTADOS_RUTA_ABIERTA } from '../../domain/enums/estado-ruta-cobro.enum';
 import { OrdenRutaCobro } from '../../domain/enums/orden-ruta-cobro.enum';
@@ -96,6 +101,7 @@ const SELECT_DETALLE = {
       nombre: true,
       apellidos: true,
       telefono: true,
+      contactos: CONTACTOS_TELEFONO,
       direccion: true,
       contactoReferenciaNombre: true,
       contactoReferenciaTelefono: true,
@@ -373,7 +379,8 @@ export class RutaCobroPrismaQuery implements RutaCobroQueryPort {
       id: c.id,
       nombre: c.nombre,
       apellidos: c.apellidos,
-      telefono: c.telefono,
+      telefono: telefonoPrincipal(c.telefono, c.contactos),
+      telefonos: telefonosDelCliente(c, c.contactos),
       direccion: c.direccion,
       contactoReferencia: {
         nombre: c.contactoReferenciaNombre,

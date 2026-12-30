@@ -6,6 +6,11 @@ import {
   Paginacion,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import {
+  telefonoPrincipal,
+  telefonosQueReciben,
+} from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { conCobranza } from 'src/Utils/filtro-cobranza';
 import { normalizarBusqueda } from '../../domain/policies/nombre-busqueda.policy';
@@ -42,6 +47,7 @@ const SELECT_TABLA = {
   nombre: true,
   apellidos: true,
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   dpi: true,
   direccion: true,
   creadoEn: true,
@@ -113,6 +119,7 @@ const SELECT_RUTA = {
   nombre: true,
   apellidos: true,
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   direccion: true,
   estadoCliente: true,
   estadoCobranza: true,
@@ -152,7 +159,7 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
       apellidos: r.apellidos,
       estadoCliente: r.estadoCliente,
       estadoCobranza: r.estadoCobranza,
-      telefono: r.telefono,
+      telefono: telefonoPrincipal(r.telefono, r.contactos),
       dpi: r.dpi,
       direccion: r.direccion,
       creadoEn: r.creadoEn,
@@ -294,6 +301,7 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
         nombre: true,
         apellidos: true,
         telefono: true,
+        contactos: CONTACTOS_TELEFONO,
         estadoCliente: true,
         estadoCobranza: true,
         contactoReferenciaTelefono: true,
@@ -312,8 +320,10 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
       facturasPendientes: r._count.facturaInternet,
       estadoCliente: r.estadoCliente,
       estadoCobranza: r.estadoCobranza,
-      telefono: r.telefono,
+      telefono: telefonoPrincipal(r.telefono, r.contactos),
       telefonoReferencia: r.contactoReferenciaTelefono,
+      telefonosMensajes:
+        telefonosQueReciben(r.telefono, r.contactos)?.split(',') ?? [],
     }));
   }
 
@@ -431,7 +441,7 @@ export class ClienteListadoPrismaQuery implements ClienteListadoQueryPort {
       id: r.id,
       nombre: r.nombre,
       apellidos: r.apellidos,
-      telefono: r.telefono,
+      telefono: telefonoPrincipal(r.telefono, r.contactos),
       direccion: r.direccion,
       estadoCliente: r.estadoCliente,
       estadoCobranza: r.estadoCobranza,

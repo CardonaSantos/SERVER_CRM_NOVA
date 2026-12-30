@@ -9,6 +9,11 @@ import {
   Paginacion,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import {
+  telefonoPrincipal,
+  telefonosDelCliente,
+} from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { ClienteDesinstalacionQueryPort } from '../../domain/ports/cliente-desinstalacion-query.port';
 import { resumirDesinstalacion } from '../../domain/read-models/cliente-desinstalacion-resumen.read-model';
 
@@ -60,6 +65,12 @@ const clienteResumenSelect = {
   apellidos: true,
 
   telefono: true,
+
+  contactos: CONTACTOS_TELEFONO,
+
+  contactoReferenciaNombre: true,
+
+  contactoReferenciaTelefono: true,
 
   dpi: true,
 
@@ -615,6 +626,7 @@ export class ClienteDesinstalacionPrismaQuery
 
     return {
       ...base,
+      telefonos: telefonosDelCliente(record.cliente, record.cliente.contactos),
 
       tecnicos: record.tecnicos.map((tecnico) => ({
         id: tecnico.id,
@@ -687,7 +699,10 @@ export class ClienteDesinstalacionPrismaQuery
 
         apellidos: record.cliente.apellidos,
 
-        telefono: record.cliente.telefono,
+        telefono: telefonoPrincipal(
+          record.cliente.telefono,
+          record.cliente.contactos,
+        ),
 
         dpi: record.cliente.dpi,
 
@@ -1286,6 +1301,13 @@ export class ClienteDesinstalacionPrismaQuery
               contains: search,
 
               mode: 'insensitive',
+            },
+          },
+        },
+        {
+          cliente: {
+            contactos: {
+              some: { telefono: { contains: search, mode: 'insensitive' } },
             },
           },
         },

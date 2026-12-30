@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { DocumentoContratoQueryPort } from '../../domain/ports/documento-contrato-query.port';
@@ -48,6 +50,7 @@ export class DocumentoContratoPrismaQuery
             apellidos: true,
             dpi: true,
             telefono: true,
+            contactos: CONTACTOS_TELEFONO,
             direccion: true,
             contactoReferenciaNombre: true,
             contactoReferenciaTelefono: true,
@@ -63,7 +66,7 @@ export class DocumentoContratoPrismaQuery
     if (!r) return null;
 
     const { empresa, cliente, servicioInternet, ...instalacion } = r;
-    const { facturacionZona, ...datosCliente } = cliente;
+    const { facturacionZona, contactos, ...datosCliente } = cliente;
 
     return {
       empresa,
@@ -74,7 +77,10 @@ export class DocumentoContratoPrismaQuery
         costoManoObra: Number(instalacion.costoManoObra),
         costoOtros: Number(instalacion.costoOtros),
       },
-      cliente: datosCliente,
+      cliente: {
+        ...datosCliente,
+        telefono: telefonoPrincipal(datosCliente.telefono, contactos),
+      },
       servicio: servicioInternet,
       diaPagoZona: facturacionZona?.diaPago ?? null,
     };

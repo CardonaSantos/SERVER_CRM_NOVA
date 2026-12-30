@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { ClienteDestinatario } from '../../domain/policies/destinatarios.policy';
-import { telefonosQueReciben } from '../../domain/policies/telefonos-que-reciben.policy';
+import { telefonosQueReciben } from 'src/common/hexagonal/telefonos-cliente';
 import { DestinatarioQueryPort } from '../../domain/ports/destinatario-query.port';
 
 @Injectable()

@@ -137,6 +137,8 @@ export type ClienteCampaniaItem = {
   estadoCobranza: string;
   telefono: string | null;
   telefonoReferencia: string | null;
+  /** Números que recibirían una campaña. */
+  telefonosMensajes: string[];
 };
 
 // ── Combos ───────────────────────────────────────────────────────────────────

@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
@@ -72,6 +74,7 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
               nombre: true,
               apellidos: true,
               telefono: true,
+              contactos: CONTACTOS_TELEFONO,
               municipioId: true,
               departamentoId: true,
               sector: { select: { id: true, nombre: true } },
@@ -90,7 +93,7 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
       cliente: {
         id: r.cliente.id,
         nombre: `${r.cliente.nombre} ${r.cliente.apellidos ?? ''}`.trim(),
-        telefono: r.cliente.telefono,
+        telefono: telefonoPrincipal(r.cliente.telefono, r.cliente.contactos),
       },
       direccionIp: r.cliente.IP?.direccionIp ?? null,
       sector: r.cliente.sector,
@@ -133,6 +136,7 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
             nombre: true,
             apellidos: true,
             telefono: true,
+            contactos: CONTACTOS_TELEFONO,
             sector: { select: { nombre: true } },
           },
         },
@@ -150,7 +154,7 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
       periodo: r.periodo,
       cliente: {
         nombre: `${r.cliente.nombre} ${r.cliente.apellidos ?? ''}`.trim(),
-        telefono: r.cliente.telefono,
+        telefono: telefonoPrincipal(r.cliente.telefono, r.cliente.contactos),
         sector: r.cliente.sector?.nombre ?? null,
       },
       montoPago: r.montoPago ?? 0,
@@ -249,6 +253,7 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
             nombre: true,
             apellidos: true,
             telefono: true,
+            contactos: CONTACTOS_TELEFONO,
             direccion: true,
             dpi: true,
             estadoCliente: true,
@@ -302,7 +307,10 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
       fechaPagoEsperada: r.fechaPagoEsperada,
       fechaPagada: r.fechaPagada,
       creador: r.creador,
-      cliente: r.cliente,
+      cliente: {
+        ...r.cliente,
+        telefono: telefonoPrincipal(r.cliente.telefono, r.cliente.contactos),
+      },
       pagos: r.pagos.map((p) => ({ ...p, metodoPago: metodo(p.metodoPago) })),
       recordatorios: r.RecordatorioPago.map((aviso) => ({
         id: aviso.id,
@@ -490,6 +498,7 @@ export class FacturaPrismaQuery implements FacturaQueryPort {
                 { nombre: contiene(palabra) },
                 { apellidos: contiene(palabra) },
                 { telefono: contiene(palabra) },
+                { contactos: { some: { telefono: contiene(palabra) } } },
                 { direccion: contiene(palabra) },
                 { IP: { direccionIp: contiene(palabra) } },
                 { sector: { nombre: contiene(palabra) } },

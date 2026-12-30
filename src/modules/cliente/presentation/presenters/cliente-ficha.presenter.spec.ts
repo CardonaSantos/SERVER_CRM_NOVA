@@ -13,6 +13,7 @@ const detalle: ClienteDetalleReadModel = {
   observaciones: null,
   contactoReferenciaNombre: null,
   contactoReferenciaTelefono: null,
+  telefonos: [],
   contactos: [],
   estadoCliente: 'ACTIVO',
   estadoCobranza: 'AL_DIA',

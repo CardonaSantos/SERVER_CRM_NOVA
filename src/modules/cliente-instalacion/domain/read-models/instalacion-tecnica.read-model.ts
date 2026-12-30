@@ -1,3 +1,4 @@
+import { ContactoTelefono } from 'src/common/hexagonal/telefonos-cliente';
 import { ClienteInstalacionResumen } from './cliente-instalacion-resumen.read-model';
 
 export type InstalacionTecnicaParticipante = {
@@ -158,6 +159,9 @@ export type ClienteInstalacionTechnicalDetail = {
     telefono: string | null;
 
     telefonoReferencia: string | null;
+
+    /** Todos los números para llamar, con el principal primero. */
+    telefonos: ContactoTelefono[];
 
     dpi: string | null;
 

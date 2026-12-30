@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
   calcularResumenConformidad,
@@ -26,6 +28,7 @@ const clienteSelect = {
   nombre: true,
   apellidos: true,
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   direccion: true,
 } satisfies Prisma.ClienteInternetSelect;
 
@@ -243,7 +246,7 @@ export class TicketConformidadPrismaQuery
         .filter((valor): valor is string => !!valor?.trim())
         .join(' ')
         .trim(),
-      telefono: registro.telefono,
+      telefono: telefonoPrincipal(registro.telefono, registro.contactos),
       direccion: registro.direccion,
     };
   }

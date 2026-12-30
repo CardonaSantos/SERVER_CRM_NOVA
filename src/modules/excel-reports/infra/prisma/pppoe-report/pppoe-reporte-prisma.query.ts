@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '@prisma/client';
@@ -20,6 +22,7 @@ const SELECT = {
   nombre: true,
   apellidos: true,
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   estadoCliente: true,
   estadoCobranza: true,
   isEliminado: true,
@@ -48,7 +51,9 @@ const SELECT = {
   },
 } satisfies Prisma.ClienteInternetSelect;
 
-type ClienteRecord = Prisma.ClienteInternetGetPayload<{ select: typeof SELECT }>;
+type ClienteRecord = Prisma.ClienteInternetGetPayload<{
+  select: typeof SELECT;
+}>;
 
 /** Solo lectura (estándar §4.7): no escribe ni cambia nada. */
 @Injectable()
@@ -127,8 +132,11 @@ export class PppoeReportePrismaQuery implements PppoeReporteQueryPort {
   private toRow(record: ClienteRecord): PppoeClienteRow {
     return {
       clienteId: record.id,
-      nombre: [record.nombre, record.apellidos].filter(Boolean).join(' ').trim(),
-      telefono: record.telefono,
+      nombre: [record.nombre, record.apellidos]
+        .filter(Boolean)
+        .join(' ')
+        .trim(),
+      telefono: telefonoPrincipal(record.telefono, record.contactos),
       zona: record.facturacionZona?.nombre ?? null,
       sector: record.sector?.nombre ?? null,
       plan: record.servicioInternet?.nombre ?? null,
@@ -146,12 +154,14 @@ export class PppoeReportePrismaQuery implements PppoeReporteQueryPort {
       })),
 
       cuentas: record.accesosInternet.flatMap((acceso) =>
-        acceso.cuentaPppoe && !CUENTAS_TERMINADAS.includes(acceso.cuentaPppoe.estado)
+        acceso.cuentaPppoe &&
+        !CUENTAS_TERMINADAS.includes(acceso.cuentaPppoe.estado)
           ? [
               {
                 usuario: acceso.cuentaPppoe.usuario,
                 estado: acceso.cuentaPppoe.estado,
-                ultimaSincronizacionEn: acceso.cuentaPppoe.ultimaSincronizacionEn,
+                ultimaSincronizacionEn:
+                  acceso.cuentaPppoe.ultimaSincronizacionEn,
                 ultimoError: acceso.cuentaPppoe.ultimoError,
                 actualizadoEn: acceso.cuentaPppoe.actualizadoEn,
               },

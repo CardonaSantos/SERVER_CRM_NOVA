@@ -3,6 +3,7 @@ import {
   RespuestaPaginada,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import { presentarTelefonos } from 'src/common/http/telefono-cliente-response.dto';
 import { ConsultarCredencialesPppoeInstalacionResult } from 'src/modules/pppoe-cliente-cuenta/public/pppoe-cliente-cuenta.facade.port';
 import { ActivarPppoeInstalacionResult } from '../../application/use-cases/activar-pppoe-instalacion.use-case';
 import { CrearClienteInstalacionResult } from '../../application/use-cases/crear-cliente-instalacion.use-case';
@@ -245,6 +246,8 @@ export class ClienteInstalacionPresenter {
         apellidos: detalle.cliente.apellidos ?? null,
 
         telefono: detalle.cliente.telefono ?? null,
+
+        telefonos: presentarTelefonos(detalle.cliente.telefonos),
 
         dpi: detalle.cliente.dpi ?? null,
 
@@ -514,6 +517,8 @@ export class ClienteInstalacionPresenter {
         telefono: result.cliente.telefono,
 
         telefonoReferencia: result.cliente.telefonoReferencia,
+
+        telefonos: presentarTelefonos(result.cliente.telefonos),
 
         dpi: result.cliente.dpi,
 

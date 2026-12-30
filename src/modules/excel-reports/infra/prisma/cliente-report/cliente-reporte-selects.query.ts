@@ -1,3 +1,4 @@
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Prisma } from '@prisma/client';
 
 export const selectClienteInternetReport: Prisma.ClienteInternetSelect = {
@@ -9,6 +10,7 @@ export const selectClienteInternetReport: Prisma.ClienteInternetSelect = {
   dpi: true,
 
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   contactoReferenciaNombre: true,
   contactoReferenciaTelefono: true,
 

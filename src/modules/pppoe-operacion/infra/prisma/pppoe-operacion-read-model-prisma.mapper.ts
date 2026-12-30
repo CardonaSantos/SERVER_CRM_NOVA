@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Prisma } from '@prisma/client';
 
 import { PppoeOperacionPasoPrismaMapper } from './pppoe-operacion-paso-prisma.mapper';
@@ -46,6 +48,7 @@ const clienteResumenSelect = Prisma.validator<Prisma.ClienteInternetSelect>()({
   nombre: true,
   apellidos: true,
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   dpi: true,
   direccion: true,
 });
@@ -346,7 +349,10 @@ export class PppoeOperacionReadModelPrismaMapper {
             id: raw.cuentaPppoe.accesoInternet.cliente.id,
             nombre: raw.cuentaPppoe.accesoInternet.cliente.nombre,
             apellidos: raw.cuentaPppoe.accesoInternet.cliente.apellidos,
-            telefono: raw.cuentaPppoe.accesoInternet.cliente.telefono,
+            telefono: telefonoPrincipal(
+              raw.cuentaPppoe.accesoInternet.cliente.telefono,
+              raw.cuentaPppoe.accesoInternet.cliente.contactos,
+            ),
             dpi: raw.cuentaPppoe.accesoInternet.cliente.dpi,
             direccion: raw.cuentaPppoe.accesoInternet.cliente.direccion,
           },

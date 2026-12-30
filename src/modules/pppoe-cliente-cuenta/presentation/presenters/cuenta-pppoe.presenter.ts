@@ -1,3 +1,4 @@
+import { presentarTelefonos } from 'src/common/http/telefono-cliente-response.dto';
 import {
   ResultadoPaginado,
   presentarPaginado,
@@ -94,6 +95,7 @@ export class CuentaPppoePresenter {
         nombre: d.cliente.nombre,
         apellidos: d.cliente.apellidos,
         telefono: d.cliente.telefono,
+        telefonos: presentarTelefonos(d.cliente.telefonos),
         dpi: d.cliente.dpi,
         direccion: d.cliente.direccion,
         estadoCliente: d.cliente.estadoCliente,

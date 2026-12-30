@@ -1,3 +1,4 @@
+import { ContactoTelefono } from 'src/common/hexagonal/telefonos-cliente';
 import { SaldoCliente } from '../policies/saldo.policy';
 import { ContactoClienteReadModel } from '../ports/cliente-contacto-repository.port';
 import { NombradoReadModel } from './cliente-listado.read-model';
@@ -83,6 +84,8 @@ export type ClienteDetalleReadModel = {
   observaciones: string | null;
   contactoReferenciaNombre: string | null;
   contactoReferenciaTelefono: string | null;
+  /** Todos los números para llamar, con el principal primero. */
+  telefonos: ContactoTelefono[];
   /** Contactos adicionales, del más antiguo al más reciente. */
   contactos: ContactoClienteReadModel[];
   estadoCliente: string;

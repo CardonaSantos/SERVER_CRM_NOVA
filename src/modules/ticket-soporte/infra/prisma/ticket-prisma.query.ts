@@ -7,6 +7,11 @@ import {
   Paginacion,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import {
+  telefonoPrincipal,
+  telefonosDelCliente,
+} from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { dayjs } from 'src/Utils/dayjs.config';
 import { BandejaTicket } from '../../domain/enums/bandeja-ticket.enum';
@@ -47,6 +52,7 @@ const SELECCION_CLIENTE = {
   nombre: true,
   apellidos: true,
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   direccion: true,
   sector: { select: { id: true, nombre: true } },
   ubicacion: { select: { latitud: true, longitud: true } },
@@ -87,6 +93,7 @@ const SELECCION_DETALLE = {
   cliente: {
     select: {
       ...SELECCION_CLIENTE,
+      contactoReferenciaNombre: true,
       contactoReferenciaTelefono: true,
       observaciones: true,
       municipio: { select: { nombre: true } },
@@ -152,7 +159,7 @@ function aCliente(cliente: NonNullable<RegistroLista['cliente']>) {
   return {
     id: cliente.id,
     nombre: nombreCompleto(cliente),
-    telefono: cliente.telefono,
+    telefono: telefonoPrincipal(cliente.telefono, cliente.contactos),
     direccion: cliente.direccion,
     sector: cliente.sector,
     ubicacion:
@@ -228,6 +235,11 @@ function busqueda(texto: string | undefined): Where | null {
   if (criterio.telefono) {
     opciones.push(
       { cliente: { telefono: contiene(criterio.telefono) } },
+      {
+        cliente: {
+          contactos: { some: { telefono: contiene(criterio.telefono) } },
+        },
+      },
       { cliente: { contactoReferenciaTelefono: contiene(criterio.telefono) } },
     );
   }
@@ -422,6 +434,7 @@ export class TicketPrismaQuery implements TicketQueryPort {
         ? {
             ...aCliente(cliente),
             telefonoReferencia: cliente.contactoReferenciaTelefono,
+            telefonos: telefonosDelCliente(cliente, cliente.contactos),
             municipio: cliente.municipio?.nombre ?? null,
             departamento: cliente.departamento?.nombre ?? null,
             observaciones: cliente.observaciones,
@@ -585,6 +598,7 @@ export class TicketPrismaQuery implements TicketQueryPort {
             nombre: true,
             apellidos: true,
             telefono: true,
+            contactos: CONTACTOS_TELEFONO,
             direccion: true,
           },
         },
@@ -657,7 +671,10 @@ export class TicketPrismaQuery implements TicketQueryPort {
         ? {
             id: ticket.cliente.id,
             nombre: nombreCompleto(ticket.cliente),
-            telefono: ticket.cliente.telefono,
+            telefono: telefonoPrincipal(
+              ticket.cliente.telefono,
+              ticket.cliente.contactos,
+            ),
             direccion: ticket.cliente.direccion,
           }
         : null,

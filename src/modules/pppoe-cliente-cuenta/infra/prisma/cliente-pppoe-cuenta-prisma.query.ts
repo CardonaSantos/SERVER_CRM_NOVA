@@ -1,3 +1,8 @@
+import {
+  telefonoPrincipal,
+  telefonosDelCliente,
+} from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -91,6 +96,7 @@ export class ClientePppoeCuentaPrismaQuery
                   apellidos: true,
 
                   telefono: true,
+                  contactos: CONTACTOS_TELEFONO,
 
                   dpi: true,
                 },
@@ -235,7 +241,10 @@ export class ClientePppoeCuentaPrismaQuery
 
             apellidos: record.accesoInternet.cliente.apellidos,
 
-            telefono: record.accesoInternet.cliente.telefono,
+            telefono: telefonoPrincipal(
+              record.accesoInternet.cliente.telefono,
+              record.accesoInternet.cliente.contactos,
+            ),
 
             dpi: record.accesoInternet.cliente.dpi,
           },
@@ -403,9 +412,12 @@ export class ClientePppoeCuentaPrismaQuery
                 apellidos: true,
 
                 telefono: true,
+                contactos: CONTACTOS_TELEFONO,
 
                 dpi: true,
 
+                contactoReferenciaNombre: true,
+                contactoReferenciaTelefono: true,
                 direccion: true,
 
                 estadoCliente: true,
@@ -656,7 +668,15 @@ export class ClientePppoeCuentaPrismaQuery
 
         apellidos: record.accesoInternet.cliente.apellidos,
 
-        telefono: record.accesoInternet.cliente.telefono,
+        telefono: telefonoPrincipal(
+          record.accesoInternet.cliente.telefono,
+          record.accesoInternet.cliente.contactos,
+        ),
+
+        telefonos: telefonosDelCliente(
+          record.accesoInternet.cliente,
+          record.accesoInternet.cliente.contactos,
+        ),
 
         dpi: record.accesoInternet.cliente.dpi,
 

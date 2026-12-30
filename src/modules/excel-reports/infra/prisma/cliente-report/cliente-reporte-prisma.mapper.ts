@@ -1,3 +1,4 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
 import { ClienteReporteRow } from 'src/modules/excel-reports/domain/read-models/cliente-reportes/cliente-reporte-row';
 import { ClienteReportePrismaResult } from './cliente-reporte-selects.query';
 
@@ -26,7 +27,9 @@ export class ClienteReportePrismaMapper {
 
       dpi: cliente.dpi,
 
-      telefono: this.normalizePhone(cliente.telefono),
+      telefono: this.normalizePhone(
+        telefonoPrincipal(cliente.telefono, cliente.contactos),
+      ),
 
       contactoReferenciaTelefono: this.normalizePhone(
         cliente.contactoReferenciaTelefono,

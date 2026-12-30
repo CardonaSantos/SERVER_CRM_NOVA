@@ -138,6 +138,7 @@ export class ClienteListadoPresenter {
       estadoCobranza: c.estadoCobranza,
       telefono: c.telefono,
       telefonoReferencia: c.telefonoReferencia,
+      telefonosMensajes: c.telefonosMensajes,
     }));
   }
 

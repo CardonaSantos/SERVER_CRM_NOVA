@@ -1074,6 +1074,7 @@ export class ClienteReportePrismaQuery implements ClienteReporteQueryPort {
             contains: search,
           },
         },
+        { contactos: { some: { telefono: { contains: search } } } },
         {
           dpi: {
             contains: search,
@@ -1165,6 +1166,7 @@ export class ClienteReportePrismaQuery implements ClienteReporteQueryPort {
             contains: search,
           },
         },
+        { contactos: { some: { telefono: { contains: search } } } },
 
         {
           dpi: {

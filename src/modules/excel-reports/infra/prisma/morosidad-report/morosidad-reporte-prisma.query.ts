@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '@prisma/client';
@@ -100,6 +102,7 @@ export class MorosidadReportePrismaQuery implements MorosidadReporteQueryPort {
           nombre: true,
           apellidos: true,
           telefono: true,
+          contactos: CONTACTOS_TELEFONO,
           direccion: true,
           estadoCliente: true,
           estadoCobranza: true,
@@ -124,7 +127,7 @@ export class MorosidadReportePrismaQuery implements MorosidadReporteQueryPort {
     return clientes.map((cliente) => ({
       clienteId: cliente.id,
       nombre: nombreCompleto(cliente.nombre, cliente.apellidos),
-      telefono: cliente.telefono,
+      telefono: telefonoPrincipal(cliente.telefono, cliente.contactos),
       direccion: cliente.direccion,
       zonaId: cliente.facturacionZona?.id ?? null,
       zona: cliente.facturacionZona?.nombre ?? null,

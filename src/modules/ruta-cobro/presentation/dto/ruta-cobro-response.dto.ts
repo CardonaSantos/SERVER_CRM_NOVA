@@ -1,3 +1,4 @@
+import { TelefonoClienteResponseDto } from 'src/common/http/telefono-cliente-response.dto';
 import { EstadoRutaCobro } from '../../domain/enums/estado-ruta-cobro.enum';
 
 export class CobradorRutaResponseDto {
@@ -66,8 +67,10 @@ export class ClienteDeRutaResponseDto {
   id: number;
   /** Nombre y apellidos */
   nombreCompleto: string;
-  /** Teléfono */
+  /** Teléfono principal */
   telefono: string | null;
+  /** Todos los números para llamar */
+  telefonos: TelefonoClienteResponseDto[];
   /** Dirección */
   direccion: string | null;
   /** Estado del servicio */
@@ -131,6 +134,7 @@ export class ClienteEnCobroResponseDto {
   direccion: string | null;
   /** Persona de referencia */
   contactoReferencia: { nombre: string | null; telefono: string | null };
+  telefonos: TelefonoClienteResponseDto[];
   /** Coordenadas */
   ubicacion: { latitud: number; longitud: number } | null;
   /** Lo que debe */

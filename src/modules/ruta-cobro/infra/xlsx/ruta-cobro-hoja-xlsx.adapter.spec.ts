@@ -31,6 +31,7 @@ const ruta: RutaCobroDetalle = {
       telefono: null,
       direccion: 'Calle 1',
       contactoReferencia: { nombre: null, telefono: null },
+      telefonos: [],
       estadoCliente: 'ACTIVO',
       zonaFacturacion: null,
       sector: 'Centro',

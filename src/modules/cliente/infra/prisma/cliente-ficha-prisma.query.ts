@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { estadoAdmiteCambioDePlan } from 'src/modules/pppoe-cliente-cuenta/public/pppoe-cliente-cuenta.types';
+import {
+  telefonoPrincipal,
+  telefonosDelCliente,
+} from 'src/common/hexagonal/telefonos-cliente';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { calcularSaldo } from '../../domain/policies/saldo.policy';
 import { ClienteFichaQueryPort } from '../../domain/ports/cliente-ficha-query.port';
@@ -219,7 +223,8 @@ export class ClienteFichaPrismaQuery implements ClienteFichaQueryPort {
       id: r.id,
       nombre: r.nombre,
       apellidos: r.apellidos,
-      telefono: r.telefono,
+      telefono: telefonoPrincipal(r.telefono, r.contactos),
+      telefonos: telefonosDelCliente(r, r.contactos),
       direccion: r.direccion,
       dpi: r.dpi,
       observaciones: r.observaciones,

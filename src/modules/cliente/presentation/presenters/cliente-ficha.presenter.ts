@@ -1,3 +1,4 @@
+import { presentarTelefonos } from 'src/common/http/telefono-cliente-response.dto';
 import {
   ClienteDetalleReadModel,
   ClienteEdicionReadModel,
@@ -27,6 +28,7 @@ export class ClienteFichaPresenter {
       observaciones: c.observaciones,
       contactoReferenciaNombre: c.contactoReferenciaNombre,
       contactoReferenciaTelefono: c.contactoReferenciaTelefono,
+      telefonos: presentarTelefonos(c.telefonos),
       contactos: ClienteContactoPresenter.lista(c.contactos),
       estadoCliente: c.estadoCliente,
       estadoCobranza: c.estadoCobranza,

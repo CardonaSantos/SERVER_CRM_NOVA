@@ -98,4 +98,6 @@ export class ClienteCampaniaResponseDto {
   estadoCobranza: string;
   telefono: string | null;
   telefonoReferencia: string | null;
+  /** Números que recibirían una campaña: los contactos encendidos */
+  telefonosMensajes: string[];
 }

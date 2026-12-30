@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 
 import { PrismaTransaccional } from 'src/common/transaccion/prisma-transaccional.service';
@@ -25,7 +27,13 @@ export class DocumentoCreditoPrismaQuery implements DocumentoCreditoQueryPort {
     const c = await this.db.credito.findUnique({
       where: { id: creditoId },
       include: {
-        cliente: { include: { municipio: true, departamento: true } },
+        cliente: {
+          include: {
+            municipio: true,
+            departamento: true,
+            contactos: CONTACTOS_TELEFONO,
+          },
+        },
         cuotas: {
           orderBy: { numeroCuota: 'asc' },
           include: { moras: true },
@@ -45,7 +53,7 @@ export class DocumentoCreditoPrismaQuery implements DocumentoCreditoQueryPort {
         nombre: c.cliente.nombre,
         apellidos: c.cliente.apellidos,
         dpi: c.cliente.dpi,
-        telefono: c.cliente.telefono,
+        telefono: telefonoPrincipal(c.cliente.telefono, c.cliente.contactos),
         direccion: c.cliente.direccion,
         municipio: c.cliente.municipio?.nombre ?? null,
         departamento: c.cliente.departamento?.nombre ?? null,

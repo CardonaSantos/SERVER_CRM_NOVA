@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 import { EstadoAccesoInternet, Prisma } from '@prisma/client';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -9,6 +11,7 @@ const contextoCreacionSelect = {
   nombre: true,
   apellidos: true,
   telefono: true,
+  contactos: CONTACTOS_TELEFONO,
   dpi: true,
   direccion: true,
 
@@ -111,7 +114,7 @@ export class ClienteDesinstalacionContextoPrismaQuery
         id: record.id,
         nombre: record.nombre,
         apellidos: record.apellidos,
-        telefono: record.telefono,
+        telefono: telefonoPrincipal(record.telefono, record.contactos),
         dpi: record.dpi,
         direccion: record.direccion,
       },

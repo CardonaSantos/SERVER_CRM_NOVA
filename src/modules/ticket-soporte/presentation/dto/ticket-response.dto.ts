@@ -1,3 +1,4 @@
+import { TelefonoClienteResponseDto } from 'src/common/http/telefono-cliente-response.dto';
 import { AccionTicket } from '../../domain/enums/accion-ticket.enum';
 import { FaseTicket } from '../../domain/enums/fase-ticket.enum';
 import { PrioridadTicket } from '../../domain/enums/prioridad-ticket.enum';
@@ -43,6 +44,7 @@ export class TicketResponseDto {
 
 export class ClienteDetalleTicketResponseDto extends ClienteTicketResponseDto {
   telefonoReferencia: string | null;
+  telefonos: TelefonoClienteResponseDto[];
   municipio: string | null;
   departamento: string | null;
   observaciones: string | null;

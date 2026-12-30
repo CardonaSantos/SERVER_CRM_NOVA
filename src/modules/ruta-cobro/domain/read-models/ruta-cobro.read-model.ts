@@ -1,3 +1,4 @@
+import { ContactoTelefono } from 'src/common/hexagonal/telefonos-cliente';
 import { DireccionOrden } from 'src/common/hexagonal/paginacion';
 import { EstadoRutaCobro } from '../enums/estado-ruta-cobro.enum';
 import { OrdenRutaCobro } from '../enums/orden-ruta-cobro.enum';
@@ -67,6 +68,8 @@ export type ClienteDeRuta = {
   telefono: string | null;
   direccion: string | null;
   contactoReferencia: { nombre: string | null; telefono: string | null };
+  /** Todos los números para llamar, con el principal primero. */
+  telefonos: ContactoTelefono[];
   estadoCliente: string;
   zonaFacturacion: { id: number; nombre: string } | null;
   sector: string | null;

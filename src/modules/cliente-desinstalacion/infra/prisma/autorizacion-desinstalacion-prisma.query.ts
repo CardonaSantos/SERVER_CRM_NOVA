@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import {
@@ -72,6 +74,7 @@ export class AutorizacionDesinstalacionPrismaQuery
                   apellidos: true,
 
                   telefono: true,
+                  contactos: CONTACTOS_TELEFONO,
 
                   direccion: true,
                 },
@@ -142,7 +145,10 @@ export class AutorizacionDesinstalacionPrismaQuery
 
             apellidos: record.desinstalacion.cliente.apellidos,
 
-            telefono: record.desinstalacion.cliente.telefono,
+            telefono: telefonoPrincipal(
+              record.desinstalacion.cliente.telefono,
+              record.desinstalacion.cliente.contactos,
+            ),
 
             direccion: record.desinstalacion.cliente.direccion,
           },

@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '@prisma/client';
@@ -62,7 +64,10 @@ export class MatrizPagosReportePrismaQuery
       fechaPagoEsperada: record.fechaPagoEsperada,
       montoFactura: record.montoPago ?? 0,
       saldoPendiente: record.saldoPendiente ?? 0,
-      cobrado: record.pagos.reduce((total, pago) => total + pago.montoPagado, 0),
+      cobrado: record.pagos.reduce(
+        (total, pago) => total + pago.montoPagado,
+        0,
+      ),
     }));
   }
 
@@ -79,6 +84,7 @@ export class MatrizPagosReportePrismaQuery
         nombre: true,
         apellidos: true,
         telefono: true,
+        contactos: CONTACTOS_TELEFONO,
         contactoReferenciaTelefono: true,
         estadoCliente: true,
         facturacionZona: { select: { nombre: true } },
@@ -89,8 +95,11 @@ export class MatrizPagosReportePrismaQuery
 
     return clientes.map((cliente) => ({
       clienteId: cliente.id,
-      nombre: [cliente.nombre, cliente.apellidos].filter(Boolean).join(' ').trim(),
-      telefono: cliente.telefono,
+      nombre: [cliente.nombre, cliente.apellidos]
+        .filter(Boolean)
+        .join(' ')
+        .trim(),
+      telefono: telefonoPrincipal(cliente.telefono, cliente.contactos),
       telefonoReferencia: cliente.contactoReferenciaTelefono,
       zona: cliente.facturacionZona?.nombre ?? null,
       sector: cliente.sector?.nombre ?? null,

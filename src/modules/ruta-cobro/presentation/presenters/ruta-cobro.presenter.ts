@@ -3,6 +3,7 @@ import {
   RespuestaPaginada,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import { presentarTelefonos } from 'src/common/http/telefono-cliente-response.dto';
 import { ListarPagosRutaResult } from '../../application/use-cases/listar-pagos-ruta.use-case';
 import { EliminarRutaCobroResult } from '../../application/use-cases/eliminar-ruta-cobro.use-case';
 import { ListarRutasAsignadasResult } from '../../application/use-cases/listar-rutas-asignadas.use-case';
@@ -97,6 +98,7 @@ export class RutaCobroPresenter {
         id: c.id,
         nombreCompleto: nombreCompleto(c),
         telefono: c.telefono,
+        telefonos: presentarTelefonos(c.telefonos),
         direccion: c.direccion,
         estadoCliente: c.estadoCliente,
         zonaFacturacion: c.zonaFacturacion && {
@@ -118,6 +120,7 @@ export class RutaCobroPresenter {
         id: c.id,
         nombreCompleto: nombreCompleto(c),
         telefono: c.telefono,
+        telefonos: presentarTelefonos(c.telefonos),
         direccion: c.direccion,
         contactoReferencia: {
           nombre: c.contactoReferencia.nombre,

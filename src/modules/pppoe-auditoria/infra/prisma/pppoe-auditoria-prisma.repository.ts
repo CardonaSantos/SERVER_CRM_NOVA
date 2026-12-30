@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { Injectable } from '@nestjs/common';
 import { PrismaTransaccional } from 'src/common/transaccion/prisma-transaccional.service';
 
@@ -76,6 +78,7 @@ const pppoeAuditoriaListSelect = {
       nombre: true,
       apellidos: true,
       telefono: true,
+      contactos: CONTACTOS_TELEFONO,
       dpi: true,
       direccion: true,
     },
@@ -458,7 +461,10 @@ export class PppoeAuditoriaPrismaRepository
 
             apellidos: record.cliente.apellidos,
 
-            telefono: record.cliente.telefono,
+            telefono: telefonoPrincipal(
+              record.cliente.telefono,
+              record.cliente.contactos,
+            ),
 
             dpi: record.cliente.dpi,
 

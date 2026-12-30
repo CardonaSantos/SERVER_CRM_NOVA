@@ -1,3 +1,4 @@
+import { ContactoTelefono } from 'src/common/hexagonal/telefonos-cliente';
 import { EstadoAccesoInternet } from 'src/modules/pppoe-acceso-internet/public/pppoe-acceso-internet.types';
 
 import {
@@ -35,6 +36,9 @@ export type ClientePppoeCuentaDetalleClienteResumen = {
   dpi: string | null;
 
   direccion: string | null;
+
+  /** Todos los números para llamar, con el principal primero. */
+  telefonos: ContactoTelefono[];
 
   estadoCliente: string;
 

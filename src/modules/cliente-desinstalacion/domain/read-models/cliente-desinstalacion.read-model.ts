@@ -1,3 +1,4 @@
+import { ContactoTelefono } from 'src/common/hexagonal/telefonos-cliente';
 import { EstadoDesinstalacionCliente } from '../enums/estado-desinstalacion-cliente.enum';
 import { MotivoDesinstalacionCliente } from '../enums/motivo-desinstalacion-cliente.enum';
 import { TipoDesinstalacionCliente } from '../enums/tipo-desinstalacion-cliente.enum';
@@ -449,6 +450,9 @@ export type ClienteDesinstalacionListadoItem = {
  * Modelo completo utilizado por GET /:id.
  */
 export type ClienteDesinstalacionDetalle = ClienteDesinstalacionListadoItem & {
+  /** Todos los números para llamar al cliente, con el principal primero. */
+  telefonos: ContactoTelefono[];
+
   tecnicos: ClienteDesinstalacionTecnicoDetalle[];
 
   evidencias: ClienteDesinstalacionEvidenciaDetalle[];

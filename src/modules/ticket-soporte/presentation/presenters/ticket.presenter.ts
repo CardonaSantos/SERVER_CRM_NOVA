@@ -3,6 +3,7 @@ import {
   RespuestaPaginada,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import { presentarTelefonos } from 'src/common/http/telefono-cliente-response.dto';
 import { ObtenerBoletaTicketResult } from '../../application/use-cases/obtener-boleta-ticket.use-case';
 import { ObtenerTicketResult } from '../../application/use-cases/obtener-ticket.use-case';
 import {
@@ -77,6 +78,7 @@ export class TicketPresenter {
         ? {
             ...TicketPresenter.cliente(cliente),
             telefonoReferencia: cliente.telefonoReferencia,
+            telefonos: presentarTelefonos(cliente.telefonos),
             municipio: cliente.municipio,
             departamento: cliente.departamento,
             observaciones: cliente.observaciones,

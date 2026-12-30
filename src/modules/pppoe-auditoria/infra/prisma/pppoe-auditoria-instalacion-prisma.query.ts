@@ -1,3 +1,5 @@
+import { telefonoPrincipal } from 'src/common/hexagonal/telefonos-cliente';
+import { CONTACTOS_TELEFONO } from 'src/prisma/contactos-telefono.select';
 import { BadRequestException, Injectable } from '@nestjs/common';
 
 import {
@@ -304,6 +306,7 @@ const instalacionSummarySelect = {
       nombre: true,
       apellidos: true,
       telefono: true,
+      contactos: CONTACTOS_TELEFONO,
     },
   },
 
@@ -1101,7 +1104,10 @@ export class PppoeAuditoriaInstalacionPrismaQuery
           id: installation.cliente.id,
           nombre: installation.cliente.nombre,
           apellidos: installation.cliente.apellidos,
-          telefono: installation.cliente.telefono,
+          telefono: telefonoPrincipal(
+            installation.cliente.telefono,
+            installation.cliente.contactos,
+          ),
         },
       },
 

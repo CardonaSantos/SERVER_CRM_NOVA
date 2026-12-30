@@ -1,3 +1,4 @@
+import { ContactoTelefono } from 'src/common/hexagonal/telefonos-cliente';
 import { RolTecnicoOperacionCliente } from '../enums/rol-tecnico-operacion-cliente.enum';
 import { TipoEvidenciaClienteOperacion } from '../enums/tipo-evidencia-cliente-operacion.enum';
 import {
@@ -64,7 +65,10 @@ export type ClienteInstalacionEvidenciaDetalle = {
 export type ClienteInstalacionDetalle = {
   instalacion: ClienteInstalacionResumen;
 
-  cliente: ClienteInstalacionClienteResumen;
+  cliente: ClienteInstalacionClienteResumen & {
+    /** Todos los números para llamar, con el principal primero. */
+    telefonos: ContactoTelefono[];
+  };
 
   servicioInternet: ClienteInstalacionServicioResumen | null;
 

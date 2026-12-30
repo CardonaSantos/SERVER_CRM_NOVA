@@ -1,3 +1,4 @@
+import { presentarTelefonos } from 'src/common/http/telefono-cliente-response.dto';
 import { CrearClienteDesinstalacionResult } from '../../application/use-cases/crear-cliente-desinstalacion.use-case';
 
 import {
@@ -236,9 +237,15 @@ export class ClienteDesinstalacionPresenter {
    */
   static detalleToHttp(detalle: ClienteDesinstalacionDetalle) {
     const acceso = detalle.accesoInternet;
+    const base = this.listadoItemToHttp(detalle);
 
     return {
-      ...this.listadoItemToHttp(detalle),
+      ...base,
+
+      cliente: {
+        ...base.cliente,
+        telefonos: presentarTelefonos(detalle.telefonos),
+      },
 
       bajaConfirmada: estadoDeBaja(acceso?.estado, acceso?.cuentaPppoe?.estado)
         .confirmada,
