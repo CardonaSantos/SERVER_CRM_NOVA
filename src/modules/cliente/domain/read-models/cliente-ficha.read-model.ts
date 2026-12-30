@@ -88,6 +88,8 @@ export type ClienteDetalleReadModel = {
   telefonos: ContactoTelefono[];
   /** Contactos adicionales, del más antiguo al más reciente. */
   contactos: ContactoClienteReadModel[];
+  /** Si recibe avisos automáticos; el aviso de mora sale igual. */
+  enviarRecordatorio: boolean;
   estadoCliente: string;
   estadoCobranza: string;
   estadoServicioMikrotik: string;

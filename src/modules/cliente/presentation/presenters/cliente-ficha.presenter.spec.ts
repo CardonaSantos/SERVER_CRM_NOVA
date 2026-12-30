@@ -15,6 +15,7 @@ const detalle: ClienteDetalleReadModel = {
   contactoReferenciaTelefono: null,
   telefonos: [],
   contactos: [],
+  enviarRecordatorio: true,
   estadoCliente: 'ACTIVO',
   estadoCobranza: 'AL_DIA',
   estadoServicioMikrotik: 'ACTIVO',

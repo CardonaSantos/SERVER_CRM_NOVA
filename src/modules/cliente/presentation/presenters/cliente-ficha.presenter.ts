@@ -30,6 +30,7 @@ export class ClienteFichaPresenter {
       contactoReferenciaTelefono: c.contactoReferenciaTelefono,
       telefonos: presentarTelefonos(c.telefonos),
       contactos: ClienteContactoPresenter.lista(c.contactos),
+      enviarRecordatorio: c.enviarRecordatorio,
       estadoCliente: c.estadoCliente,
       estadoCobranza: c.estadoCobranza,
       estadoServicioMikrotik: c.estadoServicioMikrotik,

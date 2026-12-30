@@ -264,6 +264,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 30 dic | `cliente #8` | Número principal: el teléfono y la referencia pasan a `ClienteContacto` (`esPrincipal`, interruptor de mensajes) y la ficha guarda la copia; mensajería y avisos de ticket escriben a los contactos encendidos; ruta para hacer principal un contacto; script `contactos:migrar` con confirmación. Migración aditiva aplicada solo en local; script probada por el dueño en local |
 | 30 dic | `cliente #9` | El alta deja elegir el número principal entre sus contactos (`contactos[].esPrincipal`) y copia en la ficha un contacto de referencia. Sin migración |
 | 30 dic | `cliente #10` | Todas las lecturas del teléfono salen del contacto principal (la ficha solo completa a quien no tiene), con la regla en `src/common/hexagonal/telefonos-cliente.ts`; los detalles donde se llama envían `telefonos` y la campaña los números que reciben. Sin migración |
+| 30 dic | `ticket-soporte #8`, `cliente #11` | El aviso de ticket usa la misma regla que campañas y cola (interruptor del cliente, sin caer en la referencia); la ficha envía `enviarRecordatorio` del cliente; destinatarios e interruptores documentados en `mensajeria-clientes.md`. Sin migración |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
