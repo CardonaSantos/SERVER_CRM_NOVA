@@ -39,6 +39,14 @@ export class CrearContactoClienteDto {
   nota?: string;
 }
 
+/** Contacto anotado en el alta del cliente. */
+export class CrearContactoAltaDto extends CrearContactoClienteDto {
+  /** El número propio del cliente: a lo sumo uno; la ficha lo copia en `telefono` */
+  @IsOptional()
+  @IsBoolean()
+  esPrincipal?: boolean;
+}
+
 /** Edición: lo que no llega no cambia; `nota: null` la quita. */
 export class ActualizarContactoClienteDto {
   @IsOptional()

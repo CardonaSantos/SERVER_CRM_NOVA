@@ -262,6 +262,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 1 dic | `cobranza #4` | Aprobar un lote y reintentar un cliente comprueban la contraseña (llevaban `@OperacionSensible` sin verificarla) y reciben `{ contrasenaActual }` |
 | 29 dic | `pppoe-automatizacion #18`, `seeds #2` | `POST /pppoe-cuentas/:id/cambiar-plan`: operación `CAMBIAR_PERFIL` (router primero; restaura si el cliente no reconecta) y CRM en una unidad de trabajo; editar el cliente ya no cambia el plan con PPPoE en el router. Migración aditiva aplicada solo en local. Probado por el dueño en el router de pruebas |
 | 30 dic | `cliente #8` | Número principal: el teléfono y la referencia pasan a `ClienteContacto` (`esPrincipal`, interruptor de mensajes) y la ficha guarda la copia; mensajería y avisos de ticket escriben a los contactos encendidos; ruta para hacer principal un contacto; script `contactos:migrar` con confirmación. Migración aditiva aplicada solo en local; script probada por el dueño en local |
+| 30 dic | `cliente #9` | El alta deja elegir el número principal entre sus contactos (`contactos[].esPrincipal`) y copia en la ficha un contacto de referencia. Sin migración |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).

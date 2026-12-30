@@ -1,3 +1,4 @@
+import { ClienteContactoPrincipalRepetidoError } from '../../domain/errors/cliente.errors';
 import { RelojFijo } from 'src/common/reloj/reloj-fijo';
 import { UnidadDeTrabajoEnMemoria } from 'src/common/transaccion/unidad-de-trabajo-en-memoria';
 import { ZonaFacturacionFacadePort } from '../../../zona-facturacion/public/zona-facturacion.facade.port';
@@ -139,6 +140,59 @@ describe('alta y edición de clientes', () => {
         new TelefonosClienteService(clientes, contactosFake),
       );
     }
+
+    const contacto = {
+      nombre: 'Rosa',
+      telefono: '33331234',
+      relacion: RelacionContactoCliente.FAMILIAR,
+      whatsapp: true,
+      nota: null,
+    };
+    const numeros = () =>
+      contactosFake.filas.map((c) => [c.nombre, c.telefono, c.esPrincipal]);
+
+    it('el contacto marcado como principal es el teléfono de la ficha', async () => {
+      const cliente = await crear().execute({
+        ...input,
+        contactos: [{ ...contacto, esPrincipal: true }],
+      });
+
+      expect(cliente.toPrimitives().telefono).toBe('33331234');
+      // Sin un «Titular» de más.
+      expect(numeros()).toEqual([['Rosa', '33331234', true]]);
+    });
+
+    it('una referencia anotada en los contactos se copia en la ficha', async () => {
+      const cliente = await crear().execute({
+        ...input,
+        contactos: [
+          { ...contacto, relacion: RelacionContactoCliente.REFERENCIA },
+        ],
+      });
+
+      expect(clientes.filas.get(cliente.id!)).toMatchObject({
+        contactoReferenciaNombre: 'Rosa',
+        contactoReferenciaTelefono: '33331234',
+      });
+    });
+
+    it('admite un solo número principal', () => {
+      const dos = [
+        { ...contacto, esPrincipal: true },
+        { ...contacto, telefono: '44441234', esPrincipal: true },
+      ];
+
+      expect(() => crear().execute({ ...input, contactos: dos })).toThrow(
+        ClienteContactoPrincipalRepetidoError,
+      );
+      expect(() =>
+        crear().execute({
+          ...input,
+          cliente: { ...input.cliente, telefono: '55551234' },
+          contactos: [{ ...contacto, esPrincipal: true }],
+        }),
+      ).toThrow(ClienteContactoPrincipalRepetidoError);
+    });
 
     it('guarda cliente, ubicación, IP, servicios, cobranza y contrato juntos', async () => {
       const cliente = await crear().execute(input);

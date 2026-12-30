@@ -121,6 +121,15 @@ export class ClienteContactoPrincipalError extends DomainError {
   }
 }
 
+export class ClienteContactoPrincipalRepetidoError extends DomainError {
+  readonly codigo = 'CLIENTE_CONTACTO_PRINCIPAL_REPETIDO';
+  readonly tipo: TipoErrorDominio = 'INVALIDO';
+
+  constructor() {
+    super('Indica un solo número principal.');
+  }
+}
+
 export class ClienteContactoPrincipalDuplicadoError extends DomainError {
   readonly codigo = 'CLIENTE_CONTACTO_PRINCIPAL_DUPLICADO';
   readonly tipo: TipoErrorDominio = 'CONFLICTO';

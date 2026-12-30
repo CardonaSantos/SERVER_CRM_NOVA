@@ -211,7 +211,10 @@ export class ClienteController {
         coordenadas: dto.coordenadas,
         servicioIds: dto.servicesIds,
         contrato: contratoDe(dto),
-        contactos: dto.contactos?.map(contactoDe),
+        contactos: dto.contactos?.map((c) => ({
+          ...contactoDe(c),
+          esPrincipal: c.esPrincipal ?? false,
+        })),
       }),
     );
   }

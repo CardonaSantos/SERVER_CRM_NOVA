@@ -36,8 +36,13 @@ import {
   MAX_CONTACTOS_CLIENTE,
   normalizarContacto,
 } from '../../domain/policies/contacto.policy';
+import { claveTelefono } from '../../domain/policies/telefonos-cliente.policy';
+import { RelacionContactoCliente } from '../../domain/enums/relacion-contacto-cliente.enum';
 import { TelefonosClienteService } from '../services/telefonos-cliente.service';
-import { ClienteContactosLimiteError } from '../../domain/errors/cliente.errors';
+import {
+  ClienteContactoPrincipalRepetidoError,
+  ClienteContactosLimiteError,
+} from '../../domain/errors/cliente.errors';
 import { CrearClienteProps } from '../../domain/props/cliente.props';
 import {
   CONTRATO_CLIENTE,
@@ -56,8 +61,11 @@ export type CrearClienteInput = {
   servicioIds: number[];
   /** Sin número no se registra contrato. */
   contrato?: Omit<GuardarContratoFisicoInput, 'clienteId'> | null;
-  /** Contactos además del teléfono principal y la referencia de la ficha. */
-  contactos?: DatosContactoCliente[];
+  /**
+   * Contactos del cliente. El marcado como principal es su número propio y
+   * reemplaza al teléfono de la ficha.
+   */
+  contactos?: (DatosContactoCliente & { esPrincipal?: boolean })[];
 };
 
 /**
@@ -89,11 +97,13 @@ export class CrearClienteUseCase {
 
   execute(input: CrearClienteInput): Promise<ClienteEntity> {
     const ahora = this.reloj.ahora();
-    const nuevo = ClienteEntity.create(input.cliente, ahora);
-    const contactos = (input.contactos ?? []).map((c) => normalizarContacto(c));
-    if (contactos.length > MAX_CONTACTOS_CLIENTE) {
-      throw new ClienteContactosLimiteError(MAX_CONTACTOS_CLIENTE);
-    }
+    const { principal, adicionales } = this.separarContactos(input);
+    const nuevo = ClienteEntity.create(
+      principal
+        ? { ...input.cliente, telefono: principal.telefono }
+        : input.cliente,
+      ahora,
+    );
 
     return this.unidad.ejecutar(async () => {
       await this.zonas.verificarAsignable(input.cliente.facturacionZonaId);
@@ -123,8 +133,20 @@ export class CrearClienteUseCase {
       }
 
       // El principal y la referencia primero, para que sean los más antiguos.
+      // Con un principal elegido, la ficha ya no crea otro «Titular».
+      if (principal) {
+        await this.contactos.crearVarios(clienteId, [principal]);
+      }
       await this.telefonos.registrarDeFicha(cliente);
-      await this.contactos.crearVarios(clienteId, contactos);
+      await this.contactos.crearVarios(clienteId, adicionales);
+      if (
+        !input.cliente.contactoReferenciaTelefono &&
+        adicionales.some(
+          (c) => c.relacion === RelacionContactoCliente.REFERENCIA,
+        )
+      ) {
+        await this.telefonos.copiarReferencia(cliente);
+      }
       await this.clientes.guardarIp(clienteId, input.ip);
       await this.clientes.reemplazarServicios(
         clienteId,
@@ -153,5 +175,30 @@ export class CrearClienteUseCase {
 
       return guardado;
     });
+  }
+
+  private separarContactos(input: CrearClienteInput) {
+    const anotados = (input.contactos ?? []).map(
+      ({ esPrincipal = false, ...datos }) => ({
+        ...normalizarContacto(datos),
+        esPrincipal,
+      }),
+    );
+    const [principal, otroPrincipal] = anotados.filter((c) => c.esPrincipal);
+    const ficha = input.cliente.telefono?.trim();
+    if (
+      otroPrincipal ||
+      (principal &&
+        ficha &&
+        claveTelefono(ficha) !== claveTelefono(principal.telefono))
+    ) {
+      throw new ClienteContactoPrincipalRepetidoError();
+    }
+
+    const adicionales = anotados.filter((c) => !c.esPrincipal);
+    if (adicionales.length > MAX_CONTACTOS_CLIENTE) {
+      throw new ClienteContactosLimiteError(MAX_CONTACTOS_CLIENTE);
+    }
+    return { principal, adicionales };
   }
 }
