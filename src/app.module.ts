@@ -47,6 +47,7 @@ import { TicketSoporteConformidadModule } from './modules/ticket-soporte-conform
 import { ExcelReportsModule } from './modules/excel-reports/excel-reports.module';
 import { RealTimeLocationModule } from './modules/real-time-location/real-time-location.module';
 import { UsuarioModule } from './modules/usuario/usuario.module';
+import { UsuarioHistorialModule } from './modules/usuario-historial/usuario-historial.module';
 import { TareasProgramadasModule } from './modules/tareas-programadas/tareas-programadas.module';
 import { CobranzaModule } from './modules/cobranza/cobranza.module';
 import { CicloFacturacionModule } from './modules/ciclo-facturacion/ciclo-facturacion.module';
@@ -113,6 +114,7 @@ import { CicloFacturacionModule } from './modules/ciclo-facturacion/ciclo-factur
     ExcelReportsModule,
     RealTimeLocationModule,
     UsuarioModule,
+    UsuarioHistorialModule,
   ],
   controllers: [AppController],
   providers: [AppService],
