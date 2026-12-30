@@ -25,6 +25,19 @@ export class UsuarioDetalleResponseDto extends UsuarioResponseDto {
   sesionesActivas: number;
 }
 
+export class SesionUsuarioResponseDto {
+  id: string;
+  plataforma: 'WEB' | 'ANDROID';
+  ip: string | null;
+  userAgent: string | null;
+  creadaEn: string;
+  ultimaActividadEn: string;
+  /** Cuándo se cierra sola si no se usa */
+  expiraInactividadEn: string;
+  /** La sesión de quien consulta */
+  actual: boolean;
+}
+
 export class UsuarioOpcionResponseDto {
   id: number;
   nombre: string;

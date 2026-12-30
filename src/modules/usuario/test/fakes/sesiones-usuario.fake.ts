@@ -1,5 +1,6 @@
 import {
   MotivoCierreSesiones,
+  SesionAbierta,
   SesionesUsuarioPort,
 } from '../../application/ports/sesiones-usuario.port';
 
@@ -9,6 +10,41 @@ export class SesionesUsuarioFake implements SesionesUsuarioPort {
     excepto: string | null;
     motivo: MotivoCierreSesiones;
   }[] = [];
+
+  /** Lo que devuelve `listarAbiertas`, por usuario. */
+  abiertas = new Map<number, SesionAbierta[]>();
+  readonly cierresPorAdministrador: {
+    usuarioId: number;
+    sesionId: string | null;
+  }[] = [];
+
+  listarAbiertas(
+    usuarioId: number,
+    sesionActualId: string,
+  ): Promise<SesionAbierta[]> {
+    return Promise.resolve(
+      (this.abiertas.get(usuarioId) ?? []).map((s) => ({
+        ...s,
+        actual: s.id === sesionActualId,
+      })),
+    );
+  }
+
+  cerrarPorAdministrador(
+    usuarioId: number,
+    sesionId: string,
+  ): Promise<boolean> {
+    const suya = (this.abiertas.get(usuarioId) ?? []).some(
+      (s) => s.id === sesionId,
+    );
+    if (suya) this.cierresPorAdministrador.push({ usuarioId, sesionId });
+    return Promise.resolve(suya);
+  }
+
+  cerrarTodasPorAdministrador(usuarioId: number): Promise<number> {
+    this.cierresPorAdministrador.push({ usuarioId, sesionId: null });
+    return Promise.resolve(this.abiertas.get(usuarioId)?.length ?? 0);
+  }
 
   cerrarTodas(
     usuarioId: number,

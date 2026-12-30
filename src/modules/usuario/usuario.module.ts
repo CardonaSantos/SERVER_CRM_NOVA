@@ -19,6 +19,9 @@ import { CrearUsuarioUseCase } from './application/use-cases/crear-usuario.use-c
 import { DesactivarUsuarioUseCase } from './application/use-cases/desactivar-usuario.use-case';
 import { EliminarUsuarioUseCase } from './application/use-cases/eliminar-usuario.use-case';
 import { ListarOpcionesUsuarioUseCase } from './application/use-cases/listar-opciones-usuario.use-case';
+import { ListarSesionesUsuarioUseCase } from './application/use-cases/listar-sesiones-usuario.use-case';
+import { CerrarSesionUsuarioUseCase } from './application/use-cases/cerrar-sesion-usuario.use-case';
+import { CerrarSesionesUsuarioUseCase } from './application/use-cases/cerrar-sesiones-usuario.use-case';
 import { ListarUsuariosUseCase } from './application/use-cases/listar-usuarios.use-case';
 import { ObtenerMiPerfilUseCase } from './application/use-cases/obtener-mi-perfil.use-case';
 import { ObtenerPerfilSesionUseCase } from './application/use-cases/obtener-perfil-sesion.use-case';
@@ -68,6 +71,9 @@ import { USUARIO } from './public/usuario.facade.port';
     BuscarCredencialesUsuarioUseCase,
     VerificarContrasenaUsuarioUseCase,
     ObtenerPerfilSesionUseCase,
+    ListarSesionesUsuarioUseCase,
+    CerrarSesionUsuarioUseCase,
+    CerrarSesionesUsuarioUseCase,
     // Services
     MiPerfilService,
     // Fachada

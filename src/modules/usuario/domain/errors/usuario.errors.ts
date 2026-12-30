@@ -16,6 +16,24 @@ export class UsuarioInvalidoError extends DomainError {
   }
 }
 
+export class UsuarioSesionNoEncontradaError extends DomainError {
+  readonly codigo = 'USUARIO_SESION_NO_ENCONTRADA';
+  readonly tipo = 'NO_ENCONTRADO';
+  constructor() {
+    super('Esa sesión no es de este usuario o ya no existe.');
+  }
+}
+
+export class UsuarioSesionDeSuperAdminError extends DomainError {
+  readonly codigo = 'USUARIO_SESION_DE_SUPER_ADMIN';
+  readonly tipo = 'PROHIBIDO';
+  constructor() {
+    super(
+      'Solo un super administrador puede cerrar las sesiones de otro super administrador.',
+    );
+  }
+}
+
 export class UsuarioCorreoDuplicadoError extends DomainError {
   readonly codigo = 'USUARIO_CORREO_DUPLICADO';
   readonly tipo = 'CONFLICTO';
@@ -55,7 +73,7 @@ export class UsuarioAccionSobreSiMismoError extends DomainError {
   readonly tipo = 'PROHIBIDO';
   constructor() {
     super(
-      'No puede desactivar, eliminar, cambiar el rol ni la contraseña de su propia cuenta desde aquí.',
+      'No puede desactivar, eliminar, cambiar el rol, la contraseña ni cerrar las sesiones de su propia cuenta desde aquí.',
     );
   }
 }

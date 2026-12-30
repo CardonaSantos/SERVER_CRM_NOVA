@@ -440,16 +440,32 @@ export class SesionesService {
 
   /** El usuario solo puede revocar sus propias sesiones. */
   async revocarPropia(usuarioId: number, sesionId: string): Promise<void> {
+    const existe = await this.revocarDeUsuario(
+      usuarioId,
+      sesionId,
+      MOTIVO_REVOCACION.REVOCADA_POR_USUARIO,
+    );
+
+    if (!existe) {
+      throw new NotFoundException('Sesión no encontrada.');
+    }
+  }
+
+  /** Revoca una sesión solo si es de ese usuario. false si no lo es o no existe. */
+  async revocarDeUsuario(
+    usuarioId: number,
+    sesionId: string,
+    motivo: MotivoRevocacion,
+  ): Promise<boolean> {
     const sesion = await this.prisma.sesionUsuario.findFirst({
       where: { id: sesionId, usuarioId },
       select: { id: true },
     });
 
-    if (!sesion) {
-      throw new NotFoundException('Sesión no encontrada.');
-    }
+    if (!sesion) return false;
 
-    await this.revocarSesion(sesion.id, MOTIVO_REVOCACION.REVOCADA_POR_USUARIO);
+    await this.revocarSesion(sesion.id, motivo);
+    return true;
   }
 
   /** Sesiones vigentes del usuario (sin datos de tokens). */

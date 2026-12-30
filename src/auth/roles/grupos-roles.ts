@@ -26,6 +26,12 @@ export const ROLES_ADMINISTRACION: RolUsuario[] = [
   RolUsuario.ADMIN,
 ];
 
+/** Supervisión del personal: la lista de usuarios, su ficha y su historial. */
+export const ROLES_SUPERVISION: RolUsuario[] = [
+  ...ROLES_ADMINISTRACION,
+  RolUsuario.COORDINADOR_OPERACIONES,
+];
+
 /** Cobranza y corte por mora: verla y operarla. */
 export const ROLES_COBRANZA: RolUsuario[] = [
   ...ROLES_ADMINISTRACION,

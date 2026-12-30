@@ -1,6 +1,7 @@
 import { RolUsuario } from '../enums/rol-usuario.enum';
 import {
   UsuarioAccionSobreSiMismoError,
+  UsuarioSesionDeSuperAdminError,
   UsuarioUltimoSuperAdminError,
 } from '../errors/usuario.errors';
 
@@ -43,6 +44,16 @@ export function asegurarQueQuedaSuperAdmin(
     superAdminsActivos <= 1
   ) {
     throw new UsuarioUltimoSuperAdminError();
+  }
+}
+
+/** Las sesiones de un super administrador solo las cierra otro. */
+export function asegurarQuePuedeCerrarSesiones(
+  actorEsSuperAdmin: boolean,
+  rolDelUsuario: RolUsuario,
+): void {
+  if (rolDelUsuario === RolUsuario.SUPER_ADMIN && !actorEsSuperAdmin) {
+    throw new UsuarioSesionDeSuperAdminError();
   }
 }
 

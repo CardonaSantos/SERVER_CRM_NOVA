@@ -7,6 +7,7 @@ import {
   HttpStatus,
   Param,
   ParseIntPipe,
+  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -15,17 +16,22 @@ import { ApiTags } from '@nestjs/swagger';
 import { Actor, ActorHttp } from 'src/auth/decoradores/actor.decorator';
 import { Roles } from 'src/auth/decoradores/roles.decorator';
 import {
+  perteneceA,
   ROLES_ADMINISTRACION,
   ROLES_SUPER_ADMIN,
+  ROLES_SUPERVISION,
 } from 'src/auth/roles/grupos-roles';
 import { OperacionSensible } from 'src/auth/step-up/operacion-sensible.decorator';
 import { ActivarUsuarioUseCase } from '../../application/use-cases/activar-usuario.use-case';
 import { ActualizarUsuarioUseCase } from '../../application/use-cases/actualizar-usuario.use-case';
+import { CerrarSesionUsuarioUseCase } from '../../application/use-cases/cerrar-sesion-usuario.use-case';
+import { CerrarSesionesUsuarioUseCase } from '../../application/use-cases/cerrar-sesiones-usuario.use-case';
 import { CambiarContrasenaUsuarioUseCase } from '../../application/use-cases/cambiar-contrasena-usuario.use-case';
 import { CrearUsuarioUseCase } from '../../application/use-cases/crear-usuario.use-case';
 import { DesactivarUsuarioUseCase } from '../../application/use-cases/desactivar-usuario.use-case';
 import { EliminarUsuarioUseCase } from '../../application/use-cases/eliminar-usuario.use-case';
 import { ListarOpcionesUsuarioUseCase } from '../../application/use-cases/listar-opciones-usuario.use-case';
+import { ListarSesionesUsuarioUseCase } from '../../application/use-cases/listar-sesiones-usuario.use-case';
 import { ListarUsuariosUseCase } from '../../application/use-cases/listar-usuarios.use-case';
 import { ObtenerUsuarioUseCase } from '../../application/use-cases/obtener-usuario.use-case';
 import { RestaurarUsuarioUseCase } from '../../application/use-cases/restaurar-usuario.use-case';
@@ -38,8 +44,9 @@ import { RestaurarUsuarioDto } from '../dto/restaurar-usuario.dto';
 import { UsuarioPresenter } from '../presenters/usuario.presenter';
 
 /**
- * Gestión de usuarios: la ve la administración y solo el super administrador
- * la modifica. Las opciones para elegir a alguien son de cualquier sesión.
+ * Gestión de usuarios: la ven supervisión (administración y coordinador) y
+ * solo el super administrador la modifica. Las sesiones ajenas las cierra la
+ * administración (las de un super administrador, solo otro). Las opciones para elegir a alguien son de cualquier sesión.
  */
 @ApiTags('usuarios')
 @Controller('usuarios')
@@ -55,10 +62,13 @@ export class UsuarioController {
     private readonly desactivarUsuario: DesactivarUsuarioUseCase,
     private readonly eliminarUsuario: EliminarUsuarioUseCase,
     private readonly restaurarUsuario: RestaurarUsuarioUseCase,
+    private readonly listarSesiones: ListarSesionesUsuarioUseCase,
+    private readonly cerrarSesion: CerrarSesionUsuarioUseCase,
+    private readonly cerrarSesiones: CerrarSesionesUsuarioUseCase,
   ) {}
 
   @Get()
-  @Roles(...ROLES_ADMINISTRACION)
+  @Roles(...ROLES_SUPERVISION)
   async listar(@Query() query: ListarUsuariosQueryDto) {
     return UsuarioPresenter.listado(
       await this.listarUsuarios.execute({
@@ -82,11 +92,56 @@ export class UsuarioController {
   }
 
   @Get(':usuarioId')
-  @Roles(...ROLES_ADMINISTRACION)
+  @Roles(...ROLES_SUPERVISION)
   async detalle(@Param('usuarioId', ParseIntPipe) usuarioId: number) {
     return UsuarioPresenter.detalle(
       await this.obtenerUsuario.execute(usuarioId),
     );
+  }
+
+  @Get(':usuarioId/sesiones')
+  @Roles(...ROLES_SUPERVISION)
+  async sesiones(
+    @Param('usuarioId', ParseIntPipe) usuarioId: number,
+    @Actor() actor: ActorHttp,
+  ) {
+    const sesiones = await this.listarSesiones.execute({
+      usuarioId,
+      sesionActualId: actor.sesionId,
+    });
+
+    return sesiones.map((s) => UsuarioPresenter.sesion(s));
+  }
+
+  /** Cierra todas sus sesiones; puede volver a entrar. La propia va en el perfil. */
+  @Post(':usuarioId/sesiones/cerrar')
+  @Roles(...ROLES_ADMINISTRACION)
+  @HttpCode(HttpStatus.OK)
+  async cerrarTodasLasSesiones(
+    @Param('usuarioId', ParseIntPipe) usuarioId: number,
+    @Actor() actor: ActorHttp,
+  ) {
+    return this.cerrarSesiones.execute({
+      actorId: actor.usuarioId,
+      actorEsSuperAdmin: perteneceA(ROLES_SUPER_ADMIN, actor.rol),
+      usuarioId,
+    });
+  }
+
+  @Delete(':usuarioId/sesiones/:sesionId')
+  @Roles(...ROLES_ADMINISTRACION)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async cerrarUnaSesion(
+    @Param('usuarioId', ParseIntPipe) usuarioId: number,
+    @Param('sesionId', ParseUUIDPipe) sesionId: string,
+    @Actor() actor: ActorHttp,
+  ) {
+    await this.cerrarSesion.execute({
+      actorId: actor.usuarioId,
+      actorEsSuperAdmin: perteneceA(ROLES_SUPER_ADMIN, actor.rol),
+      usuarioId,
+      sesionId,
+    });
   }
 
   @Post()

@@ -3,6 +3,7 @@ import {
   RespuestaPaginada,
   ResultadoPaginado,
 } from 'src/common/hexagonal/paginacion';
+import { SesionAbierta } from '../../application/ports/sesiones-usuario.port';
 import { MiPerfil } from '../../application/services/mi-perfil.service';
 import { UsuarioEntity } from '../../domain/entities/usuario.entity';
 import {
@@ -13,6 +14,7 @@ import {
 import {
   ContrasenaCambiadaResponseDto,
   MiPerfilResponseDto,
+  SesionUsuarioResponseDto,
   UsuarioDetalleResponseDto,
   UsuarioGuardadoResponseDto,
   UsuarioOpcionResponseDto,
@@ -62,6 +64,19 @@ export class UsuarioPresenter {
       ...UsuarioPresenter.item(u),
       portadaUrl: u.portadaUrl,
       sesionesActivas: u.sesionesActivas,
+    };
+  }
+
+  static sesion(s: SesionAbierta): SesionUsuarioResponseDto {
+    return {
+      id: s.id,
+      plataforma: s.plataforma,
+      ip: s.ip,
+      userAgent: s.userAgent,
+      creadaEn: s.creadaEn.toISOString(),
+      ultimaActividadEn: s.ultimaActividadEn.toISOString(),
+      expiraInactividadEn: s.expiraInactividadEn.toISOString(),
+      actual: s.actual,
     };
   }
 

@@ -3,6 +3,7 @@ import { MOTIVO_REVOCACION } from 'src/auth/sesiones/sesion.constants';
 import { SesionesService } from 'src/auth/sesiones/sesiones.service';
 import {
   MotivoCierreSesiones,
+  SesionAbierta,
   SesionesUsuarioPort,
 } from '../../application/ports/sesiones-usuario.port';
 
@@ -17,6 +18,32 @@ export class SesionesAuthAdapter implements SesionesUsuarioPort {
   private readonly logger = new Logger(SesionesAuthAdapter.name);
 
   constructor(private readonly sesiones: SesionesService) {}
+
+  async listarAbiertas(
+    usuarioId: number,
+    sesionActualId: string,
+  ): Promise<SesionAbierta[]> {
+    return this.sesiones.listarActivas(usuarioId, sesionActualId);
+  }
+
+  cerrarPorAdministrador(
+    usuarioId: number,
+    sesionId: string,
+  ): Promise<boolean> {
+    return this.sesiones.revocarDeUsuario(
+      usuarioId,
+      sesionId,
+      MOTIVO_REVOCACION.CERRADA_POR_ADMINISTRADOR,
+    );
+  }
+
+  cerrarTodasPorAdministrador(usuarioId: number): Promise<number> {
+    return this.sesiones.revocarOtras(
+      usuarioId,
+      null,
+      MOTIVO_REVOCACION.CERRADA_POR_ADMINISTRADOR,
+    );
+  }
 
   cerrarTodas(
     usuarioId: number,
