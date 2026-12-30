@@ -9,6 +9,7 @@ import {
   TicketNoAsignadoError,
 } from '../errors/ticket-soporte.errors';
 import { accionesDisponibles, exigirAccion } from './acciones-ticket.policy';
+import { esVisiblePara } from './visibilidad-ticket.policy';
 import { interpretarBusqueda } from './busqueda-ticket.policy';
 import { contarBandejas, estadosDeBandeja, faseDe } from './fase-ticket.policy';
 import { validarImagenes } from './imagen-comentario.policy';
@@ -93,6 +94,29 @@ describe('acciones', () => {
   });
 
   it('quien no es oficina ni está asignado no ve acciones', () => {
+    expect(
+      accionesDisponibles(FaseTicket.ABIERTA, {
+        gestiona: false,
+        asignado: false,
+        tieneAsignados: true,
+      }),
+    ).toEqual([]);
+  });
+});
+
+describe('lo que ve un técnico', () => {
+  const ticket = { creadoPorId: 3, asignados: [1, 2] };
+
+  it('los asignados a él y los que creó', () => {
+    expect([1, 2, 3, 4].map((id) => esVisiblePara(id, ticket))).toEqual([
+      true,
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('crearlo no le da acciones sobre el ticket', () => {
     expect(
       accionesDisponibles(FaseTicket.ABIERTA, {
         gestiona: false,

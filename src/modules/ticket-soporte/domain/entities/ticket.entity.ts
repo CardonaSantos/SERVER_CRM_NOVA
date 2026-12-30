@@ -6,6 +6,7 @@ import {
   TicketSinTecnicoError,
 } from '../errors/ticket-soporte.errors';
 import { faseDe } from '../policies/fase-ticket.policy';
+import { esVisiblePara } from '../policies/visibilidad-ticket.policy';
 import {
   CambiosTicket,
   CrearTicketProps,
@@ -136,6 +137,14 @@ export class TicketEntity {
 
   estaAsignado(usuarioId: number): boolean {
     return this.asignados.includes(usuarioId);
+  }
+
+  /** Si un técnico puede abrirlo y comentarlo: asignado o creador. */
+  esVisiblePara(usuarioId: number): boolean {
+    return esVisiblePara(usuarioId, {
+      creadoPorId: this.props.creadoPorId,
+      asignados: this.asignados,
+    });
   }
 
   editar(cambios: CambiosTicket, ahora: Date): void {

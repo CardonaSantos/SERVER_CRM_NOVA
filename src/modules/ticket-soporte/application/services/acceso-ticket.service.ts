@@ -17,14 +17,11 @@ export class AccesoTicketService {
   ) {}
 
   /** El ticket, si existe y quien pregunta puede verlo. */
-  async exigir(
-    ticketId: number,
-    soloAsignadosA?: number,
-  ): Promise<TicketEntity> {
+  async exigir(ticketId: number, visiblesPara?: number): Promise<TicketEntity> {
     const ticket = await this.tickets.findById(ticketId);
 
     if (!ticket) throw new TicketNoEncontradoError();
-    if (soloAsignadosA !== undefined && !ticket.estaAsignado(soloAsignadosA)) {
+    if (visiblesPara !== undefined && !ticket.esVisiblePara(visiblesPara)) {
       throw new TicketNoAsignadoError();
     }
 

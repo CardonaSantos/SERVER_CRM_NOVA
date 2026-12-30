@@ -28,7 +28,7 @@ import {
 import { ComentarTicketDto } from '../dto/comentar-ticket.dto';
 import { EditarComentarioTicketDto } from '../dto/editar-comentario-ticket.dto';
 
-/** Un técnico solo comenta en los tickets que tiene asignados. */
+/** Un técnico solo comenta en los tickets asignados a él o que él creó. */
 const alcance = (actor: ActorHttp) =>
   perteneceA(ROLES_TECNICO, actor.rol) ? actor.usuarioId : undefined;
 
@@ -60,7 +60,7 @@ export class ComentarioTicketController {
       ticketId,
       usuarioId: actor.usuarioId,
       empresaId: actor.empresaId,
-      soloAsignadosA: alcance(actor),
+      visiblesPara: alcance(actor),
       texto: dto.texto,
       imagenes: (archivos ?? []).map((archivo) => ({
         bytes: archivo.buffer,
@@ -81,7 +81,7 @@ export class ComentarioTicketController {
       ticketId,
       comentarioId,
       usuarioId: actor.usuarioId,
-      soloAsignadosA: alcance(actor),
+      visiblesPara: alcance(actor),
       texto: dto.texto,
     });
   }
@@ -100,7 +100,7 @@ export class ComentarioTicketController {
       imagenId,
       usuarioId: actor.usuarioId,
       gestiona: perteneceA(ROLES_SIN_TECNICO, actor.rol),
-      soloAsignadosA: alcance(actor),
+      visiblesPara: alcance(actor),
     });
   }
 
@@ -116,7 +116,7 @@ export class ComentarioTicketController {
       comentarioId,
       usuarioId: actor.usuarioId,
       gestiona: perteneceA(ROLES_SIN_TECNICO, actor.rol),
-      soloAsignadosA: alcance(actor),
+      visiblesPara: alcance(actor),
     });
   }
 }

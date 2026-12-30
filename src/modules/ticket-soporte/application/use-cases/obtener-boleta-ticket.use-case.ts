@@ -4,6 +4,7 @@ import {
   TicketNoAsignadoError,
   TicketNoEncontradoError,
 } from '../../domain/errors/ticket-soporte.errors';
+import { esVisiblePara } from '../../domain/policies/visibilidad-ticket.policy';
 import {
   TICKET_QUERY,
   TicketQueryPort,
@@ -13,7 +14,7 @@ import { TicketBoletaReadModel } from '../../domain/read-models/ticket-boleta.re
 export type ObtenerBoletaTicketInput = {
   ticketId: number;
   empresaId: number;
-  soloAsignadosA?: number;
+  visiblesPara?: number;
 };
 
 export type ObtenerBoletaTicketResult = TicketBoletaReadModel & {
@@ -37,8 +38,8 @@ export class ObtenerBoletaTicketUseCase {
     if (!boleta) throw new TicketNoEncontradoError();
 
     if (
-      input.soloAsignadosA !== undefined &&
-      !boleta.asignados.includes(input.soloAsignadosA)
+      input.visiblesPara !== undefined &&
+      !esVisiblePara(input.visiblesPara, boleta)
     ) {
       throw new TicketNoAsignadoError();
     }

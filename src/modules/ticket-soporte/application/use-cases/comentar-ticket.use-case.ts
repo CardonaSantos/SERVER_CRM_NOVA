@@ -23,7 +23,7 @@ export type ComentarTicketInput = {
   ticketId: number;
   usuarioId: number;
   empresaId: number;
-  soloAsignadosA?: number;
+  visiblesPara?: number;
   texto?: string | null;
   imagenes: ArchivoImagen[];
 };
@@ -44,10 +44,7 @@ export class ComentarTicketUseCase {
   ) {}
 
   async execute(input: ComentarTicketInput): Promise<{ comentarioId: number }> {
-    const ticket = await this.acceso.exigir(
-      input.ticketId,
-      input.soloAsignadosA,
-    );
+    const ticket = await this.acceso.exigir(input.ticketId, input.visiblesPara);
     // Se valida todo antes de subir el primer archivo.
     const imagenes = validarImagenes(input.imagenes);
     const comentario = ComentarioTicketEntity.create(

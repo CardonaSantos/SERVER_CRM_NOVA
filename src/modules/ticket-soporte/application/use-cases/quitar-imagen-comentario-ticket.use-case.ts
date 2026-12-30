@@ -17,7 +17,7 @@ export type QuitarImagenComentarioTicketInput = {
   imagenId: number;
   usuarioId: number;
   gestiona: boolean;
-  soloAsignadosA?: number;
+  visiblesPara?: number;
 };
 
 /** La imagen deja de mostrarse; el archivo no se destruye. */
@@ -40,7 +40,7 @@ export class QuitarImagenComentarioTicketUseCase {
     input: QuitarImagenComentarioTicketInput,
   ): Promise<{ comentarioId: number; imagenId: number }> {
     const { comentarioId, imagenId, usuarioId } = input;
-    await this.acceso.exigir(input.ticketId, input.soloAsignadosA);
+    await this.acceso.exigir(input.ticketId, input.visiblesPara);
 
     await this.unidad.ejecutar(async () => {
       const comentario = await this.comentarios.bloquear(comentarioId);

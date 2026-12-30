@@ -153,6 +153,34 @@ describe('crear ticket', () => {
     );
   });
 
+  it('el técnico que lo crea lo sigue viendo y comentando, sin quedar asignado', async () => {
+    const t = armar();
+    const { ticketId } = await t.crear.execute({
+      ...NUEVO,
+      ...TECNICO,
+      puedeAsignar: false,
+    });
+    const autor = { usuarioId: TECNICO.usuarioId, empresaId: 1, ticketId };
+
+    await expect(
+      t.comentar.execute({
+        ...autor,
+        visiblesPara: TECNICO.usuarioId,
+        texto: 'Revisé en sitio',
+        imagenes: [],
+      }),
+    ).resolves.toBeDefined();
+    await expect(
+      t.comentar.execute({
+        ...autor,
+        visiblesPara: TECNICO.usuarioId + 100,
+        texto: 'ajeno',
+        imagenes: [],
+      }),
+    ).rejects.toThrow(TicketNoAsignadoError);
+    expect((await t.tickets.findById(ticketId))!.asignados).toEqual([]);
+  });
+
   it('otro rol que no es oficina sí asigna y fija', async () => {
     const t = armar();
 
@@ -288,7 +316,7 @@ describe('editar ticket', () => {
 });
 
 describe('comentarios', () => {
-  const datos = { usuarioId: 1, empresaId: 1, soloAsignadosA: 1 };
+  const datos = { usuarioId: 1, empresaId: 1, visiblesPara: 1 };
 
   it('guarda las imágenes en orden', async () => {
     const t = armar();

@@ -9,8 +9,8 @@ export type TicketFiltros = {
   bandeja?: BandejaTicket;
   /** Con búsqueda la bandeja se ignora: se busca en todos los estados. */
   search?: string;
-  /** Restricción de visibilidad: solo los tickets de este usuario. */
-  soloAsignadosA?: number;
+  /** Restricción del técnico: los asignados a él y los que él creó. */
+  visiblesPara?: number;
   asignadoA?: number;
   creadoPorId?: number;
   tecnicoIds?: number[];

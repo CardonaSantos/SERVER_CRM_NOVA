@@ -5,6 +5,7 @@ import {
   TicketNoAsignadoError,
   TicketNoEncontradoError,
 } from '../../domain/errors/ticket-soporte.errors';
+import { esVisiblePara } from '../../domain/policies/visibilidad-ticket.policy';
 import { accionesDisponibles } from '../../domain/policies/acciones-ticket.policy';
 import { faseDe } from '../../domain/policies/fase-ticket.policy';
 import { tiempoTecnico } from '../../domain/policies/tiempos-ticket.policy';
@@ -19,7 +20,7 @@ export type ObtenerTicketInput = {
   usuarioId: number;
   gestiona: boolean;
   puedeAsignar: boolean;
-  soloAsignadosA?: number;
+  visiblesPara?: number;
 };
 
 export type ObtenerTicketResult = {
@@ -52,8 +53,11 @@ export class ObtenerTicketUseCase {
     ];
 
     if (
-      input.soloAsignadosA !== undefined &&
-      !asignados.includes(input.soloAsignadosA)
+      input.visiblesPara !== undefined &&
+      !esVisiblePara(input.visiblesPara, {
+        creadoPorId: ticket.creadoPor?.id ?? null,
+        asignados,
+      })
     ) {
       throw new TicketNoAsignadoError();
     }

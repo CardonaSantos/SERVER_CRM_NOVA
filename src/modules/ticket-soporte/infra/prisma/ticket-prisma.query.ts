@@ -267,8 +267,14 @@ function busqueda(texto: string | undefined): Where | null {
 function construirWhere(filtros: TicketFiltros): Where {
   const condiciones: Where[] = [];
 
-  if (filtros.soloAsignadosA !== undefined) {
-    condiciones.push({ OR: asignadoA([filtros.soloAsignadosA]) });
+  if (filtros.visiblesPara !== undefined) {
+    // Los del técnico: asignados o creados por él (visibilidad-ticket.policy).
+    condiciones.push({
+      OR: [
+        ...asignadoA([filtros.visiblesPara]),
+        { creadoPorId: filtros.visiblesPara },
+      ],
+    });
   }
   if (filtros.asignadoA !== undefined) {
     condiciones.push({ OR: asignadoA([filtros.asignadoA]) });
@@ -590,6 +596,7 @@ export class TicketPrismaQuery implements TicketQueryPort {
         fechaApertura: true,
         fechaCierre: true,
         empresaId: true,
+        creadoPorId: true,
         tecnico: PERSONA,
         asignaciones: { select: { tecnicoId: true } },
         cliente: {
@@ -663,6 +670,7 @@ export class TicketPrismaQuery implements TicketQueryPort {
       prioridad: ticket.prioridad as PrioridadTicket,
       fechaApertura: ticket.fechaApertura,
       fechaCierre: ticket.fechaCierre,
+      creadoPorId: ticket.creadoPorId,
       asignados: [
         ...(ticket.tecnico ? [ticket.tecnico.id] : []),
         ...ticket.asignaciones.map((asignacion) => asignacion.tecnicoId),

@@ -12,7 +12,7 @@ export type EliminarComentarioTicketInput = {
   comentarioId: number;
   usuarioId: number;
   gestiona: boolean;
-  soloAsignadosA?: number;
+  visiblesPara?: number;
 };
 
 /** Borrado lógico: el texto y las imágenes dejan de mostrarse, no se destruyen. */
@@ -30,7 +30,7 @@ export class EliminarComentarioTicketUseCase {
   async execute(
     input: EliminarComentarioTicketInput,
   ): Promise<{ comentarioId: number }> {
-    await this.acceso.exigir(input.ticketId, input.soloAsignadosA);
+    await this.acceso.exigir(input.ticketId, input.visiblesPara);
 
     const comentario = await this.comentarios.findById(input.comentarioId);
     if (!comentario || comentario.ticketId !== input.ticketId) {

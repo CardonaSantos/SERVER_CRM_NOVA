@@ -15,7 +15,7 @@ export type EditarComentarioTicketInput = {
   ticketId: number;
   comentarioId: number;
   usuarioId: number;
-  soloAsignadosA?: number;
+  visiblesPara?: number;
   texto: string;
 };
 
@@ -35,7 +35,7 @@ export class EditarComentarioTicketUseCase {
   async execute(
     input: EditarComentarioTicketInput,
   ): Promise<{ comentarioId: number }> {
-    await this.acceso.exigir(input.ticketId, input.soloAsignadosA);
+    await this.acceso.exigir(input.ticketId, input.visiblesPara);
 
     await this.unidad.ejecutar(async () => {
       const comentario = await this.comentarios.bloquear(input.comentarioId);

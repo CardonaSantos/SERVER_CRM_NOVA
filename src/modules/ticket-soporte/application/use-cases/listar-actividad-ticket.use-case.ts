@@ -15,7 +15,7 @@ export type ListarActividadTicketInput = {
   ticketId: number;
   usuarioId: number;
   gestiona: boolean;
-  soloAsignadosA?: number;
+  visiblesPara?: number;
   page?: number;
   limit?: number;
   sortDir?: DireccionOrden;
@@ -38,7 +38,7 @@ export class ListarActividadTicketUseCase {
   async execute(
     input: ListarActividadTicketInput,
   ): Promise<ResultadoPaginado<ActividadTicketVisible>> {
-    await this.acceso.exigir(input.ticketId, input.soloAsignadosA);
+    await this.acceso.exigir(input.ticketId, input.visiblesPara);
 
     const resultado = await this.consulta.findActividad(
       input.ticketId,

@@ -43,10 +43,9 @@ import { TicketActividadPresenter } from '../presenters/ticket-actividad.present
 import { TicketPresenter } from '../presenters/ticket.presenter';
 
 /** Todos menos el técnico operan cualquier ticket: lo editan, asignan y cierran. */
-const gestiona = (actor: ActorHttp) =>
-  perteneceA(ROLES_SIN_TECNICO, actor.rol);
+const gestiona = (actor: ActorHttp) => perteneceA(ROLES_SIN_TECNICO, actor.rol);
 
-/** Un técnico solo ve los tickets que tiene asignados. */
+/** Un técnico solo ve los tickets que tiene asignados y los que él creó. */
 const alcance = (actor: ActorHttp) =>
   perteneceA(ROLES_TECNICO, actor.rol) ? actor.usuarioId : undefined;
 
@@ -73,7 +72,7 @@ function filtros(
     clienteId: query.clienteId,
     creadoPorId: query.creadoPorMi ? actor.usuarioId : query.creadoPorId,
     asignadoA: query.asignadosAMi ? actor.usuarioId : undefined,
-    soloAsignadosA: alcance(actor),
+    visiblesPara: alcance(actor),
     fechaDe: query.fechaDe,
     desde: query.desde,
     hasta: query.hasta,
@@ -159,7 +158,7 @@ export class TicketSoporteController {
         usuarioId: actor.usuarioId,
         gestiona: gestiona(actor),
         puedeAsignar: gestiona(actor),
-        soloAsignadosA: alcance(actor),
+        visiblesPara: alcance(actor),
       }),
     );
   }
@@ -176,7 +175,7 @@ export class TicketSoporteController {
         ticketId,
         usuarioId: actor.usuarioId,
         gestiona: gestiona(actor),
-        soloAsignadosA: alcance(actor),
+        visiblesPara: alcance(actor),
         page: query.page,
         limit: query.limit,
         sortDir: query.sortDir,
@@ -193,7 +192,7 @@ export class TicketSoporteController {
       await this.obtenerBoleta.execute({
         ticketId,
         empresaId: actor.empresaId,
-        soloAsignadosA: alcance(actor),
+        visiblesPara: alcance(actor),
       }),
     );
   }

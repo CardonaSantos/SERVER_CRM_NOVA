@@ -20,6 +20,7 @@ export type TicketBoletaReadModel = {
   fechaApertura: Date;
   fechaCierre: Date | null;
   asignados: number[];
+  creadoPorId: number | null;
   cliente: {
     id: number;
     nombre: string;
