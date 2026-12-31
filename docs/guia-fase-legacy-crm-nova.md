@@ -823,7 +823,7 @@ Aplicadas solo en la base local. Todas aditivas, salvo el cambio de índice indi
 | `SWAGGER_HABILITADO` | Opcional; sin ella `/docs` está apagado |
 | `EXPONER_DETALLE_ERRORES` | Nunca `true` en producción |
 | `COBRANZA_CORTE_ACTIVO` | **Nueva.** Solo `true` deja que los lotes aprobados corten en los routers; sin ella los lotes se arman pero ningún router se toca. Se enciende cuando el negocio lo decida. En local se deja sin poner |
-| `AVISO_MORA_PLANTILLA`, `SUSPENSION_SERVICIO_PLANTILLA`, `REACTIVACION_SERVICIO_PLANTILLA` | **Nuevas.** Nombres de las plantillas de Meta del aviso de mora, la suspensión y la reactivación (la de reactivación lleva una sola variable: el nombre del cliente). Sin una de ellas, esa comunicación no se registra y el log lo avisa |
+| `AVISO_MORA_PLANTILLA`, `SUSPENSION_SERVICIO_PLANTILLA`, `REACTIVACION_SERVICIO_PLANTILLA` | **Nuevas.** Nombres de las plantillas de Meta del aviso de mora, la suspensión y la reactivación (la de reactivación lleva una sola variable: el nombre del cliente). En las de mora y suspensión el monto llega sin la `Q`: la escribe la plantilla. Sin una de ellas, esa comunicación no se registra y el log lo avisa |
 | `TWILIO_*`, `OPENAI_API_KEY`, `FIREWORKS_*`, `LISTA_INTERNET_OK`, `SUSPENDED_LIST`, `WHATSAPP_API_BASE_URL`, `TICKET_CONFORMIDAD_LINK_TTL_MINUTES` | Ya no se leen |
 
 El resto (WhatsApp, Meta, almacenamiento, Firebase, MikroTik, plantillas) no cambió.

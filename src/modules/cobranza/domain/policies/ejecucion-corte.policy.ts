@@ -108,7 +108,7 @@ export function motivoDeCorte(datos: {
   return `Corte por mora: ${datos.facturasVencidas} facturas vencidas, ${aviso}, ${datos.diasGracia} días de gracia.`;
 }
 
-/** Variables del aviso de suspensión, en orden. */
+/** Variables del aviso de suspensión, en orden; el monto va sin la Q. */
 export function variablesSuspension(datos: {
   nombre: string;
   facturasVencidas: number;
@@ -117,6 +117,6 @@ export function variablesSuspension(datos: {
   return [
     datos.nombre || 'cliente',
     String(datos.facturasVencidas),
-    `Q${datos.montoVencido.toFixed(2)}`,
+    datos.montoVencido.toFixed(2),
   ];
 }

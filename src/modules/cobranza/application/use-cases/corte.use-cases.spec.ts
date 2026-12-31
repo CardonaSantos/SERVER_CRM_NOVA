@@ -315,7 +315,7 @@ describe('corte por mora', () => {
           claveIdempotencia: 'SUSPENSION:renglon-1',
           tipo: TipoComunicacion.SUSPENSION,
           plantilla: 'suspension',
-          variables: ['Cliente 1', '2', 'Q300.00'],
+          variables: ['Cliente 1', '2', '300.00'],
           renglonCorteId: 1,
         }),
       ]);

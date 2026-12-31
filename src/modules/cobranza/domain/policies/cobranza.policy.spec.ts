@@ -62,7 +62,7 @@ describe('policies de cobranza', () => {
           montoVencido: 300,
           diasGracia: 5,
         }),
-      ).toEqual(['Ana Pérez', '2', 'Q300.00', '5']);
+      ).toEqual(['Ana Pérez', '2', '300.00', '5']);
       expect(
         variablesAvisoMora({
           nombre: '',
@@ -70,7 +70,7 @@ describe('policies de cobranza', () => {
           montoVencido: 12.5,
           diasGracia: 0,
         }),
-      ).toEqual(['cliente', '3', 'Q12.50', '0']);
+      ).toEqual(['cliente', '3', '12.50', '0']);
     });
 
     it('clave del aviso', () => {

@@ -152,7 +152,7 @@ describe('casos de uso de cobranza', () => {
           clienteId: 1,
           tipo: TipoComunicacion.AVISO_MORA,
           plantilla: PLANTILLA,
-          variables: ['Cliente 1', '2', 'Q300.00', '5'],
+          variables: ['Cliente 1', '2', '300.00', '5'],
           casoMoraId: 1,
         },
       ]);

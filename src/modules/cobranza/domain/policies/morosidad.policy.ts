@@ -21,7 +21,7 @@ export function esMoroso(resumen: ResumenMora, umbral: number): boolean {
 
 /**
  * Variables de la plantilla de aviso de mora, en orden: nombre del cliente,
- * facturas vencidas, monto vencido en quetzales y días de gracia.
+ * facturas vencidas, monto vencido (sin la Q: la escribe la plantilla) y días de gracia.
  */
 export function variablesAvisoMora(datos: {
   nombre: string;
@@ -32,7 +32,7 @@ export function variablesAvisoMora(datos: {
   return [
     datos.nombre.trim() || 'cliente',
     String(datos.facturasVencidas),
-    `Q${datos.montoVencido.toFixed(2)}`,
+    datos.montoVencido.toFixed(2),
     String(datos.diasGracia),
   ];
 }
