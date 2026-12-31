@@ -30,7 +30,15 @@ export type ComunicacionClienteFiltros = {
   sortDir?: 'asc' | 'desc';
 };
 
-/** Una comunicación en la ficha del cliente. Sin las variables del mensaje. */
+/** La deuda que el mensaje le informó al cliente. */
+export type DeudaInformada = {
+  facturas: number;
+  total: number;
+  /** `null` si el mensaje no los lleva. */
+  diasGracia: number | null;
+};
+
+/** Una comunicación en la ficha del cliente. Sin las variables crudas del mensaje. */
 export type ComunicacionClienteItem = {
   id: number;
   tipo: TipoComunicacion;
@@ -45,5 +53,7 @@ export type ComunicacionClienteItem = {
   primerIntentoEn: Date | null;
   enviadaEn: Date | null;
   facturaInternetId: number | null;
+  /** Solo en avisos de mora y de suspensión. */
+  deuda: DeudaInformada | null;
   creadoEn: Date;
 };

@@ -2,6 +2,8 @@ import {
   MensajeriaPlantillaInvalidaError,
   MensajeriaPlantillaNoEnviableError,
 } from '../errors/mensajeria-cliente.errors';
+import { TipoComunicacion } from '../enums/comunicacion.enum';
+import { deudaInformada } from './comunicacion.policy';
 import { plantillaAprobada } from '../../test/fakes/mensajeria-cliente.fake';
 import { resolverDestinos } from './destinatarios.policy';
 import {
@@ -125,5 +127,27 @@ describe('Plantillas', () => {
     expect(() => asegurarEnviableEnCampania(plantilla, imagen)).toThrow(
       MensajeriaPlantillaNoEnviableError,
     );
+  });
+});
+
+describe('Deuda que informó un mensaje', () => {
+  it('lee facturas, total y días de gracia del aviso de mora', () => {
+    expect(
+      deudaInformada(TipoComunicacion.AVISO_MORA, ['Ana', '2', '300.00', '0']),
+    ).toEqual({ facturas: 2, total: 300, diasGracia: 0 });
+  });
+
+  it('la suspensión no lleva días, y admite el total antiguo con Q', () => {
+    expect(
+      deudaInformada(TipoComunicacion.SUSPENSION, ['Ana', '3', 'Q450.50']),
+    ).toEqual({ facturas: 3, total: 450.5, diasGracia: null });
+  });
+
+  it('no informa deuda en otros tipos ni con valores que no entiende', () => {
+    expect(deudaInformada(TipoComunicacion.REACTIVACION, ['Ana'])).toBeNull();
+    expect(
+      deudaInformada(TipoComunicacion.AVISO_MORA, ['Ana', 'dos', '300.00']),
+    ).toBeNull();
+    expect(deudaInformada(TipoComunicacion.SUSPENSION, ['Ana'])).toBeNull();
   });
 });

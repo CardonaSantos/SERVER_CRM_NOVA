@@ -99,7 +99,7 @@ export class ComunicacionPrismaMapper {
   }
 
   /** Lo guardado siempre es un arreglo de textos; cualquier otra cosa se descarta. */
-  private static variables(valor: Prisma.JsonValue): string[] {
+  static variables(valor: Prisma.JsonValue): string[] {
     return Array.isArray(valor)
       ? valor.filter((v): v is string => typeof v === 'string')
       : [];

@@ -24,6 +24,13 @@ export class ComunicacionClientePresenter {
       primerIntentoEn: fecha(c.primerIntentoEn),
       enviadaEn: fecha(c.enviadaEn),
       facturaInternetId: c.facturaInternetId,
+      deuda: c.deuda
+        ? {
+            facturas: c.deuda.facturas,
+            total: c.deuda.total,
+            diasGracia: c.deuda.diasGracia,
+          }
+        : null,
       creadoEn: c.creadoEn.toISOString(),
     };
   }

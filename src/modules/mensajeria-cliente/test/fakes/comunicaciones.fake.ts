@@ -15,6 +15,7 @@ import {
   EstadoComunicacionReadModel,
 } from '../../domain/read-models/comunicacion.read-model';
 import { Paginacion, ResultadoPaginado } from 'src/common/hexagonal/paginacion';
+import { deudaInformada } from '../../domain/policies/comunicacion.policy';
 
 /** Cola de comunicaciones en memoria; cada lectura devuelve una copia. */
 export class ComunicacionesFake
@@ -140,6 +141,7 @@ export class ComunicacionesFake
         primerIntentoEn: f.primerIntentoEn,
         enviadaEn: f.enviadaEn,
         facturaInternetId: f.facturaInternetId,
+        deuda: deudaInformada(f.tipo, f.variables),
         creadoEn: f.creadoEn,
       }));
     return { items, total: items.length, ...paginacion };

@@ -12,6 +12,7 @@ import {
 } from 'src/common/hexagonal/paginacion';
 import { rangoDiasNegocio } from 'src/common/reloj/fecha-negocio';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { deudaInformada } from '../../domain/policies/comunicacion.policy';
 import { ComunicacionQueryPort } from '../../domain/ports/comunicacion-query.port';
 import {
   ComunicacionClienteFiltros,
@@ -79,6 +80,7 @@ export class ComunicacionPrismaQuery implements ComunicacionQueryPort {
           primerIntentoEn: true,
           enviadaEn: true,
           facturaInternetId: true,
+          variables: true,
           creadoEn: true,
         },
         orderBy: [{ creadoEn: dir }, { id: dir }],
@@ -100,6 +102,10 @@ export class ComunicacionPrismaQuery implements ComunicacionQueryPort {
       primerIntentoEn: r.primerIntentoEn,
       enviadaEn: r.enviadaEn,
       facturaInternetId: r.facturaInternetId,
+      deuda: deudaInformada(
+        ComunicacionPrismaMapper.tipo(r.tipo),
+        ComunicacionPrismaMapper.variables(r.variables),
+      ),
       creadoEn: r.creadoEn,
     }));
 

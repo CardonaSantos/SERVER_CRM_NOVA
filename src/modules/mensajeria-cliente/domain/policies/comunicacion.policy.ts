@@ -1,4 +1,5 @@
 import { TipoComunicacion } from '../enums/comunicacion.enum';
+import { DeudaInformada } from '../read-models/comunicacion.read-model';
 import { esTelefonoEntregable, normalizarTelefonos } from './telefono.policy';
 
 /** Idioma de las plantillas de avisos, tickets y comunicaciones. */
@@ -79,4 +80,31 @@ export function claveDespacho(fase: string, instante: Date): string {
     partes.find((parte) => parte.type === tipo)?.value ?? '';
   const minuto = Number(valor('minute')) < 30 ? '00' : '30';
   return `DESPACHAR_COMUNICACIONES:${fase}:${valor('year')}-${valor('month')}-${valor('day')}T${valor('hour')}:${minuto}`;
+}
+
+/**
+ * La deuda que decían las variables de un aviso de mora o de suspensión. El
+ * orden lo fija cobranza al encolarlos: nombre, facturas vencidas, total y, en
+ * el aviso de mora, días de gracia. Los avisos anteriores traen el total con
+ * la Q. `null` en los demás tipos o si los valores no se entienden.
+ */
+export function deudaInformada(
+  tipo: TipoComunicacion,
+  variables: readonly string[],
+): DeudaInformada | null {
+  const esAviso = tipo === TipoComunicacion.AVISO_MORA;
+  if (!esAviso && tipo !== TipoComunicacion.SUSPENSION) return null;
+
+  const numero = (valor: string | undefined) =>
+    valor?.trim() ? Number(valor.trim()) : NaN;
+  const facturas = numero(variables[1]);
+  const total = numero(variables[2]?.replace(/^Q\s*/, ''));
+  if (!Number.isInteger(facturas) || !Number.isFinite(total)) return null;
+
+  const dias = esAviso ? numero(variables[3]) : NaN;
+  return {
+    facturas,
+    total,
+    diasGracia: Number.isInteger(dias) ? dias : null,
+  };
 }

@@ -4,6 +4,15 @@ import {
   TipoComunicacion,
 } from '../../domain/enums/comunicacion.enum';
 
+export class DeudaInformadaResponseDto {
+  /** Facturas vencidas que decía el mensaje */
+  facturas: number;
+  /** Total vencido que decía el mensaje */
+  total: number;
+  /** Días de gracia del aviso de mora */
+  diasGracia: number | null;
+}
+
 export class ComunicacionClienteResponseDto {
   /** Id de la comunicación */
   id: number;
@@ -29,6 +38,8 @@ export class ComunicacionClienteResponseDto {
   enviadaEn: string | null;
   /** Factura a la que se refiere, si aplica */
   facturaInternetId: number | null;
+  /** La deuda informada (avisos de mora y de suspensión) */
+  deuda: DeudaInformadaResponseDto | null;
   /** Cuándo se registró, ISO 8601 */
   creadoEn: string;
 }
