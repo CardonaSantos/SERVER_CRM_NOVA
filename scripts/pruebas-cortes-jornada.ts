@@ -4,13 +4,17 @@
  * cuando el lote se aprueba en la web, corta en el router mostrando cada
  * cliente y lo que tarda.
  *
- * WhatsApp y push son simulados: no sale ningún mensaje. Corta de verdad en el
- * router: solo corre con la base local y cuando el único router activo es el de
- * testeo. No toca las zonas en solo lista o desactivadas. Se puede repetir.
+ * WhatsApp y push son simulados: no sale ningún mensaje. Con `--numero=` los
+ * WhatsApp de ese número salen de verdad (ver pruebas-cortes-mensajes.ts) y se
+ * puede dar más de una vuelta el mismo día. Corta de verdad en el router: solo
+ * corre con la base local y cuando el único router activo es el de testeo. No
+ * toca las zonas en solo lista o desactivadas. Se puede repetir.
  *
  *   npm run start:dev                        (en otra terminal, para la web)
  *   npm run cortes:jornada
  *   npm run cortes:jornada -- --pausa=3      (segundos entre clientes, para mirar)
+ *   npm run cortes:jornada -- --numero=XXXXXXXX
+ *                                            (envío real a ese número)
  *
  * Teclas: r = repaso (reintenta los fallidos) · q = salir.
  */
@@ -43,6 +47,18 @@ import {
   MensajePush,
 } from '../src/modules/notificacion/application/ports/enviador-push.port';
 import { PrismaService } from '../src/prisma/prisma.service';
+import {
+  PROVEEDOR_PLANTILLAS,
+  ProveedorPlantillasPort,
+} from '../src/modules/mensajeria-cliente/application/ports/proveedor-plantillas.port';
+import { MetaGraphAdapter } from '../src/modules/mensajeria-cliente/infra/meta/meta-graph.adapter';
+import { ProveedorMensajesMetaAdapter } from '../src/modules/mensajeria-cliente/infra/meta/proveedor-mensajes-meta.adapter';
+import {
+  apagarOtrosNumeros,
+  leerNumero,
+  revisarPlantillas,
+  SoloMiNumero,
+} from './pruebas-cortes-mensajes';
 
 const PLANTILLAS_DE_PRUEBA = {
   AVISO_MORA_PLANTILLA: 'prueba_aviso_mora',
@@ -50,12 +66,10 @@ const PLANTILLAS_DE_PRUEBA = {
   REACTIVACION_SERVICIO_PLANTILLA: 'prueba_reactivacion',
 };
 
-/** Aunque un doble fallara, sin credenciales no hay cómo enviar. */
-const CREDENCIALES_A_VACIAR = [
+const CREDENCIALES_WHATSAPP = [
   'WHATSAPP_API_TOKEN',
   'WHATSAPP_PHONE_ID',
   'WHATSAPP_WABA_ID',
-  'FIREBASE_PRIVATE_KEY',
 ];
 
 class WhatsappSimulado implements ProveedorMensajesPort {
@@ -84,11 +98,11 @@ class PushSimulado implements EnviadorPushPort {
 }
 
 /**
- * Comprueba el `.env` y deja el entorno de ESTE proceso: corte encendido,
- * mensajes simulados y ninguna tarea programada. Lo que ya está en el entorno
- * manda sobre el `.env`, que no se modifica.
+ * Comprueba el `.env` y deja el entorno de ESTE proceso: corte encendido y
+ * ninguna tarea programada; sin `--numero=`, mensajes simulados. Lo que ya
+ * está en el entorno manda sobre el `.env`, que no se modifica.
  */
-function prepararEntorno(): string[] {
+function prepararEntorno(real: boolean): string[] {
   const archivo = parseEnv(readFileSync('.env', 'utf8')) as Record<
     string,
     string
@@ -100,11 +114,15 @@ function prepararEntorno(): string[] {
   if (!['localhost', '127.0.0.1'].includes(destino.hostname)) {
     throw new Error('La base de datos no es local: no se hace nada.');
   }
-  for (const nombre of [
-    'MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO',
+  const encendido = (nombre: string) =>
+    valor(nombre).trim().toLowerCase() === 'true';
+  // Con envío real el servidor local necesita la mensajería: avisa al reactivar.
+  const prohibidos = [
     'TAREAS_PROGRAMADAS_ACTIVAS',
-  ]) {
-    if (valor(nombre).trim().toLowerCase() === 'true') {
+    ...(real ? [] : ['MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO']),
+  ];
+  for (const nombre of prohibidos) {
+    if (encendido(nombre)) {
       throw new Error(
         `${nombre} está en true: el servidor local haría envíos o correría la jornada real. Quítalo del .env, reinicia start:dev y vuelve a correr.`,
       );
@@ -115,6 +133,23 @@ function prepararEntorno(): string[] {
     (nombre) => !valor(nombre).trim(),
   );
 
+  if (real) {
+    const faltan = [
+      ...CREDENCIALES_WHATSAPP,
+      ...Object.keys(PLANTILLAS_DE_PRUEBA),
+    ].filter((nombre) => !valor(nombre).trim());
+    if (faltan.length > 0) {
+      throw new Error(
+        `Para enviar de verdad faltan en el .env: ${faltan.join(', ')}.`,
+      );
+    }
+    if (!encendido('MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO')) {
+      console.log(
+        'Aviso: sin MENSAJERIA_ENVIO_AUTOMATICO_ACTIVO=true, start:dev no envía el mensaje de reactivación.',
+      );
+    }
+  }
+
   process.env.DATABASE_URL_CRM = valor('DATABASE_URL_CRM');
   process.env.TAREAS_PROGRAMADAS_ACTIVAS = 'false';
   process.env.COBRANZA_CORTE_ACTIVO = 'true';
@@ -122,7 +157,11 @@ function prepararEntorno(): string[] {
   for (const [nombre, prueba] of Object.entries(PLANTILLAS_DE_PRUEBA)) {
     process.env[nombre] = valor(nombre).trim() || prueba;
   }
-  for (const nombre of CREDENCIALES_A_VACIAR) process.env[nombre] = '';
+  // Aunque un doble fallara, sin credenciales no hay cómo enviar.
+  for (const nombre of real ? [] : CREDENCIALES_WHATSAPP) {
+    process.env[nombre] = '';
+  }
+  process.env.FIREBASE_PRIVATE_KEY = '';
 
   console.log(`Base de datos: ${destino.hostname}${destino.pathname}`);
   return sinPlantilla;
@@ -132,13 +171,25 @@ function prepararEntorno(): string[] {
  * El servidor completo sin `init()`: no arrancan crons, listeners, sockets ni
  * el puerto HTTP.
  */
-async function armarServidor() {
+async function armarServidor(destino: string | null) {
   const { AppModule } = await import('../src/app.module');
-  const whatsapp = new WhatsappSimulado();
   const push = new PushSimulado();
-  const servidor = await Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(PROVEEDOR_MENSAJES)
-    .useValue(whatsapp)
+  let whatsapp: WhatsappSimulado | SoloMiNumero = new WhatsappSimulado();
+  const mensajes = Test.createTestingModule({
+    imports: [AppModule],
+  }).overrideProvider(PROVEEDOR_MENSAJES);
+  const servidor = await (
+    destino
+      ? mensajes.useFactory({
+          factory: (meta: MetaGraphAdapter) =>
+            (whatsapp = new SoloMiNumero(
+              new ProveedorMensajesMetaAdapter(meta),
+              destino,
+            )),
+          inject: [MetaGraphAdapter],
+        })
+      : mensajes.useValue(whatsapp)
+  )
     .overrideProvider(ENVIADOR_PUSH)
     .useValue(push)
     .compile();
@@ -146,7 +197,7 @@ async function armarServidor() {
   const de = <T>(token: unknown): T =>
     servidor.get<T>(token as never, { strict: false });
   if (de(PROVEEDOR_MENSAJES) !== whatsapp || de(ENVIADOR_PUSH) !== push) {
-    throw new Error('Los envíos no quedaron simulados: no se hace nada.');
+    throw new Error('Los envíos no quedaron controlados: no se hace nada.');
   }
   return { servidor, whatsapp };
 }
@@ -156,6 +207,7 @@ function piezas(servidor: TestingModule) {
     servidor.get<T>(token as never, { strict: false });
   return {
     prisma: de<PrismaService>(PrismaService),
+    plantillas: de<ProveedorPlantillasPort>(PROVEEDOR_PLANTILLAS),
     reloj: de<RelojPort>(RELOJ),
     config: de<CobranzaConfig>(COBRANZA_CONFIG),
     zonas: de<ListarZonasCobranzaUseCase>(ListarZonasCobranzaUseCase),
@@ -299,17 +351,21 @@ async function mostrarLote(p: Piezas, loteId: number, titulo: string) {
   );
 }
 
-async function despacharSimulado(p: Piezas, cuando: string) {
+async function despacharCola(p: Piezas, cuando: string) {
   const r = await p.despachar.execute({ continuar: () => true });
   console.log(
-    `\nWhatsApp SIMULADO (${cuando}): ${r.enviadas} dados por enviados` +
+    `\nCola de WhatsApp (${cuando}): ${r.enviadas} dados por enviados` +
       ` · ${r.omitidas} omitidos · ${r.noEntregables} sin número` +
       ` · ${r.fallidas} fallidos`,
   );
 }
 
 /** Lo mismo que las etapas de cobranza de la jornada, en su orden. */
-async function correrJornada(p: Piezas, nombres: Map<number, string>) {
+async function correrJornada(
+  p: Piezas,
+  nombres: Map<number, string>,
+  otraVuelta: boolean,
+) {
   const fechaOperativa = p.reloj.fechaOperativa();
   const continuar = () => true;
   const zonas = await p.zonas.execute();
@@ -333,7 +389,7 @@ async function correrJornada(p: Piezas, nombres: Map<number, string>) {
 
   // En producción el aviso sale al final de la jornada y el lote se arma al día
   // siguiente; aquí se despacha antes para verlo el mismo día.
-  await despacharSimulado(p, 'avisos de mora');
+  await despacharCola(p, 'avisos de mora');
 
   console.log('\n3. Liberar lotes viejos');
   for (const zonaId of await p.conLotes.execute()) {
@@ -348,6 +404,20 @@ async function correrJornada(p: Piezas, nombres: Map<number, string>) {
   }
 
   console.log('\n4. Armar el lote del día (no toca el router)');
+  if (otraVuelta) {
+    // Producción arma un lote por zona y día. Para repetir la prueba, el de hoy
+    // que ya terminó deja de contar como el de la jornada.
+    const { count } = await p.prisma.loteCorte.updateMany({
+      where: {
+        facturacionZonaId: { in: cortan.map((z) => z.zonaId) },
+        fechaOperativa: new Date(`${fechaOperativa}T00:00:00.000Z`),
+        origen: 'CRON',
+        estado: { in: ['COMPLETADO', 'CANCELADO'] },
+      },
+      data: { origen: 'MANUAL' },
+    });
+    if (count > 0) console.log('   (otra vuelta: el lote de hoy ya terminó)');
+  }
   for (const zona of cortan) {
     const r = await p.armar.execute({ zona, fechaOperativa });
     const detalle =
@@ -426,7 +496,7 @@ function prepararCorte(
       `Tiempo total: ${((Date.now() - inicio) / 1000).toFixed(1)} s` +
         (pausa > 0 ? ` (incluye pausas de ${pausa} s)` : ''),
     );
-    await despacharSimulado(p, 'avisos de suspensión');
+    await despacharCola(p, 'avisos de suspensión');
   };
 }
 
@@ -518,8 +588,9 @@ async function vigilar(
 }
 
 async function main() {
-  const sinPlantilla = prepararEntorno();
-  const { servidor, whatsapp } = await armarServidor();
+  const destino = leerNumero(process.argv);
+  const sinPlantilla = prepararEntorno(destino !== null);
+  const { servidor, whatsapp } = await armarServidor(destino);
   try {
     const p = piezas(servidor);
     const router = await routerDeTesteo(p);
@@ -530,7 +601,11 @@ async function main() {
     const zonas = await p.zonas.execute();
 
     console.log(`Router:        ${router.nombre}`);
-    console.log('Envíos:        WhatsApp y push SIMULADOS\n');
+    console.log(
+      destino
+        ? `Envíos:        WhatsApp REAL solo al número terminado en ${destino.slice(-4)}; lo demás y push, simulados\n`
+        : 'Envíos:        WhatsApp y push SIMULADOS\n',
+    );
     for (const zona of zonas) {
       console.log(
         `  ${nombres.get(zona.zonaId)}: ${zona.modoCorte}` +
@@ -543,6 +618,16 @@ async function main() {
           '\nSin las de mora y suspensión la web no deja pasar una zona a "con aprobación";' +
           '\nsin la de reactivación, al reconectar no se registra ese mensaje.',
       );
+    }
+
+    if (destino) {
+      console.log();
+      await apagarOtrosNumeros(
+        p.prisma,
+        destino,
+        process.argv.includes('--apagar-otros'),
+      );
+      await revisarPlantillas(p.plantillas);
     }
 
     if (!process.stdin.isTTY) {
@@ -560,7 +645,7 @@ async function main() {
     const pausa = Number(
       process.argv.find((a) => a.startsWith('--pausa='))?.split('=')[1] ?? 0,
     );
-    await correrJornada(p, nombres);
+    await correrJornada(p, nombres, destino !== null);
 
     console.log(
       '\nEncendido como el cron. Aprueba en la web; r = repaso · q = salir.',
@@ -577,7 +662,11 @@ async function main() {
     } finally {
       teclas.soltar();
     }
-    console.log(`\nWhatsApp simulados en total: ${whatsapp.enviados}.`);
+    console.log(
+      whatsapp instanceof SoloMiNumero
+        ? `\nWhatsApp: ${whatsapp.reales} reales y ${whatsapp.simulados} simulados.`
+        : `\nWhatsApp simulados en total: ${whatsapp.enviados}.`,
+    );
   } finally {
     await servidor.close();
   }
