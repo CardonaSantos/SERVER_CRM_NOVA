@@ -51,7 +51,7 @@ de clientes sin cuenta PPPoE (solo se reportan, C12), Redis o colas externas.
 | **C15** | Para la mora se cuentan **solo facturas vencidas** (`fechaPagoEsperada` anterior a hoy) |
 | **C16** | ``Los días de gracia salen de `FacturacionZona.diaCorte``` → **cambiada el 30-nov-2026**: `diaCorte` se capturó como día del mes (el React lo muestra como "Día X"), así que los días de gracia van en una columna nueva, `diasGraciaCorte` (0–30), y `diaCorte` queda solo como dato anterior (la API ya no lo recibe ni lo devuelve). Cada zona se configura antes de salir de `DESACTIVADO` |
 | **C17** | La cola de trabajo es **Postgres** (cron de Nest + candado + tablas). Sin Redis |
-| **C18** | Salida gradual por zona con `modoCorte`: `DESACTIVADO → SOLO_LISTA → CON_APROBACION → AUTOMATICO`. Cada zona pasa **al menos un ciclo** en `SOLO_LISTA` (28-nov-2026). Desde el 30-nov-2026 se exige **un mes** en `SOLO_LISTA` antes de subir (columna `modoCorteDesde`, validado al cambiar el modo); nunca corta sola desde el deploy: la oficina revisa las listas primero |
+| **C18** | Salida gradual por zona con `modoCorte`: `DESACTIVADO → SOLO_LISTA → CON_APROBACION → AUTOMATICO`. Cada zona pasa **al menos un ciclo** en `SOLO_LISTA` (28-nov-2026). Desde el 30-nov-2026 se exige **un mes** en `SOLO_LISTA` antes de subir (columna `modoCorteDesde`, validado al cambiar el modo); nunca corta sola desde el deploy: la oficina revisa las listas primero. **30-dic-2026 (dueño):** se quita la espera de un mes; se sigue subiendo un modo a la vez y la oficina decide cuánto se queda en cada uno |
 
 ### 2.2 Del 27 y 28-nov-2026
 
@@ -500,7 +500,7 @@ enum ModoCorteZona { DESACTIVADO SOLO_LISTA CON_APROBACION AUTOMATICO }
 // FacturacionZona
 diasGraciaCorte           Int?                                  // C16
 modoCorte                 ModoCorteZona @default(DESACTIVADO)
-modoCorteDesde            DateTime?                            // C18: un mes en SOLO_LISTA (zona-facturacion #5)
+modoCorteDesde            DateTime?                            // C18: desde cuándo está en el modo (zona-facturacion #5; sin espera mínima desde #8)
 maxReintentosCorte        Int           @default(3)
 corteConfiguradoPorId     Int?
 corteConfiguradoEn        DateTime?

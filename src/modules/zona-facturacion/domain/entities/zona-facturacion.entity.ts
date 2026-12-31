@@ -90,10 +90,7 @@ export class ZonaFacturacionEntity {
     validarCorte(cambios);
 
     const nuevo = { ...this.props, ...sinIndefinidos(cambios) };
-    validarCambioModoCorte(this.props.modoCorte, nuevo.modoCorte, {
-      modoDesde: this.props.modoCorteDesde,
-      fecha,
-    });
+    validarCambioModoCorte(this.props.modoCorte, nuevo.modoCorte);
     exigirRequisitosModoCorte(nuevo, requisitos.plantillasCorteConfiguradas);
 
     this.props = {
