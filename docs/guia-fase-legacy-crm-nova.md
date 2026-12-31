@@ -8,7 +8,7 @@
 >
 > | Dato | Valor |
 > |---|---|
-> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `7bda884`) |
+> | Rama de trabajo | `refactorizaciones-hexagonales` (usa la punta; último cambio de código `0eeb83d`) |
 > | Punto de control | `checkpoints-refactorizaciones` = la rama de trabajo en `refactorizacion docs #48` (30-nov-2026): las dos ramas iguales, último ajuste antes de empezar la interfaz. Solo se mueve si el dueño lo pide |
 > | Producción (`main`) | `108c6ef`: **nada de este trabajo está desplegado**. `main` es ancestro de la rama |
 > | Para desplegar | §10 |
@@ -268,6 +268,7 @@ Conformidad medida el 27-nov-2026 con `scripts/conformidad-hexagonal.sh`.
 | 30 dic | `ticket-soporte #8`, `cliente #11` | El aviso de ticket usa la misma regla que campañas y cola (interruptor del cliente, sin caer en la referencia); la ficha envía `enviarRecordatorio` del cliente; destinatarios e interruptores documentados en `mensajeria-clientes.md`. Sin migración |
 | 30 dic | `usuario #3`, `usuario-historial #1` | Pedido por la interfaz: ficha del usuario con su historial (módulo de solo lectura `usuario-historial`, con exportación a Excel) y cierre de sesiones de otra cuenta (las de un super administrador, solo otro). La lista de usuarios la ve también el coordinador. Historial de tickets propio para la app del técnico (`/usuarios/yo/historial/tickets`). Sin migración |
 | 30 dic | `ticket-soporte #9` | El técnico ve y comenta los tickets que él creó; los asigna la oficina. No edita ni resuelve. Sin migración |
+| 30 dic | `zona-facturacion #8`, `tooling #6` | Se quita la espera de un mes en `SOLO_LISTA` (dueño): se sigue subiendo un modo a la vez. Scripts para probar el corte en local (`cortes:cuentas` y `cortes:jornada`, ver su encabezado): 12 cortes reales en el router de testeo, 2.2 s por cliente en promedio. Sin migración |
 
 El detalle de cada cambio visible está en `docs/cambios-contrato-ui.md`; el de cada commit, en su
 mensaje (`git log`).
